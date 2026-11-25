@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { ExternalLink, Play, RefreshCw } from "lucide-react";
 import { api, qs } from "./client";
+import { useListState, useSearchText } from "./list-state";
 import {
   Banner,
   btnDanger,
@@ -18,7 +19,6 @@ import {
   LoadingBlock,
   PageHeader,
   useAsync,
-  useDebounced,
   useToast,
 } from "./ui";
 
@@ -110,7 +110,9 @@ const Badge = ({ s }: { s: string }) => (
 );
 
 export function NewsView() {
-  const [tab, setTab] = useState<Tab>("overview");
+  // An article search or filter in the URL (coming back to AI News, Back/Forward, refresh) reopens the Articles tab.
+  const { params } = useListState();
+  const [tab, setTab] = useState<Tab>(() => (Object.keys(params).length ? "articles" : "overview"));
   return (
     <div className="space-y-6">
       <PageHeader
@@ -452,10 +454,13 @@ const actionsFor = (status: string, featured: boolean): ArticleAction[] =>
       : ["retry", "delete"];
 
 function Articles() {
-  const [status, setStatus] = useState("");
-  const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
-  const dq = useDebounced(q);
+  // Status, search and page live in the URL (list-state.tsx).
+  const ls = useListState();
+  const [q, setQ] = useSearchText();
+  const dq = ls.get("q");
+  const status = ls.get("status");
+  const page = Math.max(1, Number(ls.get("page") || 1));
+  const setPage = (n: number) => ls.set({ page: n > 1 ? String(n) : "" });
   const list = useAsync(
     () =>
       api.get<{ items: Row[]; hasMore: boolean }>(`news/articles${qs({ status, q: dq, page })}`),
@@ -497,10 +502,7 @@ function Articles() {
           aria-label="Status"
           className={`${inputCls} w-44`}
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
+          onChange={(e) => ls.set({ status: e.target.value })}
         >
           <option value="">All statuses</option>
           {["published", "pending", "failed", "skipped", "unpublished"].map((s) => (
@@ -515,10 +517,7 @@ function Articles() {
           placeholder="Search headline or source…"
           className={`${inputCls} max-w-xs`}
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setPage(1);
-          }}
+          onChange={(e) => setQ(e.target.value)}
         />
       </div>
       {list.loading && !list.data ? (

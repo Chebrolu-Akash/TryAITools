@@ -18,6 +18,8 @@ import * as repo from "./repo";
 import * as bulk from "./bulk";
 import * as review from "./review";
 import * as indexing from "./indexing";
+import * as pages from "./pages";
+import * as inventory from "./inventory";
 import * as news from "@/lib/news/admin";
 import { summarizerFromEnv } from "@/lib/news/cron";
 import { configFromEnv, runIngestion } from "@/lib/news/ingest";
@@ -176,6 +178,56 @@ export async function handleAdminApi(request: Request, deps: AdminApiDeps): Prom
       return (allow("GET"), handleDbCheck(request, async () => ({ db, source: "admin" })));
     if (a === "stats" && segs.length === 1)
       return (allow("GET"), respond(200, await repo.getStats(db)));
+
+    // Admin > Pages (src/lib/admin/pages.ts): the site's fixed content pages, with drafts and published versions.
+    if (a === "pages") {
+      if (segs.length === 1)
+        return (allow("GET"), respond(200, await inventory.listInventory(db, q)));
+      // the site-wide page inventory (src/lib/admin/inventory.ts): one page of rows, or every row as CSV
+      if (segs.length === 2 && segs[1] === "inventory")
+        return (allow("GET"), respond(200, await inventory.listInventory(db, q)));
+      if (segs.length === 2 && segs[1] === "inventory-summary")
+        return (allow("GET"), respond(200, await inventory.inventorySummary(db)));
+      if (segs.length === 2 && segs[1] === "inventory.csv") {
+        allow("GET");
+        return new Response(await inventory.exportInventory(db, q), {
+          status: 200,
+          headers: {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": 'attachment; filename="tryaitools-pages.csv"',
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+            "x-robots-tag": "noindex",
+          },
+        });
+      }
+      const key = slugAt(1);
+      if (segs.length === 2) return (allow("GET"), respond(200, await pages.getPage(db, key)));
+      if (segs.length === 3) {
+        allow("POST");
+        if (c === "draft")
+          return respond(
+            200,
+            await pages.saveDraft(ctx(), key, await readJson(request, pages.pageSaveSchema)),
+          );
+        if (c === "publish")
+          return respond(
+            200,
+            await pages.publishPage(ctx(), key, await readJson(request, pages.pageSaveSchema)),
+          );
+        if (c === "discard")
+          return respond(
+            200,
+            await pages.discardDraft(ctx(), key, await readJson(request, pages.pageTokenSchema)),
+          );
+        if (c === "revert")
+          return respond(
+            200,
+            await pages.revertToBuiltIn(ctx(), key, await readJson(request, pages.pageTokenSchema)),
+          );
+      }
+      throw new HttpError(404, "not_found", "Not found.");
+    }
 
     // Bulk tool management (src/lib/admin/bulk.ts): select, dry-run preview, chunked apply, finish, undo.
     if (a === "bulk") {

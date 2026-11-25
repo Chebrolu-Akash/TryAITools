@@ -60,7 +60,8 @@ const toolEntry = (slug: string, lastmod?: string): SitemapEntry => ({
   priority: 0.6,
 });
 
-const PUBLIC = "t.status = 'published' AND t.needs_review = 0 AND c.status = 'published'";
+/** A tool page is public (200) when this holds; it is in the sitemap when it also has indexing = 'index'. */
+export const PUBLIC = "t.status = 'published' AND t.needs_review = 0 AND c.status = 'published'";
 const LISTED = `${PUBLIC} AND t.indexing = 'index'`;
 
 // ---------------------------------------------------------------- what counts as a content change of a tool page
@@ -143,7 +144,7 @@ function ordered(entries: SitemapEntry[]): SitemapEntry[] {
 // Learning Hub (/learn) once any of its three sections has one. An entry is listed when it is published, indexable and
 // canonical to itself (not a copy of a page elsewhere). lastmod: the entry's last update; for a section page, the newest
 // of its entries. Few rows: read in full whenever content changed.
-const CONTENT_SECTIONS = [
+export const CONTENT_SECTIONS = [
   { path: "/learn/courses", table: "courses", where: "kind = 'course'", indexing: true },
   { path: "/learn/books", table: "courses", where: "kind = 'book'", indexing: true },
   { path: "/learn/tutorials", table: "tutorials", where: "1", indexing: true },
@@ -151,7 +152,7 @@ const CONTENT_SECTIONS = [
   { path: "/guest-articles", table: "guest_articles", where: "1", indexing: true },
   { path: "/blog", table: "blog_posts", where: "1", indexing: false },
 ] as const;
-const LEARN_HUB = "/learn";
+export const LEARN_HUB = "/learn";
 const CONTENT_PATH = /^\/(learn|gadgets|guest-articles|blog|news)(\/|$)/;
 export const isContentPath = (path: string) => CONTENT_PATH.test(path);
 const missingSchema = (e: unknown) =>

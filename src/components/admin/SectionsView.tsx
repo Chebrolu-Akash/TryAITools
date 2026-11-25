@@ -24,11 +24,11 @@ import {
   PageHeader,
   StatusBadge,
   useAsync,
-  useDebounced,
   useDirtyGuard,
   useToast,
 } from "./ui";
 import type { Nav } from "./AdminApp";
+import { useListScroll, useListState, useSearchText } from "./list-state";
 
 export type SectionView = "courses" | "gadgets" | "guest-articles" | "tutorials";
 type Item = {
@@ -443,11 +443,13 @@ const ACTION_COPY = (
 
 export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
   const c = CONFIG[view];
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const dq = useDebounced(q);
-  useEffect(() => setPage(1), [dq, status]);
+  // Search, status and page live in the URL (list-state.tsx).
+  const ls = useListState();
+  const [q, setQ, clearQ] = useSearchText();
+  const dq = ls.get("q");
+  const status = ls.get("status");
+  const page = Math.max(1, Number(ls.get("page") || 1));
+  const setPage = (n: number) => ls.set({ page: n > 1 ? String(n) : "" });
   const list = useAsync(
     () =>
       api.get<{ items: Item[]; total: number; pageSize: number }>(
@@ -456,6 +458,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
     [view, dq, status, page],
   );
   const d = list.data;
+  useListScroll(view, !!d);
   const pages = d ? Math.max(1, Math.ceil(d.total / d.pageSize)) : 1;
   const filtered = !!(q || status);
   const add = (
@@ -482,7 +485,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
           Status
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => ls.set({ status: e.target.value })}
             className={`${inputCls} mt-1 font-normal capitalize`}
           >
             <option value="">All</option>
@@ -498,8 +501,8 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
             type="button"
             className={btnGhost}
             onClick={() => {
-              setQ("");
-              setStatus("");
+              clearQ();
+              ls.set({ q: "", status: "" });
             }}
           >
             Clear filters
@@ -585,7 +588,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
               type="button"
               className={btnGhost}
               disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
+              onClick={() => setPage(page - 1)}
             >
               Previous
             </button>
@@ -596,7 +599,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
               type="button"
               className={btnGhost}
               disabled={page >= pages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => setPage(page + 1)}
             >
               Next
             </button>

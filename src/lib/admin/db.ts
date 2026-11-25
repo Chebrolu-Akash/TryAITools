@@ -167,8 +167,9 @@ export type AuditGuard = {
     | "tutorials"
     | "media"
     | "news_articles"
-    | "news_sources";
-  key: "id" | "slug";
+    | "news_sources"
+    | "site_pages";
+  key: "id" | "slug" | "path";
   value: string;
   stamp: "created_at" | "updated_at";
 };

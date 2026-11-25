@@ -7,6 +7,8 @@ import { parseMarkdown, type Block, type Inline } from "@/lib/markdown";
 // Sponsored content (guest articles, affiliate reviews): every external link is marked as paid per Google's rules.
 const UGC_REL = "noopener noreferrer nofollow ugc";
 const SPONSORED_REL = "sponsored nofollow noopener noreferrer";
+// The site's own editorial pages (Admin > Pages): ordinary outbound links, as on the built-in pages.
+const EDITORIAL_REL = "noopener noreferrer";
 
 function renderInline(nodes: Inline[], rel: string): ReactNode {
   return nodes.map((n, i) => {
@@ -138,13 +140,16 @@ export function MarkdownView({
   source,
   className = "",
   sponsored = false,
+  editorial = false,
 }: {
   source: string;
   className?: string;
   sponsored?: boolean;
+  /** The site's own text (Admin > Pages): external links are not marked ugc/nofollow. */
+  editorial?: boolean;
 }) {
   const blocks = parseMarkdown(source);
-  const rel = sponsored ? SPONSORED_REL : UGC_REL;
+  const rel = sponsored ? SPONSORED_REL : editorial ? EDITORIAL_REL : UGC_REL;
   if (blocks.length === 0)
     return <p className={`text-sm text-muted-foreground ${className}`}>Nothing to preview yet.</p>;
   return <div className={className}>{blocks.map((b, i) => renderBlock(b, i, rel))}</div>;
