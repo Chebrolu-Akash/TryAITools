@@ -10,7 +10,7 @@ import { pageHead } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { PRICING_LABELS } from "@/lib/pricing";
 import { tagsOf } from "@/lib/tags";
-import { domainOf, dropAI, logoOf, shortName } from "@/lib/tool-utils";
+import { dropAI, logoOf, shortName } from "@/lib/tool-utils";
 
 const cleanName = (t: Pick<PublicTool, "name">) => t.name.replace(/ \(.+\)$/, "");
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
@@ -182,7 +182,6 @@ function ToolPage() {
     pricing,
   } = Route.useLoaderData();
   const name = cleanName(tool);
-  const domain = domainOf(tool.url);
   const catSlug = tool.categorySlug;
   const showAlts = alts.length >= 3;
   const hasDetails = Boolean(c.features?.length || c.pros?.length || c.limits?.length);
@@ -275,10 +274,15 @@ function ToolPage() {
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-7 py-3 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
+                className="tool-cta"
               >
-                Visit {name} Official Website <ArrowUpRight aria-hidden className="h-4 w-4" />
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="min-w-0">
+                  Visit {name} Official Website
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </span>
+                <span aria-hidden className="tool-cta-icon">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
               </a>
             ) : (
               <span className="text-sm text-muted-foreground">
@@ -292,17 +296,9 @@ function ToolPage() {
       <div className="mx-auto max-w-6xl space-y-6 pt-10 page-x">
         <Section title={`About ${name}`}>
           {c.overview && <p className="leading-7 text-foreground/80">{c.overview}</p>}
-          <dl className={`grid gap-4 text-sm sm:grid-cols-2 ${c.overview ? "mt-5" : ""}`}>
-            <div>
-              <dt className="font-bold text-foreground">Best for</dt>
-              <dd className="mt-1 text-foreground/75">{c.bestFor}</dd>
-            </div>
-            {domain && (
-              <div>
-                <dt className="font-bold text-foreground">Official website</dt>
-                <dd className="mt-1 text-foreground/75">{domain}</dd>
-              </div>
-            )}
+          <dl className={`text-sm ${c.overview ? "mt-5" : ""}`}>
+            <dt className="font-bold text-foreground">Best for</dt>
+            <dd className="mt-1 text-foreground/75">{c.bestFor}</dd>
           </dl>
         </Section>
 
