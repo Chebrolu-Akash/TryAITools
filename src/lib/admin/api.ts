@@ -30,6 +30,8 @@ import {
   blogUpdateSchema,
   courseCreateSchema,
   courseUpdateSchema,
+  agentCreateSchema,
+  agentUpdateSchema,
   gadgetCreateSchema,
   gadgetUpdateSchema,
   guestCreateSchema,
@@ -69,6 +71,7 @@ export type AdminApiDeps = {
 const SECTION_SCHEMAS = {
   courses: { create: courseCreateSchema, update: courseUpdateSchema },
   gadgets: { create: gadgetCreateSchema, update: gadgetUpdateSchema },
+  agents: { create: agentCreateSchema, update: agentUpdateSchema },
   "guest-articles": { create: guestCreateSchema, update: guestUpdateSchema },
   tutorials: { create: tutorialCreateSchema, update: tutorialUpdateSchema },
 } as const;

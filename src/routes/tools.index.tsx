@@ -1,16 +1,23 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, LayoutGrid, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CategoryPicksStrip } from "@/components/site/CategoryPicksStrip";
+import {
+  DirectoryNavMobile,
+  DirectorySidebar,
+  toolCategoryNav,
+} from "@/components/site/DirectoryNav";
 import { ToolSearchInput } from "@/components/site/ToolSearchInput";
 import { Page } from "@/components/site/Layout";
 import { ToolCard } from "@/components/site/ToolCard";
-import { fetchToolsPage } from "@/lib/catalog/api";
+import { fetchBrowse, fetchToolsPage } from "@/lib/catalog/api";
 import type { PublicTool } from "@/lib/catalog/model";
 import { searchTools } from "@/lib/catalog/search-client";
 import type { ToolsPageData } from "@/lib/catalog/views";
 import { isPricingFilter, PRICING_LABELS, PRICING_MODELS, type PricingFilter } from "@/lib/pricing";
 import { pageHead } from "@/lib/seo";
 import { absoluteUrl, countLabel } from "@/lib/site";
-import { shortName } from "@/lib/tool-utils";
+import { dropAI } from "@/lib/tool-utils";
 
 type ToolsSearch = {
   q?: string | undefined;
@@ -18,8 +25,10 @@ type ToolsSearch = {
   pricing?: PricingFilter | undefined;
 };
 
-// /tools is pre-built with the default first page (48 tools). Search, category and pricing filters and "Load more" query
-// /api/search from the browser, so the HTML never depends on the query string and the page stays static.
+// /tools is the "All Tools" view of the category pages: the same sidebar (All Tools active), heading box, featured strip
+// and grid. It is pre-built with the default first page (48 tools); search, pricing and "Load more" query /api/search
+// from the browser, so the HTML never depends on the query string and the page stays static. Choosing a category in
+// the sidebar opens that category's pre-built page.
 export const Route = createFileRoute("/tools/")({
   validateSearch: (s: Record<string, unknown>): ToolsSearch => ({
     ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"].slice(0, 100) } : {}),
@@ -28,10 +37,21 @@ export const Route = createFileRoute("/tools/")({
       : {}),
     ...(isPricingFilter(s["pricing"]) && s["pricing"] !== "all" ? { pricing: s["pricing"] } : {}),
   }),
-  loader: () => fetchToolsPage({ data: { q: "", category: "", pricing: "all", tag: "", page: 1 } }),
+  loader: async () => {
+    const [page, browse] = await Promise.all([
+      fetchToolsPage({ data: { q: "", category: "", pricing: "all", tag: "", page: 1 } }),
+      fetchBrowse(),
+    ]);
+    return {
+      page,
+      toolCount: browse.toolCount,
+      categories: browse.categories.map(({ name, slug, toolCount }) => ({ name, slug, toolCount })),
+      featured: browse.featured,
+    };
+  },
   staleTime: Infinity, // never refetch in the browser (that would call the Worker's page renderer)
   head: ({ loaderData }) => {
-    const n = loaderData ? countLabel(loaderData.total) : "";
+    const n = loaderData ? countLabel(loaderData.toolCount) : "";
     return {
       ...pageHead({
         title: "All AI Tools — Search & Filter | TryAITools",
@@ -63,7 +83,7 @@ export const Route = createFileRoute("/tools/")({
 
 function ToolsPage() {
   const search = Route.useSearch();
-  const initial = Route.useLoaderData();
+  const { page: initial, toolCount, categories, featured } = Route.useLoaderData();
   const navigate = useNavigate({ from: "/tools/" });
   const [result, setResult] = useState<ToolsPageData>(initial);
   const [items, setItems] = useState<PublicTool[]>(initial.items);
@@ -138,106 +158,153 @@ function ToolsPage() {
     }
   }
 
+  const nav = toolCategoryNav(categories, toolCount);
+  // an old ?category= link still filters the list; the sidebar then shows that category as current
+  const legacyCategory = categories.find((c) => c.slug === result.category);
+  const filtering = !!(result.q || result.category || (result.pricing ?? "all") !== "all");
   return (
     <Page>
-      <section className="bg-hero pb-12 pt-14">
-        <div className="page-container">
-          <h1 className="text-4xl font-bold">All AI Tools</h1>
-          <p className="mt-2 text-foreground/70" aria-live="polite">
-            {result.total.toLocaleString()} tools found
-          </p>
-          <ToolSearchInput
-            value={q}
-            onChange={(v) => {
-              typed.current = true;
-              setQ(v);
-            }}
+      <div className="page-container lg:flex lg:items-start lg:gap-8 lg:pt-6">
+        <DirectorySidebar title="Categories" items={nav} current={result.category} />
+
+        <div className="min-w-0 flex-1">
+          <section className="-mx-4 bg-hero px-4 pb-12 pt-14 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:border lg:border-primary/10 lg:bg-gradient-to-b lg:from-[#F6F5FF] lg:to-[#ECEAFF] lg:p-7">
+            <nav aria-label="Breadcrumb" className="hidden lg:block">
+              <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+                <li>
+                  <a href="/" className="hover:text-primary">
+                    TryAITools
+                  </a>
+                </li>
+                <li aria-hidden>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </li>
+                <li aria-current="page" className="font-semibold text-foreground">
+                  All AI Tools
+                </li>
+              </ol>
+            </nav>
+            <h1 className="mt-3 flex items-center gap-3 text-4xl font-bold">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-soft">
+                <LayoutGrid aria-hidden className="h-5 w-5" />
+              </span>
+              All AI Tools
+            </h1>
+            <p className="mt-2 text-foreground/70" aria-live="polite">
+              {filtering
+                ? `${result.total.toLocaleString()} matching tools`
+                : `${toolCount.toLocaleString()} tools across ${categories.length} categories`}
+            </p>
+            <p className="mt-4 max-w-3xl text-foreground/80">
+              Every AI tool in the directory, from writing, image and video tools to coding,
+              marketing, business and education. Search by name or use case, filter by pricing, or
+              pick a category to narrow the list.
+            </p>
+            <ToolSearchInput
+              value={q}
+              onChange={(v) => {
+                typed.current = true;
+                setQ(v);
+              }}
+              label="Search all AI tools"
+              placeholder="Search all AI tools…"
+            />
+          </section>
+          <DirectoryNavMobile
+            title="Category"
+            items={nav}
+            current={result.category}
+            className="mt-4"
           />
-        </div>
-      </section>
-      <div className="page-container pt-8">
-        <h2 className="filter-heading">Categories</h2>
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
-          {[
-            { slug: "", label: "All" },
-            ...result.categories.map((c) => ({ slug: c.slug, label: shortName(c.name) })),
-          ].map((c) => (
-            <button
-              key={c.label}
-              onClick={() =>
-                void navigate({
-                  search: (s: ToolsSearch) => ({ ...s, category: c.slug || undefined }),
-                })
-              }
-              aria-pressed={result.category === c.slug}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                result.category === c.slug
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Filter by pricing" className="filter-section">
-          <h2 className="filter-heading">Pricing</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            {(["all", ...PRICING_MODELS] as PricingFilter[]).map((p) => {
-              const on = (result.pricing ?? "all") === p;
-              return (
+          {!filtering && featured.length > 0 && (
+            <CategoryPicksStrip
+              picks={featured.map((f) => ({ slug: f.slug, name: f.label, logo: f.logo }))}
+              label="all categories"
+            />
+          )}
+          <div className="pt-8">
+            {legacyCategory && (
+              <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">Showing only</span>
                 <button
-                  key={p}
                   type="button"
-                  aria-pressed={on}
                   onClick={() =>
-                    void navigate({
-                      search: (s: ToolsSearch) => ({ ...s, pricing: p === "all" ? undefined : p }),
-                    })
+                    void navigate({ search: (s: ToolsSearch) => ({ ...s, category: undefined }) })
                   }
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    on
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-foreground/80 hover:border-primary/40"
-                  }`}
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-secondary px-3 py-1 font-medium text-primary hover:border-primary/60"
                 >
-                  {p === "all" ? "All" : PRICING_LABELS[p]}
+                  {dropAI(legacyCategory.name)}
+                  <X aria-hidden className="h-3.5 w-3.5" />
+                  <span className="sr-only"> (show all tools)</span>
                 </button>
-              );
-            })}
-          </div>
-        </div>
-        <div
-          className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4"
-          aria-busy={busy}
-        >
-          {items.map((t) => (
-            <ToolCard key={t.slug} tool={t} />
-          ))}
-        </div>
-        {result.total === 0 && !busy && (
-          <p className="py-20 text-center text-muted-foreground">
-            {(result.pricing ?? "all") !== "all"
-              ? `No tools with ${PRICING_LABELS[result.pricing as Exclude<PricingFilter, "all">]} pricing match yet. Pricing is shown only once it has been verified for a tool.`
-              : "No tools match your search."}
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="mt-6 text-center text-sm text-destructive">
-            Could not load tools. Please try again.
-          </p>
-        )}
-        {items.length < result.total && (
-          <div className="mt-10 text-center">
-            <button
-              onClick={() => void loadMore()}
-              disabled={busy}
-              className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft disabled:opacity-60"
+              </p>
+            )}
+            <div role="group" aria-label="Filter by pricing">
+              <h2 className="filter-heading">Pricing</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                {(["all", ...PRICING_MODELS] as PricingFilter[]).map((p) => {
+                  const on = (result.pricing ?? "all") === p;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        void navigate({
+                          search: (s: ToolsSearch) => ({
+                            ...s,
+                            pricing: p === "all" ? undefined : p,
+                          }),
+                        })
+                      }
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        on
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card text-foreground/80 hover:border-primary/40"
+                      }`}
+                    >
+                      {p === "all" ? "All" : PRICING_LABELS[p]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div
+              className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3 2xl:grid-cols-4"
+              aria-busy={busy}
             >
-              {busy ? "Loading…" : "Load more"}
-            </button>
+              {items.map((t) => (
+                <ToolCard key={t.slug} tool={t} />
+              ))}
+            </div>
+            {result.total === 0 && !busy && (
+              <p className="py-20 text-center text-muted-foreground">
+                {(result.pricing ?? "all") !== "all"
+                  ? `No tools with ${PRICING_LABELS[result.pricing as Exclude<PricingFilter, "all">]} pricing match yet. Pricing is shown only once it has been verified for a tool.`
+                  : "No tools match your search."}
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mt-6 text-center text-sm text-destructive">
+                Could not load tools. Please try again.
+              </p>
+            )}
+            {items.length < result.total && (
+              <div className="mt-10 pb-12 text-center">
+                <p className="mb-3 text-sm text-muted-foreground">
+                  Showing {items.length.toLocaleString()} of {result.total.toLocaleString()}
+                </p>
+                <button
+                  onClick={() => void loadMore()}
+                  disabled={busy}
+                  className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft disabled:opacity-60"
+                >
+                  {busy ? "Loading…" : "Load more"}
+                </button>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </Page>
   );

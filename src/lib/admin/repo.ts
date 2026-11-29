@@ -64,7 +64,14 @@ export async function deleteGuarded(
   ctx: Ctx,
   d: AdminDb,
   table:
-    "tools" | "categories" | "blog_posts" | "courses" | "gadgets" | "guest_articles" | "tutorials",
+    | "tools"
+    | "categories"
+    | "blog_posts"
+    | "courses"
+    | "gadgets"
+    | "agents"
+    | "guest_articles"
+    | "tutorials",
   guardSql: string,
   entity: { type: string; action: string; slug: string; summary: string },
   updatedAt: string,

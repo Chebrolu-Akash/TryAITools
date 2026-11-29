@@ -12,6 +12,7 @@ const VIEWS = [
   "courses",
   "tutorials",
   "gadgets",
+  "agents",
   "guest-articles",
   "news",
 ] as const;

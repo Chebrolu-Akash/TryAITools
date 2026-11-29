@@ -1,0 +1,183 @@
+// The directory navigation shared by AI Tools, AI Gadgets, the Learning Hub and AI Agents: a category sidebar on the left
+// from lg, and below lg a compact "Category: <current>" disclosure whose options wrap (no sideways scrolling, no long
+// chip rows). Items are links (pre-built pages such as /categories/<slug>) or buttons (filters on the same page).
+import { ChevronDown, LayoutGrid } from "lucide-react";
+import { CategoryIcon } from "@/components/site/CategoryIcon";
+import { dropAI } from "@/lib/tool-utils";
+import type { ReactNode } from "react";
+
+export type NavItem = {
+  key: string;
+  label: string;
+  count?: number | undefined;
+  href?: string | undefined;
+  icon?: ReactNode;
+  /** Optional heading: a heading is shown above the first item of each group. */
+  group?: string | undefined;
+};
+
+type NavProps = {
+  /** Heading above the list, e.g. "Categories". */
+  title: string;
+  items: NavItem[];
+  /** The key of the active item ("" for "All"). */
+  current: string;
+  /** For button items (same-page filters). */
+  onSelect?: ((key: string) => void) | undefined;
+};
+
+const itemCls = (on: boolean) =>
+  `flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+    on
+      ? "bg-primary text-primary-foreground"
+      : "text-foreground/80 hover:bg-accent hover:text-primary"
+  }`;
+
+function Item({
+  item,
+  on,
+  onSelect,
+}: {
+  item: NavItem;
+  on: boolean;
+  onSelect?: NavProps["onSelect"];
+}) {
+  const body = (
+    <>
+      <span className="flex min-w-0 items-center gap-2">
+        {item.icon}
+        <span className="truncate">{item.label}</span>
+      </span>
+      {item.count !== undefined && (
+        <span className={`text-xs ${on ? "text-primary-foreground/85" : "text-muted-foreground"}`}>
+          {item.count.toLocaleString()}
+        </span>
+      )}
+    </>
+  );
+  // A link either way, so it works before the page's script loads and can open in a new tab; with onSelect a plain
+  // click filters in place instead of loading the page again.
+  return item.href ? (
+    <a
+      href={item.href}
+      aria-current={on ? (onSelect ? "true" : "page") : undefined}
+      onClick={
+        onSelect &&
+        ((e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onSelect(item.key);
+        })
+      }
+      className={itemCls(on)}
+    >
+      {body}
+    </a>
+  ) : (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => onSelect?.(item.key)}
+      className={itemCls(on)}
+    >
+      {body}
+    </button>
+  );
+}
+
+/** The items, with a group heading wherever the group changes. */
+function Items({ items, current, onSelect }: Omit<NavProps, "title">) {
+  return (
+    <>
+      {items.map((it, i) => (
+        <span key={it.key || "all"} className="contents">
+          {it.group && it.group !== items[i - 1]?.group && (
+            <span className="col-span-full px-3 pb-1 pt-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted-foreground">
+              {it.group}
+            </span>
+          )}
+          <Item item={it} on={it.key === current} onSelect={onSelect} />
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The left sidebar (lg and up). */
+export function DirectorySidebar({ title, items, current, onSelect }: NavProps) {
+  return (
+    <aside
+      aria-label={title}
+      className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-border lg:bg-secondary lg:p-3"
+    >
+      <p className="px-3 pb-2 pt-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </p>
+      <nav aria-label={title} className="flex flex-col gap-0.5">
+        <Items items={items} current={current} onSelect={onSelect} />
+      </nav>
+    </aside>
+  );
+}
+
+/** Below lg: one compact row showing the current category; opening it lists every category in a wrapping grid. */
+export function DirectoryNavMobile({
+  title,
+  items,
+  current,
+  onSelect,
+  className = "",
+}: NavProps & { className?: string }) {
+  const active = items.find((it) => it.key === current) ?? items[0];
+  return (
+    <details className={`group rounded-2xl border border-border bg-card lg:hidden ${className}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 truncate">
+          <span className="text-muted-foreground">{title}: </span>
+          <span className="font-semibold">{active?.label}</span>
+          {active?.count !== undefined && (
+            <span className="text-muted-foreground"> ({active.count.toLocaleString()})</span>
+          )}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <nav
+        aria-label={title}
+        className="grid grid-cols-1 gap-0.5 border-t border-border p-2 sm:grid-cols-2"
+        onClick={(e) => {
+          // a same-page choice closes the menu; a link navigates away anyway
+          if ((e.target as HTMLElement).closest("a, button"))
+            e.currentTarget.parentElement?.removeAttribute("open");
+        }}
+      >
+        <Items items={items} current={current} onSelect={onSelect} />
+      </nav>
+    </details>
+  );
+}
+
+/** The AI Tools sidebar: "All Tools" (the complete directory at /tools), then each category page. */
+export function toolCategoryNav(
+  categories: { name: string; slug: string; toolCount: number }[],
+  total: number,
+): NavItem[] {
+  return [
+    {
+      key: "",
+      label: "All Tools",
+      count: total,
+      href: "/tools",
+      icon: <LayoutGrid aria-hidden className="h-4 w-4 opacity-80" />,
+    },
+    ...categories.map((c) => ({
+      key: c.slug,
+      label: dropAI(c.name),
+      count: c.toolCount,
+      href: `/categories/${c.slug}`,
+      icon: <CategoryIcon slug={c.slug} className="h-4 w-4 opacity-80" />,
+    })),
+  ];
+}

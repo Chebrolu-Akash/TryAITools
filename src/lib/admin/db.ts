@@ -163,6 +163,7 @@ export type AuditGuard = {
     | "blog_posts"
     | "courses"
     | "gadgets"
+    | "agents"
     | "guest_articles"
     | "tutorials"
     | "media"

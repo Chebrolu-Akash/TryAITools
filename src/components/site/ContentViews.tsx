@@ -1,22 +1,17 @@
 // Public views of the content sections: listing grids with client-side filters, and the detail page layout. Data comes
 // from src/lib/content (public fields only). Every affiliate or sponsor link is rel="sponsored nofollow" and opens in a
 // new tab; every sponsored page and card says so in words, not only by colour.
-import { ArrowUpRight, BookOpen, Clock, GraduationCap, Info, PlayCircle } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { ArrowUpRight, Clock, Info } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { MarkdownView } from "@/components/admin/MarkdownView";
 import { Page } from "@/components/site/Layout";
 import { Crumbs } from "@/components/site/SectionLanding";
 import {
-  GADGET_TYPES,
-  LEARN_PATH,
   learnPathOf,
   LEVELS,
   type LearnKind,
   type TutorialCard,
   type CourseCard,
-  type GadgetCard,
-  type GuestCard,
-  type PostCard,
   type PublicImage,
 } from "@/lib/content/model";
 
@@ -33,7 +28,7 @@ const fmt = (iso: string) => {
       });
 };
 
-function Img({
+export function Img({
   image,
   className,
   eager,
@@ -437,122 +432,6 @@ export function TutorialsList({ items }: { items: TutorialCard[] }) {
   );
 }
 
-const HUB_CARDS = [
-  {
-    kind: "course" as const,
-    title: "AI Courses",
-    text: "Structured, hands-on courses, from your first prompt to building with models.",
-    Icon: GraduationCap,
-  },
-  {
-    kind: "book" as const,
-    title: "AI Books",
-    text: "Books that explain how AI works and how to put it to use.",
-    Icon: BookOpen,
-  },
-  {
-    kind: "tutorial" as const,
-    title: "AI Tutorials",
-    text: "Short, practical walkthroughs for getting a specific job done with AI.",
-    Icon: PlayCircle,
-  },
-];
-
-/** /learn: the three sections, each with its count and up to three featured entries. */
-export function LearnHub({
-  courses,
-  books,
-  tutorials,
-}: {
-  courses: CourseCard[];
-  books: CourseCard[];
-  tutorials: TutorialCard[];
-}) {
-  const counts = { course: courses.length, book: books.length, tutorial: tutorials.length };
-  const top = <T extends { featured: boolean }>(xs: T[]) =>
-    [...xs.filter((x) => x.featured), ...xs.filter((x) => !x.featured)].slice(0, 3);
-  return (
-    <Wrap>
-      <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
-        {HUB_CARDS.map(({ kind, title, text, Icon }) => (
-          <a
-            key={kind}
-            href={LEARN_PATH[kind]}
-            className="group flex flex-col rounded-3xl border p-6 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            style={{ background: "var(--surface)", borderColor: "var(--surface-border)" }}
-          >
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-soft">
-              <Icon aria-hidden className="h-6 w-6" />
-            </span>
-            <h2 className="mt-4 text-2xl font-bold group-hover:text-primary">{title}</h2>
-            <p className="mt-2 flex-1 text-sm text-foreground/75">{text}</p>
-            <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary">
-              {counts[kind] > 0
-                ? `Browse ${counts[kind]} ${counts[kind] === 1 ? title.slice(3, -1).toLowerCase() : title.slice(3).toLowerCase()}`
-                : "Coming soon"}
-              <ArrowUpRight
-                aria-hidden
-                className="h-4 w-4 rotate-45 transition group-hover:translate-x-0.5"
-              />
-            </span>
-          </a>
-        ))}
-      </div>
-      {courses.length > 0 && (
-        <HubRow title="Featured courses" href={LEARN_PATH.course} label="All AI courses">
-          <Grid>
-            {top(courses).map((c) => (
-              <CourseCardView key={c.slug} c={c} />
-            ))}
-          </Grid>
-        </HubRow>
-      )}
-      {books.length > 0 && (
-        <HubRow title="Featured books" href={LEARN_PATH.book} label="All AI books">
-          <Grid narrow>
-            {top(books).map((b) => (
-              <BookCardView key={b.slug} b={b} />
-            ))}
-          </Grid>
-        </HubRow>
-      )}
-      {tutorials.length > 0 && (
-        <HubRow title="Featured tutorials" href={LEARN_PATH.tutorial} label="All AI tutorials">
-          <Grid>
-            {top(tutorials).map((t) => (
-              <TutorialCardView key={t.slug} t={t} />
-            ))}
-          </Grid>
-        </HubRow>
-      )}
-    </Wrap>
-  );
-}
-
-function HubRow({
-  title,
-  href,
-  label,
-  children,
-}: {
-  title: string;
-  href: string;
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-label={title}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-3xl font-bold">{title}</h2>
-        <a href={href} className="text-sm font-bold text-primary hover:underline">
-          {label} →
-        </a>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** "More …" links at the bottom of a Learning Hub detail page. */
 export function RelatedResources({
   title,
@@ -579,219 +458,6 @@ export function RelatedResources({
         ))}
       </ul>
     </section>
-  );
-}
-
-// ------------------------------------------------------------------ gadgets
-
-export function GadgetsList({ items }: { items: GadgetCard[] }) {
-  const [type, setType] = useState("all");
-  const types = useMemo(() => [...new Set(items.map((g) => g.type))], [items]);
-  const shown = items.filter((g) => type === "all" || g.type === type);
-  return (
-    <Wrap>
-      {types.length > 1 && (
-        <Toggle
-          label="Gadget type"
-          value={type}
-          onChange={setType}
-          options={[
-            ["all", "All"],
-            ...types.map((t): [string, string] => [t, GADGET_TYPES[t] ?? t]),
-          ]}
-        />
-      )}
-      {shown.length === 0 ? (
-        <NoMatch />
-      ) : (
-        <Grid>
-          {shown.map((g) => (
-            <article key={g.slug} className="tool-card overflow-hidden p-0">
-              <div className="relative">
-                <Img image={g.image} className="aspect-[4/3] w-full" />
-                <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-0.5 text-xs font-bold text-primary">
-                  {GADGET_TYPES[g.type] ?? g.type}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-2 p-5">
-                <h3 className="text-base font-bold leading-snug">
-                  <a href={`/gadgets/${g.slug}`} className="hover:text-primary">
-                    {g.title}
-                  </a>
-                </h3>
-                {g.features.length > 0 && (
-                  <ul className="list-disc space-y-0.5 pl-4 text-sm text-foreground/75">
-                    {g.features.slice(0, 2).map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                )}
-                <div className="mt-auto flex items-baseline gap-2 pt-2">
-                  {g.price && <span className="font-bold">{g.price}</span>}
-                  {g.retailer && (
-                    <span className="text-xs text-muted-foreground">at {g.retailer}</span>
-                  )}
-                </div>
-                {g.url && (
-                  <AffiliateButton href={g.url}>
-                    {g.retailer ? `Check price on ${g.retailer}` : "Check price"}
-                  </AffiliateButton>
-                )}
-                <a
-                  href={`/gadgets/${g.slug}`}
-                  className="text-sm font-semibold text-primary hover:underline"
-                >
-                  {g.otherRetailers.length ? "Compare retailers" : "Read our take"}
-                </a>
-              </div>
-            </article>
-          ))}
-        </Grid>
-      )}
-    </Wrap>
-  );
-}
-
-// ------------------------------------------------------------------ guest articles + blog
-
-export function GuestList({ items }: { items: GuestCard[] }) {
-  const [topic, setTopic] = useState("all");
-  const topics = useMemo(
-    () => [...new Set(items.map((a) => a.topic).filter((t): t is string => !!t))],
-    [items],
-  );
-  const shown = items.filter((a) => topic === "all" || a.topic === topic);
-  return (
-    <Wrap>
-      {topics.length > 1 && (
-        <Toggle
-          label="Topics"
-          value={topic}
-          onChange={setTopic}
-          options={[["all", "All topics"], ...topics.map((t): [string, string] => [t, t])]}
-        />
-      )}
-      {shown.length === 0 ? (
-        <NoMatch />
-      ) : (
-        <Grid>
-          {shown.map((a) => (
-            <article key={a.slug} className="tool-card overflow-hidden p-0">
-              <div className="relative">
-                <Img image={a.image} className="aspect-[16/9] w-full" />
-                <span className="absolute left-3 top-3">
-                  <SponsoredBadge label={a.sponsorLabel} />
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-2 p-5">
-                {a.topic && (
-                  <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                    {a.topic}
-                  </span>
-                )}
-                <h3 className="text-base font-bold leading-snug">
-                  <a href={`/guest-articles/${a.slug}`} className="hover:text-primary">
-                    {a.title}
-                  </a>
-                </h3>
-                {a.excerpt && (
-                  <p className="line-clamp-2 text-sm text-foreground/75">{a.excerpt}</p>
-                )}
-                <p className="mt-auto pt-2 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">{a.contributor}</span>
-                  <br />
-                  {a.sponsorLabel} by {a.sponsor} · {fmt(a.publishedAt)}
-                </p>
-              </div>
-            </article>
-          ))}
-        </Grid>
-      )}
-    </Wrap>
-  );
-}
-
-export function BlogList({ items }: { items: PostCard[] }) {
-  const [q, setQ] = useState("");
-  const [tag, setTag] = useState("all");
-  const tags = useMemo(() => [...new Set(items.flatMap((p) => p.tags))].slice(0, 12), [items]);
-  const needle = q.trim().toLowerCase();
-  const shown = items.filter(
-    (p) =>
-      (tag === "all" || p.tags.includes(tag)) &&
-      (!needle || `${p.title} ${p.excerpt ?? ""}`.toLowerCase().includes(needle)),
-  );
-  const [lead, ...rest] = shown;
-  return (
-    <Wrap>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {tags.length > 1 ? (
-          <Toggle
-            label="Topics"
-            value={tag}
-            onChange={setTag}
-            options={[["all", "All"], ...tags.map((t): [string, string] => [t, t])]}
-          />
-        ) : (
-          <span />
-        )}
-        <label className="w-full max-w-xs text-sm">
-          <span className="sr-only">Search the blog</span>
-          <input
-            type="search"
-            value={q}
-            maxLength={100}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search articles…"
-            className="w-full rounded-full border border-border bg-background px-4 py-2.5 outline-none focus:border-primary"
-          />
-        </label>
-      </div>
-      {!lead && <NoMatch />}
-      {lead && (
-        <article className="grid gap-7 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2">
-          <Img image={lead.image} className="aspect-[16/9] w-full rounded-2xl" eager />
-          <div className="flex flex-col justify-center gap-3">
-            <span className="text-xs font-bold uppercase tracking-wide text-primary">Latest</span>
-            <h2 className="text-3xl font-bold">
-              <a href={`/blog/${lead.slug}`} className="hover:text-primary">
-                {lead.title}
-              </a>
-            </h2>
-            {lead.excerpt && <p className="text-foreground/80">{lead.excerpt}</p>}
-            <p className="text-sm text-muted-foreground">
-              {[
-                lead.author ?? "TryAITools team",
-                fmt(lead.publishedAt),
-                `${lead.minutes} min read`,
-              ].join(" · ")}
-            </p>
-          </div>
-        </article>
-      )}
-      {rest.length > 0 && (
-        <Grid>
-          {rest.map((p) => (
-            <article key={p.slug} className="flex flex-col gap-2">
-              <Img image={p.image} className="aspect-[16/9] w-full rounded-2xl" />
-              {p.tags[0] && (
-                <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                  {p.tags[0]}
-                </span>
-              )}
-              <h3 className="text-base font-bold leading-snug">
-                <a href={`/blog/${p.slug}`} className="hover:text-primary">
-                  {p.title}
-                </a>
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {fmt(p.publishedAt)} · {p.minutes} min read
-              </p>
-            </article>
-          ))}
-        </Grid>
-      )}
-    </Wrap>
   );
 }
 

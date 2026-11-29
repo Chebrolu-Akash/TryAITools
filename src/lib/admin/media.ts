@@ -104,6 +104,7 @@ export async function listMedia(db: AdminDb | null, p: Record<string, string | u
 const USES = [
   ["courses", "image_id"],
   ["gadgets", "image_id"],
+  ["agents", "image_id"],
   ["guest_articles", "cover_image_id"],
   ["tutorials", "image_id"],
   ["blog_posts", "cover_image_id"],
@@ -112,6 +113,7 @@ const USES = [
 const EMBEDS = [
   ["courses", "review_md"],
   ["gadgets", "review_md"],
+  ["agents", "review_md"],
   ["guest_articles", "body_md"],
   ["tutorials", "body_md"],
   ["blog_posts", "body_md"],

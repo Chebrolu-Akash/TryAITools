@@ -13,11 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AffiliateDisclosureRouteImport } from './routes/affiliate-disclosure'
-import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as HowWeReviewRouteImport } from './routes/how-we-review'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AgentsIndexRouteImport } from './routes/agents.index'
+import { Route as AgentsSlugRouteImport } from './routes/agents.$slug'
 import { Route as ApiSearchRouteImport } from './routes/api.search'
 import { Route as ApiStatsRouteImport } from './routes/api.stats'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -65,11 +66,6 @@ const AffiliateDisclosureRoute = AffiliateDisclosureRouteImport.update({
   path: '/affiliate-disclosure',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AgentsRoute = AgentsRouteImport.update({
-  id: '/agents',
-  path: '/agents',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HowWeReviewRoute = HowWeReviewRouteImport.update({
   id: '/how-we-review',
   path: '/how-we-review',
@@ -88,6 +84,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsIndexRoute = AgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsSlugRoute = AgentsSlugRouteImport.update({
+  id: '/agents/$slug',
+  path: '/agents/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSearchRoute = ApiSearchRouteImport.update({
@@ -226,11 +232,11 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
-  '/agents': typeof AgentsRoute
   '/how-we-review': typeof HowWeReviewRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/agents/$slug': typeof AgentsSlugRoute
   '/api/search': typeof ApiSearchRoute
   '/api/stats': typeof ApiStatsRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -241,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/media/$file': typeof MediaFileRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/categories/': typeof CategoriesIndexRoute
   '/courses/': typeof CoursesIndexRoute
@@ -263,11 +270,11 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
-  '/agents': typeof AgentsRoute
   '/how-we-review': typeof HowWeReviewRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/agents/$slug': typeof AgentsSlugRoute
   '/api/search': typeof ApiSearchRoute
   '/api/stats': typeof ApiStatsRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -278,6 +285,7 @@ export interface FileRoutesByTo {
   '/media/$file': typeof MediaFileRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/agents': typeof AgentsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/categories': typeof CategoriesIndexRoute
   '/courses': typeof CoursesIndexRoute
@@ -301,11 +309,11 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
-  '/agents': typeof AgentsRoute
   '/how-we-review': typeof HowWeReviewRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/agents/$slug': typeof AgentsSlugRoute
   '/api/search': typeof ApiSearchRoute
   '/api/stats': typeof ApiStatsRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -316,6 +324,7 @@ export interface FileRoutesById {
   '/media/$file': typeof MediaFileRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/categories/': typeof CategoriesIndexRoute
   '/courses/': typeof CoursesIndexRoute
@@ -340,11 +349,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/affiliate-disclosure'
-    | '/agents'
     | '/how-we-review'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
+    | '/agents/$slug'
     | '/api/search'
     | '/api/stats'
     | '/blog/$slug'
@@ -355,6 +364,7 @@ export interface FileRouteTypes {
     | '/media/$file'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/agents/'
     | '/blog/'
     | '/categories/'
     | '/courses/'
@@ -377,11 +387,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/affiliate-disclosure'
-    | '/agents'
     | '/how-we-review'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
+    | '/agents/$slug'
     | '/api/search'
     | '/api/stats'
     | '/blog/$slug'
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/media/$file'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/agents'
     | '/blog'
     | '/categories'
     | '/courses'
@@ -414,11 +425,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/affiliate-disclosure'
-    | '/agents'
     | '/how-we-review'
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
+    | '/agents/$slug'
     | '/api/search'
     | '/api/stats'
     | '/blog/$slug'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/media/$file'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/agents/'
     | '/blog/'
     | '/categories/'
     | '/courses/'
@@ -452,11 +464,11 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   AffiliateDisclosureRoute: typeof AffiliateDisclosureRoute
-  AgentsRoute: typeof AgentsRoute
   HowWeReviewRoute: typeof HowWeReviewRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  AgentsSlugRoute: typeof AgentsSlugRoute
   ApiSearchRoute: typeof ApiSearchRoute
   ApiStatsRoute: typeof ApiStatsRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -467,6 +479,7 @@ export interface RootRouteChildren {
   MediaFileRoute: typeof MediaFileRoute
   NewsSlugRoute: typeof NewsSlugRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
+  AgentsIndexRoute: typeof AgentsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
@@ -515,13 +528,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AffiliateDisclosureRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/agents': {
-      id: '/agents'
-      path: '/agents'
-      fullPath: '/agents'
-      preLoaderRoute: typeof AgentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/how-we-review': {
       id: '/how-we-review'
       path: '/how-we-review'
@@ -548,6 +554,20 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents/': {
+      id: '/agents/'
+      path: '/agents'
+      fullPath: '/agents/'
+      preLoaderRoute: typeof AgentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents/$slug': {
+      id: '/agents/$slug'
+      path: '/agents/$slug'
+      fullPath: '/agents/$slug'
+      preLoaderRoute: typeof AgentsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/search': {
@@ -740,11 +760,11 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   AffiliateDisclosureRoute: AffiliateDisclosureRoute,
-  AgentsRoute: AgentsRoute,
   HowWeReviewRoute: HowWeReviewRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  AgentsSlugRoute: AgentsSlugRoute,
   ApiSearchRoute: ApiSearchRoute,
   ApiStatsRoute: ApiStatsRoute,
   BlogSlugRoute: BlogSlugRoute,
@@ -755,6 +775,7 @@ const rootRouteChildren: RootRouteChildren = {
   MediaFileRoute: MediaFileRoute,
   NewsSlugRoute: NewsSlugRoute,
   ToolsSlugRoute: ToolsSlugRoute,
+  AgentsIndexRoute: AgentsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,

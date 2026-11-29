@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   BookOpen,
   GraduationCap,
+  Bot,
   Cpu,
   FileText,
   Files,
@@ -46,6 +47,7 @@ export type AdminSearch = {
     | "courses"
     | "tutorials"
     | "gadgets"
+    | "agents"
     | "guest-articles"
     | "news";
   slug?: string | undefined;
@@ -75,6 +77,7 @@ const NAV: {
   { view: "courses", label: "Courses & books", icon: BookOpen },
   { view: "tutorials", label: "Tutorials", icon: GraduationCap },
   { view: "gadgets", label: "Gadgets", icon: Cpu },
+  { view: "agents", label: "AI Agents", icon: Bot },
   { view: "guest-articles", label: "Guest articles", icon: Megaphone },
   { view: "blog", label: "Blog", icon: FileText },
   { view: "news", label: "AI News", icon: Newspaper },
@@ -270,6 +273,7 @@ export function AdminApp({ search, nav: rawNav }: { search: AdminSearch; nav: Na
                 {(view === "courses" ||
                   view === "tutorials" ||
                   view === "gadgets" ||
+                  view === "agents" ||
                   view === "guest-articles") &&
                   (search.slug || search.new ? (
                     <SectionEditor

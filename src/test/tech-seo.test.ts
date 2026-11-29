@@ -56,14 +56,14 @@ describe("technical SEO", () => {
     expect(home.meta.find((m) => m["title"])!["title"]).toBe(
       "TryAITools — Discover 1,800+ AI Tools by Category",
     );
-    const tools = head(ToolsRoute, { total: 1870, items: [] });
+    const tools = head(ToolsRoute, { toolCount: 1870, page: { total: 1870, items: [] } });
     expect(meta(tools, "name", "description")!["content"]).toMatch(
       /^Search and filter 1,800\+ AI tools/,
     );
   });
 
   it("/tools and /categories carry BreadcrumbList structured data and fuller descriptions", () => {
-    const t = ld(head(ToolsRoute, { total: 1870, items: [] }));
+    const t = ld(head(ToolsRoute, { toolCount: 1870, page: { total: 1870, items: [] } }));
     expect(t["@type"]).toBe("BreadcrumbList");
     expect(t.itemListElement.map((i: { item: string }) => i.item)).toEqual([
       "https://tryaitools.io/",

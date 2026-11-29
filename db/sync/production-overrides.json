@@ -1,0 +1,176 @@
+{
+  "about": "Read by scripts/db/sync-to-production.mjs on every sync. 'owned': columns whose PRODUCTION value wins (edited directly on production; the preview never had them). 'held': preview changes that must NOT go to production until approved; the tool keeps its production row, memberships and history, and its preview audit rows are not copied. Remove an entry only when the reason no longer applies (owned: the preview got the same value; held: the owner approved it). See docs/drafts/release-readiness-2026-11-29/BLOCKER-FIX-REPORT.md.",
+  "version": 1,
+  "owned": [
+    {
+      "slug": "rytr",
+      "columns": { "url": "https://rytr.me/?via=tryaitools-io" },
+      "preview_at_record": { "url": "https://rytr.me" },
+      "changed_on_production": "2026-11-23T09:01:49.249Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "neuronwriter",
+      "columns": { "url": "https://app.neuronwriter.com/ar/b66598af117aed238a8e4c1a438d5e07" },
+      "preview_at_record": { "url": "https://neuronwriter.com" },
+      "changed_on_production": "2026-11-23T09:04:06.495Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "elevenlabs",
+      "columns": { "url": "https://try.elevenlabs.io/zhk5bv5pelco" },
+      "preview_at_record": { "url": "https://elevenlabs.io" },
+      "changed_on_production": "2026-11-23T09:04:49.836Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "elevenlabs-sound-effects",
+      "columns": { "url": "https://try.elevenlabs.io/zhk5bv5pelco" },
+      "preview_at_record": { "url": "https://elevenlabs.io/sound-effects" },
+      "changed_on_production": "2026-11-23T09:06:55.380Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "outranking",
+      "columns": { "url": "https://outrank.so/?via=tryai" },
+      "preview_at_record": { "url": "https://www.outranking.io" },
+      "changed_on_production": "2026-11-23T09:27:10.340Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "dashword",
+      "columns": { "url": "https://www.dashword.com/go/MTU5NP" },
+      "preview_at_record": { "url": "https://dashword.com" },
+      "changed_on_production": "2026-11-23T09:41:11.806Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "dashword-seo",
+      "columns": { "url": "https://www.dashword.com/go/MTU5NP" },
+      "preview_at_record": { "url": "https://dashword.com" },
+      "changed_on_production": "2026-11-23T09:41:20.050Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "smart-copy",
+      "columns": { "status": "draft", "needs_review": 1 },
+      "preview_at_record": { "status": "published", "needs_review": 0 },
+      "changed_on_production": "2026-11-23T09:53:06.375Z",
+      "reason": "Moved to draft and flagged by the owner in the live Admin; must not be republished by a sync"
+    },
+    {
+      "slug": "ocoya",
+      "columns": { "url": "https://www.ocoya.com/?via=tryai" },
+      "preview_at_record": { "url": "https://www.ocoya.com" },
+      "changed_on_production": "2026-11-23T10:08:25.407Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "writecream",
+      "columns": { "url": "https://www.writecream.com/?gr_pk=4Yrp" },
+      "preview_at_record": { "url": "https://www.writecream.com" },
+      "changed_on_production": "2026-11-23T10:17:12.316Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "smartlead-ai",
+      "columns": { "url": "https://smartlead.ai/?via=tryai" },
+      "preview_at_record": { "url": "https://smartlead.ai" },
+      "changed_on_production": "2026-11-23T10:28:13.041Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "elevenlabs-voice-cloning",
+      "columns": { "url": "https://try.elevenlabs.io/zhk5bv5pelco" },
+      "preview_at_record": { "url": "https://elevenlabs.io" },
+      "changed_on_production": "2026-11-23T11:38:55.857Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
+    }
+  ],
+  "held": [
+    {
+      "slug": "hemingway-editor",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "fotor-ai-image-generator",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "google-veo-3",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "renderforest-video-design",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "hitpaw-voice-changer",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "tuneflow",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "clickup-ai",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "google-gemini-code-assist",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "hubspot-content-assistant",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "marketo-engage",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "visily",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "relume-ai",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "khoros",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "brandwatch",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "tableau",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "zety",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "visualcv",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "udemy",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "khan-academy",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "keepa",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    },
+    {
+      "slug": "trendhunter",
+      "reason": "Admin review draft on preview, not approved for production (release audit 2026-11-29)"
+    }
+  ]
+}

@@ -51,8 +51,26 @@ Disabled: Anthropic and Perplexity (no public feed: 404/403 on 2026-11-01); NVID
 AI access, checked 2026-11-01).
 
 **robots.txt policy**: a feed is fetched only when robots.txt allows our agent `TryAITools-NewsBot` (or `*`) **and** does
-not disallow `Google-Extended` (Google's AI opt-out token) by name, since the text is sent to Gemini. Only the feed is fetched, never the
-article pages. Outlets' images are not shown (`use_images = 0`); official sources' feed images are.
+not disallow `Google-Extended` (Google's AI opt-out token) by name, since the text is sent to Gemini. Outlets' images are not
+shown (`use_images = 0`); official sources' feed images are.
+
+**Article pages** (owner-approved 2026-11-26, preview only: `NEWS_ARTICLE_FETCH=1` in `wrangler.news-cron.jsonc`; off by
+default and in production). Several official feeds carry only a teaser (OpenAI, Google AI, Google DeepMind, Google Research,
+Hugging Face), so their items were skipped for having under 40 words. With the flag on, such an item's article page is read
+once (src/lib/news/article.ts), only when:
+- robots.txt **of the article's own host** allows `TryAITools-NewsBot` (or `*`) **and** does not disallow `Google-Extended`
+  by name (an allowed Google-Extended alone is never permission); a robots.txt server error means "not this run";
+- the page is HTTPS, answers 200 with HTML within the fetch timeout, at most 600 KB is read, and any redirect stays on the
+  same page (another path or host is refused);
+- neither `X-Robots-Tag` nor `<meta name="robots">` says `noai`, `nosnippet` or `none`.
+
+The text is the JSON-LD `articleBody`, else the single `<article>` (or `<main>`) without navigation, headers, footers,
+asides and forms; it must have ≥ 120 words and contain most of the headline's key words (a redirect to another story or a
+cookie wall fails), and is cut to 6,000 characters. It replaces the teaser in `source_text` (never downloaded twice) and is
+summarised under the usual rules; the publisher's URL and date are kept. A refused or unusable page skips the item with an
+`article: …` reason and a failure row; timeouts and 5xx are retried on later runs within the 3 attempts. Budget:
+`NEWS_MAX_ARTICLE_FETCHES` pages per run (default 1, max 3), at most 2 per host; items skipped earlier for a teaser within
+the last 10 days are picked up again. Run details record `articles: {tried, ok, failed, maxParseMs}`.
 
 ## Configuration
 | Name | Kind | Default | Notes |
@@ -62,11 +80,13 @@ article pages. Outlets' images are not shown (`use_images = 0`); official source
 | `NEWS_MAX_SOURCES_PER_RUN` | var | 4 | 1-12 |
 | `NEWS_MAX_SUMMARIES_PER_RUN` | var | 4 | 0-10 |
 | `NEWS_CRON_ENABLED` | var | on | `"0"` pauses the cron without removing the trigger |
+| `NEWS_ARTICLE_FETCH` | var | off | `"1"` reads article pages for teaser-only items (preview only for now) |
+| `NEWS_MAX_ARTICLE_FETCHES` | var | 1 | 1-3 article pages per run when the above is on |
 | Cron Trigger | config | none | `0 */3 * * *` (every 3 hours) |
 
 Cost: $0. At the defaults at most 8 runs × 4 summaries = 32 calls a day, well inside free-tier daily limits (check the
 model's limits in Google AI Studio). On the free tier Google may use inputs to improve its products; the inputs here are
-public feed text only.
+public feed text and, where the article-page fallback is on, publicly readable article text.
 
 ## Where the cron runs
 Cloudflare runs Cron Triggers only on a Worker's **deployed** version, never on a preview alias such as `admin-stage3`.

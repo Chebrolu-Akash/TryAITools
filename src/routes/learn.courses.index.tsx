@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CoursesList } from "@/components/site/ContentViews";
-import { HUB, listingHead, SiblingLinks } from "@/components/site/LearnPages";
-import { SectionLanding } from "@/components/site/SectionLanding";
+import { listingHead } from "@/components/site/LearnPages";
+import { courseItem, LearnSectionDirectory } from "@/components/site/LearnSections";
 import { fetchContentList } from "@/lib/content/api";
 import type { CourseCard } from "@/lib/content/model";
 
@@ -16,7 +15,7 @@ export const Route = createFileRoute("/learn/courses/")({
     listingHead(
       "/learn/courses",
       "AI Courses for Every Level",
-      "Hand-picked AI courses, from first prompts to machine learning and building agents, with level, format, duration and price.",
+      "Hand-checked AI courses from universities and AI companies, from first prompts to machine learning, LLMs and agents, with level, format, length and price from each provider.",
       loaderData?.items.length ?? 0,
     ),
   component: CoursesPage,
@@ -24,23 +23,5 @@ export const Route = createFileRoute("/learn/courses/")({
 
 function CoursesPage() {
   const { items } = Route.useLoaderData();
-  return (
-    <SectionLanding
-      title="AI Courses"
-      parents={[HUB]}
-      intro={
-        <>
-          Structured AI courses picked for their practical value. Filter by level, price or topic,
-          and open a course for our notes before you sign up.
-          <SiblingLinks current="course" />
-        </>
-      }
-      empty={{
-        heading: "Our first course picks are on the way",
-        text: "We are reviewing courses now. In the meantime, explore AI tools in the directory.",
-      }}
-    >
-      {items.length > 0 ? <CoursesList items={items} /> : undefined}
-    </SectionLanding>
-  );
+  return <LearnSectionDirectory kind="course" items={items.map(courseItem)} />;
 }

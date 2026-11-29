@@ -3,13 +3,19 @@
 // preview's audit rows written after the split are synced. News, categories, media, content sections and settings are
 // left untouched. Every tool UPDATE is guarded by the production row's updated_at in the snapshot it was generated from,
 // so a row edited on production since then is skipped (and reported by the rehearsal's change count).
+// db/sync/production-overrides.json (or --overrides <file>) lists columns production owns (edited in the live Admin,
+// never on preview: production's value is kept) and tools whose preview changes are held back (the production row,
+// memberships and history stay as they are). A tool edited on production after the last release sync that is in neither
+// list stops the sync, so a live edit is never overwritten silently. Re-running on the result writes nothing (idempotent).
 //
 // usage: bun scripts/db/sync-to-production.mjs --prod <prod export or .sqlite> --preview <preview export or .sqlite>
 //          --since-audit-id <last preview audit id that production already has an equivalent of> --out <dir>
+//          [--overrides <file>] [--prod-base <older production snapshot>]
 // Writes <out>/sync.sql, <out>/sync-rollback.sql, <out>/sync-report.json and rehearses both on local copies.
 import { Database } from "bun:sqlite";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const arg = (k) => {
   const i = process.argv.indexOf(k);
@@ -96,6 +102,67 @@ if (arg("--prod-base")) {
     keptEdits.push({ slug: p.slug, kept: Object.fromEntries(owned.map((c) => [c, p[c]])) });
   }
 }
+
+// Overrides: production-owned columns keep the production value; held tools keep their whole production row.
+const stop = (msg) => {
+  console.error(msg);
+  process.exit(2);
+};
+const OVR =
+  arg("--overrides") ??
+  fileURLToPath(new URL("../../db/sync/production-overrides.json", import.meta.url));
+const ovr = existsSync(OVR) ? JSON.parse(readFileSync(OVR, "utf8")) : { owned: [], held: [] };
+const PS = new Map([...P.values()].map((r) => [r.slug, r]));
+const held = new Set();
+for (const h of ovr.held ?? []) {
+  const p = PS.get(h.slug) ?? stop(`overrides: held tool ${h.slug} is not on production`);
+  held.add(p.id);
+  V.set(p.id, { ...p });
+}
+const ownedIds = new Set();
+const ownedReport = [];
+for (const o of ovr.owned ?? []) {
+  const p = PS.get(o.slug) ?? stop(`overrides: owned tool ${o.slug} is not on production`);
+  if (held.has(p.id)) stop(`overrides: ${o.slug} is both owned and held`);
+  const v = V.get(p.id);
+  const t = { ...v };
+  const entry = { slug: o.slug, kept: {}, productionChangedSinceRecord: [], previewNowEqual: [] };
+  for (const [c, recorded] of Object.entries(o.columns)) {
+    if (!cols.includes(c) || c === "updated_at") stop(`overrides: ${o.slug}: unknown column ${c}`);
+    if (p[c] !== recorded) entry.productionChangedSinceRecord.push(c); // production still wins; reported
+    if (v[c] === p[c]) entry.previewNowEqual.push(c); // the entry can be removed from the file
+    t[c] = p[c];
+    entry.kept[c] = p[c];
+  }
+  // nothing else to change: keep production's timestamp too, so the owned edit causes no UPDATE at all
+  t.updated_at = cols.some((c) => c !== "updated_at" && t[c] !== p[c])
+    ? p.updated_at > v.updated_at
+      ? p.updated_at
+      : v.updated_at
+    : p.updated_at;
+  V.set(p.id, t);
+  ownedIds.add(p.id);
+  ownedReport.push(entry);
+}
+// A production edit after the last release sync that nobody recorded would be overwritten: stop instead.
+const lastSync = prod
+  .query("SELECT max(at) m FROM audit_events WHERE action = 'catalog.release_sync'")
+  .get().m;
+const keptIds = new Set(keptEdits.map((k) => PS.get(k.slug).id));
+const unrecorded = lastSync
+  ? [...P.values()].filter(
+      (p) =>
+        p.updated_at > lastSync &&
+        !ownedIds.has(p.id) &&
+        !held.has(p.id) &&
+        !keptIds.has(p.id) &&
+        cols.some((c) => p[c] !== V.get(p.id)[c]),
+    )
+  : [];
+if (unrecorded.length)
+  stop(
+    `production edits since the last release sync (${lastSync}) are not in the overrides file: ${unrecorded.map((p) => p.slug).join(", ")}. Record them as "owned" (or "held") first.`,
+  );
 let toolUpdates = 0;
 const colCount = {};
 for (const [id, p] of P) {
@@ -132,6 +199,7 @@ let memAdd = 0,
   memDel = 0,
   memUpd = 0;
 for (const [k, r] of VC) {
+  if (held.has(r.tool_id)) continue;
   const p = PC.get(k);
   if (!p) {
     memAdd++;
@@ -150,7 +218,7 @@ for (const [k, r] of VC) {
   }
 }
 for (const [k, r] of PC)
-  if (!VC.has(k)) {
+  if (!VC.has(k) && !held.has(r.tool_id)) {
     memDel++;
     fwd.push(
       `DELETE FROM tool_categories WHERE tool_id = ${lit(r.tool_id)} AND category_id = ${lit(r.category_id)};`,
@@ -191,46 +259,89 @@ for (const [k, r] of VR) {
   }
 }
 
-// 4. tool_review_history (new in 0011, empty on production): copy with ids.
-const hist = prev.query("SELECT * FROM tool_review_history ORDER BY id").all();
-const prodHist = prod.query("SELECT 1 FROM sqlite_master WHERE name='tool_review_history'").get()
-  ? prod.query("SELECT count(*) n FROM tool_review_history").get().n
-  : 0;
-if (prodHist) {
-  console.error("production tool_review_history is not empty");
-  process.exit(2);
+// 4. tool_review_history: incremental, by id. Production's rows are never changed or deleted; a preview row is inserted
+// only when production lacks its id; the same id with different content (a review action taken on production) stops.
+const prodHasHistory = !!prod
+  .query("SELECT 1 FROM sqlite_master WHERE name='tool_review_history'")
+  .get();
+const PH = new Map(
+  (prodHasHistory ? prod.query("SELECT * FROM tool_review_history").all() : []).map((r) => [
+    r.id,
+    r,
+  ]),
+);
+const hist = [];
+let histAlready = 0;
+const histHeld = [];
+for (const r of prev.query("SELECT * FROM tool_review_history ORDER BY id").all()) {
+  const p = PH.get(r.id);
+  if (p) {
+    if (JSON.stringify(p) !== JSON.stringify(r))
+      stop(
+        `tool_review_history id ${r.id} (${r.slug}) differs between production and preview: resolve it by hand`,
+      );
+    histAlready++;
+    continue;
+  }
+  if (held.has(r.tool_id)) {
+    histHeld.push(r.id);
+    continue;
+  }
+  hist.push(r);
+  fwd.push(ins("tool_review_history", r));
+  back.push(`DELETE FROM tool_review_history WHERE id = ${lit(r.id)};`);
 }
-for (const r of hist) fwd.push(ins("tool_review_history", r));
-back.push("DELETE FROM tool_review_history;");
+const dataChanges = fwd.length;
 
 // 5. audit_events written on preview after the split (sitemap lastmod and the change log depend on them), new ids.
+// Only tool and catalogue rows (the only entities this sync copies); never a held tool's rows; never a row production
+// already has (same time, actor, action, entity and summary), so a second run copies nothing.
 const prodMaxAudit = prod.query("SELECT max(id) m FROM audit_events").get().m;
+const akey = (r) =>
+  [r.at, r.actor_email, r.action, r.entity_type, r.entity_id, r.summary].join("\u0001");
+const prodAudit = new Set(
+  prod
+    .query("SELECT at, actor_email, action, entity_type, entity_id, summary FROM audit_events")
+    .all()
+    .map(akey),
+);
+const heldKeys = new Set([...held].flatMap((id) => [id, P.get(id).slug, V.get(id).slug]));
+const audSkipped = { otherEntity: 0, held: 0, alreadyOnProduction: 0 };
 const aud = prev
   .query(
     "SELECT at, actor_email, action, entity_type, entity_id, summary FROM audit_events WHERE id > ? ORDER BY id",
   )
-  .all(SINCE);
+  .all(SINCE)
+  .filter((r) => {
+    if (r.entity_type !== "tool" && r.entity_type !== "catalog") return !++audSkipped.otherEntity;
+    if (heldKeys.has(r.entity_id)) return !++audSkipped.held;
+    if (prodAudit.has(akey(r))) return !++audSkipped.alreadyOnProduction;
+    return true;
+  });
 for (const r of aud) fwd.push(ins("audit_events", r));
-fwd.push(
-  ins("audit_events", {
-    at: now,
-    actor_email: ACTOR,
-    action: "catalog.release_sync",
-    entity_type: "catalog",
-    entity_id: null,
-    summary: `production release: ${toolUpdates} tools synced from verified preview`,
-  }),
-);
-back.push(`DELETE FROM audit_events WHERE id > ${prodMaxAudit};`);
+if (dataChanges)
+  fwd.push(
+    ins("audit_events", {
+      at: now,
+      actor_email: ACTOR,
+      action: "catalog.release_sync",
+      entity_type: "catalog",
+      entity_id: null,
+      summary: `production release: ${toolUpdates} tools synced from verified preview`,
+    }),
+  );
+if (fwd.length > dataChanges) back.push(`DELETE FROM audit_events WHERE id > ${prodMaxAudit};`);
 
-// 6. bump the catalogue version so the gate re-checks every static page against the database.
+// 6. bump the catalogue version so the gate re-checks every static page against the database (only if data changed).
 const oldVer = prod.query("SELECT value, updated_at FROM meta WHERE key='catalog_version'").get();
-fwd.push(
-  `UPDATE meta SET value = ${lit(`${now}#release-sync`)}, updated_at = ${lit(now)} WHERE key = 'catalog_version';`,
-);
-back.push(
-  `UPDATE meta SET value = ${lit(oldVer.value)}, updated_at = ${lit(oldVer.updated_at)} WHERE key = 'catalog_version';`,
-);
+if (dataChanges) {
+  fwd.push(
+    `UPDATE meta SET value = ${lit(`${now}#release-sync`)}, updated_at = ${lit(now)} WHERE key = 'catalog_version';`,
+  );
+  back.push(
+    `UPDATE meta SET value = ${lit(oldVer.value)}, updated_at = ${lit(oldVer.updated_at)} WHERE key = 'catalog_version';`,
+  );
+}
 
 writeFileSync(join(OUT, "sync.sql"), fwd.join("\n") + "\n");
 writeFileSync(join(OUT, "sync-rollback.sql"), back.reverse().join("\n") + "\n");
@@ -246,7 +357,7 @@ if (!r.query("SELECT 1 FROM sqlite_master WHERE name='tool_review_history'").get
   );
 r.exec("PRAGMA foreign_keys=ON;");
 const changesBefore = r.query("SELECT total_changes() c").get().c;
-r.exec(fwd.join("\n"));
+if (fwd.length) r.exec(fwd.join("\n")); // a re-run on the synced state has nothing to apply
 const applied = r.query("SELECT total_changes() c").get().c - changesBefore;
 const dump = (d, sql) => JSON.stringify(d.query(sql).all());
 const same = (a, b, sql) => dump(a, sql) === dump(b, sql);
@@ -254,17 +365,42 @@ const T = "SELECT * FROM tools ORDER BY id",
   C = "SELECT tool_id, category_id, subcategory, sort_order FROM tool_categories ORDER BY 1,2",
   R = "SELECT old_slug, tool_id FROM tool_redirects ORDER BY 1",
   H = "SELECT * FROM tool_review_history ORDER BY id";
+const heldIn = [...held].map(lit).join(",") || "''";
+const rowOf = (d, slug) => d.query("SELECT * FROM tools WHERE slug = ?").get(slug);
+const histById = new Map(
+  r
+    .query(H)
+    .all()
+    .map((x) => [x.id, x]),
+);
 const check = {
-  // tools must equal the target: the preview row, with editor changes made on production kept (--prod-base)
+  // tools must equal the target: the preview row, with production-owned columns (overrides, --prod-base) and held
+  // tools kept as production has them
   toolsEqualTarget:
     dump(r, T) === JSON.stringify([...V.values()].sort((a, b) => (a.id < b.id ? -1 : 1))),
-  membershipsEqualPreview: same(r, prev, C),
+  ownedKept: (ovr.owned ?? []).every((o) =>
+    Object.keys(o.columns).every((c) => rowOf(r, o.slug)[c] === rowOf(prod, o.slug)[c]),
+  ),
+  heldUnchanged: (ovr.held ?? []).every(
+    (h) => JSON.stringify(rowOf(r, h.slug)) === JSON.stringify(rowOf(prod, h.slug)),
+  ),
+  membershipsEqualTarget:
+    dump(r, C.replace("ORDER", `WHERE tool_id NOT IN (${heldIn}) ORDER`)) ===
+      dump(prev, C.replace("ORDER", `WHERE tool_id NOT IN (${heldIn}) ORDER`)) &&
+    same(r, prod, C.replace("ORDER", `WHERE tool_id IN (${heldIn}) ORDER`)),
   redirectsEqualPreviewPlusProdOnly:
     dump(
       r,
       `SELECT old_slug, tool_id FROM tool_redirects WHERE old_slug NOT IN (${prodOnlyRedirects.map(lit).join(",") || "''"}) ORDER BY 1`,
     ) === dump(prev, R),
-  historyEqualPreview: same(r, prev, H),
+  historyProductionRowsUnchanged: [...PH.values()].every(
+    (p) => JSON.stringify(histById.get(p.id)) === JSON.stringify(p),
+  ),
+  historyPreviewRowsPresent: prev
+    .query(H)
+    .all()
+    .every((v) => held.has(v.tool_id) || JSON.stringify(histById.get(v.id)) === JSON.stringify(v)),
+  historyOnlyMissingInserted: histById.size === PH.size + hist.length,
   newsUntouched:
     same(r, prod, "SELECT * FROM news_articles ORDER BY id") &&
     same(r, prod, "SELECT * FROM news_sources ORDER BY id"),
@@ -284,7 +420,18 @@ const check = {
   applied,
   allStatementsApplied: applied === fwd.length,
 };
-r.exec(back.join("\n"));
+const counts = (d) => ({
+  byStatus: d.query("SELECT status, count(*) n FROM tools GROUP BY 1 ORDER BY 1").all(),
+  indexed: d.query("SELECT count(*) n FROM tools WHERE indexing='index'").get().n,
+  redirects: d.query("SELECT count(*) n FROM tool_redirects").get().n,
+  memberships: d.query("SELECT count(*) n FROM tool_categories").get().n,
+  reviewHistory: d.query("SELECT 1 FROM sqlite_master WHERE name='tool_review_history'").get()
+    ? d.query("SELECT count(*) n FROM tool_review_history").get().n
+    : 0,
+});
+const afterCounts = counts(r);
+if (back.length) r.exec(back.join("\n"));
+check.rollbackRestoresHistory = same(r, prod, H);
 check.rollbackRestoresTools = same(r, prod, T);
 check.rollbackRestoresMemberships = same(r, prod, C);
 check.rollbackRestoresRedirects = same(r, prod, R);
@@ -293,12 +440,6 @@ check.rollbackRestoresMeta = same(r, prod, "SELECT * FROM meta ORDER BY key");
 r.close();
 rmSync(copy);
 
-const counts = (d) => ({
-  byStatus: d.query("SELECT status, count(*) n FROM tools GROUP BY 1 ORDER BY 1").all(),
-  indexed: d.query("SELECT count(*) n FROM tools WHERE indexing='index'").get().n,
-  redirects: d.query("SELECT count(*) n FROM tool_redirects").get().n,
-  memberships: d.query("SELECT count(*) n FROM tool_categories").get().n,
-});
 const report = {
   generatedAt: now,
   prod: PROD,
@@ -314,9 +455,14 @@ const report = {
   prodOnlyRedirects,
   keptEdits,
   historyRows: hist.length,
-  auditRows: aud.length + 1,
+  historyAlreadyOnProduction: histAlready,
+  historyHeld: histHeld,
+  auditRows: fwd.length - dataChanges,
+  auditSkipped: audSkipped,
+  owned: ownedReport,
+  held: [...held].map((id) => P.get(id).slug),
   before: counts(prod),
-  after: counts(prev),
+  after: afterCounts,
   check,
 };
 writeFileSync(join(OUT, "sync-report.json"), JSON.stringify(report, null, 1));
@@ -332,7 +478,15 @@ console.log(
       prodOnlyRedirects: prodOnlyRedirects.length,
       keptEdits: keptEdits.length,
       historyRows: hist.length,
-      auditRows: aud.length + 1,
+      historyAlreadyOnProduction: histAlready,
+      auditRows: fwd.length - dataChanges,
+      auditSkipped: audSkipped,
+      ownedKept: ownedReport.length,
+      ownedNeedingAttention: ownedReport.filter(
+        (o) => o.productionChangedSinceRecord.length || o.previewNowEqual.length,
+      ),
+      held: held.size,
+      statements: fwd.length,
       check,
     },
     null,

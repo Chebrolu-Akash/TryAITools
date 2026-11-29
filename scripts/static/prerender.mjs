@@ -122,6 +122,7 @@ const CONTENT_TABLES = [
   ["learn/books", "courses", "NULL", "kind = 'book'"],
   ["learn/tutorials", "tutorials", "NULL", "1"],
   ["gadgets", "gadgets", "NULL", "1"],
+  ["agents", "agents", "NULL", "1"],
   ["guest-articles", "guest_articles", "canonical_url", "1"],
   ["blog", "blog_posts", "canonical_url", "1"],
 ];

@@ -149,11 +149,12 @@ export const CONTENT_SECTIONS = [
   { path: "/learn/books", table: "courses", where: "kind = 'book'", indexing: true },
   { path: "/learn/tutorials", table: "tutorials", where: "1", indexing: true },
   { path: "/gadgets", table: "gadgets", where: "1", indexing: true },
+  { path: "/agents", table: "agents", where: "1", indexing: true },
   { path: "/guest-articles", table: "guest_articles", where: "1", indexing: true },
   { path: "/blog", table: "blog_posts", where: "1", indexing: false },
 ] as const;
 export const LEARN_HUB = "/learn";
-const CONTENT_PATH = /^\/(learn|gadgets|guest-articles|blog|news)(\/|$)/;
+const CONTENT_PATH = /^\/(learn|gadgets|agents|guest-articles|blog|news)(\/|$)/;
 export const isContentPath = (path: string) => CONTENT_PATH.test(path);
 const missingSchema = (e: unknown) =>
   /no such (table|column)/i.test(e instanceof Error ? e.message : String(e));

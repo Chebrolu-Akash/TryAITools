@@ -30,6 +30,17 @@ export const fetchContentItem = createServerFn({ method: "GET" })
     if (!item) throw notFound();
     const kind =
       data.section === "courses" ? (item as { kind: "course" | "book" }).kind : undefined;
-    const related = await r.related(data.section, data.slug, kind ? { kind } : {});
+    const related =
+      data.section === "agents"
+        ? await r.related("agents", data.slug, {
+            category: (item as { category: string }).category,
+            limit: 6,
+          })
+        : data.section === "gadgets"
+          ? await r.related("gadgets", data.slug, {
+              category: (item as { type: string }).type,
+              limit: 8,
+            })
+          : await r.related(data.section, data.slug, kind ? { kind } : {});
     return { item, related };
   });

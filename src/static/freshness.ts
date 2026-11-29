@@ -15,7 +15,7 @@
 // rendered fresh by the app. Everything else -> the static file. If D1 cannot be read, nothing static is served unless
 // this isolate verified the catalogue within the last minute (fail closed: never risk showing a hidden tool).
 //
-// Content sections (/courses, /gadgets, /guest-articles, /blog and their entries) follow meta.content_version, which
+// Content sections (/courses, /gadgets, /agents, /guest-articles, /blog and their entries) follow meta.content_version, which
 // every admin write to them bumps. While it equals the build's contentVersion their pre-built pages are served; once it
 // differs, all of them are rendered fresh by the app (a few small indexed reads) until the next build. Coarse, but these
 // pages are few and it can never show an unpublished entry.
@@ -52,7 +52,7 @@ export type Freshness = {
   /** Paths of static pages that link to a hidden tool or category. */
   affected: Set<string>;
 };
-export const CONTENT_PATHS = ["learn", "gadgets", "guest-articles", "blog"] as const;
+export const CONTENT_PATHS = ["learn", "gadgets", "agents", "guest-articles", "blog"] as const;
 export type ContentPath = (typeof CONTENT_PATHS)[number];
 export type PageKind =
   | { kind: "tool"; slug: string; path: string }
@@ -66,7 +66,7 @@ export type Decision = "static" | "dynamic" | "not-found";
 const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const TOOL = new RegExp(`^/tools/(${SLUG})/?$`);
 const CATEGORY = new RegExp(`^/categories/(${SLUG})/?$`);
-const CONTENT = new RegExp(`^/(gadgets|guest-articles|blog)(?:/(${SLUG}))?/?$`);
+const CONTENT = new RegExp(`^/(gadgets|agents|guest-articles|blog)(?:/(${SLUG}))?/?$`);
 // The Learning Hub: /learn, /learn/<courses|books|tutorials> and their entries.
 const LEARN = new RegExp(`^/learn(?:/(courses|books|tutorials)(?:/(${SLUG}))?)?/?$`);
 // AI News: /news, /news/category/<category>, /news/<slug>.
@@ -83,7 +83,6 @@ export const STATIC_PAGES = [
   "/terms",
   "/affiliate-disclosure",
   "/how-we-review",
-  "/agents",
 ] as const; // /sitemap.xml is answered by the gate itself (see sitemap.ts)
 const PAGES = new Set<string>(STATIC_PAGES);
 

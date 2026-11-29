@@ -21,7 +21,10 @@
   "vars": {
     "NEWS_MODEL": "gemini-3.5-flash-lite",
     "NEWS_MAX_SOURCES_PER_RUN": "4",
-    "NEWS_MAX_SUMMARIES_PER_RUN": "4"
+    "NEWS_MAX_SUMMARIES_PER_RUN": "4",
+    // Article pages for teaser-only feed items (docs/ai-news.md, "Article pages"); preview only.
+    "NEWS_ARTICLE_FETCH": "1",
+    "NEWS_MAX_ARTICLE_FETCHES": "1"
   },
   "observability": { "enabled": false }
 }

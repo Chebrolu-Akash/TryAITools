@@ -25,6 +25,7 @@ export const INVENTORY_TYPES = [
   "book",
   "tutorial",
   "gadget",
+  "agent",
   "guest_article",
   "blog",
   "news",
@@ -42,7 +43,7 @@ export const TYPE_GROUPS: Record<string, InventoryType[]> = {
   learning: ["course", "book", "section"],
   tutorial: ["tutorial"],
   gadget: ["gadget"],
-  agent: ["section"],
+  agent: ["agent", "section"],
   news: ["news", "news_category"],
   blog: ["blog"],
   guest_article: ["guest_article"],
@@ -51,7 +52,7 @@ export const TYPE_GROUPS: Record<string, InventoryType[]> = {
 /** Extra conditions for groups that share the "section" rows. */
 const GROUP_PATH: Record<string, (r: { type: string; path: string }) => boolean> = {
   learning: (r) => r.type !== "section" || r.path.startsWith("/learn"),
-  agent: (r) => r.path === "/agents",
+  agent: (r) => r.type !== "section" || r.path === "/agents",
 };
 
 export const ISSUES = [
@@ -146,6 +147,7 @@ function fixedSql(): string {
           "/learn/books": "AI Books",
           "/learn/tutorials": "AI Tutorials",
           "/gadgets": "AI Gadgets",
+          "/agents": "AI Agents",
           "/guest-articles": "Guest Articles",
           "/blog": "Blog",
         }[s.path] ?? s.path,
@@ -155,8 +157,8 @@ function fixedSql(): string {
           ? "courses"
           : s.table === "tutorials"
             ? "tutorials"
-            : s.table === "gadgets"
-              ? "gadgets"
+            : s.table === "gadgets" || s.table === "agents"
+              ? s.table
               : s.table === "guest_articles"
                 ? "guest-articles"
                 : "blog",
@@ -165,8 +167,6 @@ function fixedSql(): string {
       ),
     ),
     row("section", "/news", "AI News", exists("news_articles", "1"), true, "news", null, 30),
-    // Coming soon: no agent listings exist, so the page is noindex and never in the sitemap (src/routes/agents.tsx).
-    row("section", "/agents", "AI Agents", "0", true, null, null, 31),
     ...NEWS_CATEGORIES.map((c, i) =>
       row(
         "news_category",
@@ -210,6 +210,7 @@ const CONTENT_TYPE: Record<string, InventoryType> = {
   "/learn/books": "book",
   "/learn/tutorials": "tutorial",
   "/gadgets": "gadget",
+  "/agents": "agent",
   "/guest-articles": "guest_article",
   "/blog": "blog",
 };
@@ -217,6 +218,7 @@ const ADMIN_VIEW: Record<string, string> = {
   courses: "courses",
   tutorials: "tutorials",
   gadgets: "gadgets",
+  agents: "agents",
   guest_articles: "guest-articles",
   blog_posts: "blog",
 };

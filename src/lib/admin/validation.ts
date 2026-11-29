@@ -1,4 +1,6 @@
 import * as z from "zod";
+import { isAllowedLearnImage, isYouTubeId, youtubeId } from "@/lib/content/learn-media";
+import { LEARN_CATEGORIES } from "@/lib/content/model";
 
 // Server-side validation for every admin write. The browser's checks are a convenience only.
 // All text is stored as PLAIN TEXT and rendered by React (which escapes it); Markdown goes through
@@ -293,7 +295,49 @@ const reviewForIndexMsg = {
   path: ["indexing"],
 };
 
+/** Official pages checked, one https URL per line. */
+const sourceList = list(12, 500).refine(
+  (v) => !v || v.every((u) => /^https:\/\/[^\s/]+\.[^\s]+$/.test(u)),
+  "Each line must be an https:// URL",
+);
+const verifiedDate = z
+  .string()
+  .trim()
+  .regex(/^(\d{4}-\d{2}-\d{2})?$/, "Use YYYY-MM-DD")
+  .transform((v) => v || null)
+  .nullable()
+  .optional()
+  .transform((v) => v ?? null);
+/** The Learning Hub's directory fields (migrations/0016), shared by courses/books and tutorials. */
+const learnFields = {
+  category: optText(40).refine(
+    (v) => v === null || Object.hasOwn(LEARN_CATEGORIES, v),
+    "Choose a Learning Hub category",
+  ),
+  subcategory: optText(60),
+  objectives: list(8, 200),
+  prerequisites: list(8, 200),
+  certificate: optText(120),
+  hands_on: optText(200),
+  sources: sourceList,
+  verified_at: verifiedDate,
+};
+
+/** An image on the entry's official source (migrations/0017): only the sources in learn-media.ts. */
+const learnImageUrl = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null))
+  .refine(
+    (v) => v === null || isAllowedLearnImage(v),
+    "Use an image from an allowed source (YouTube thumbnail, Open Library cover or a listed course site)",
+  );
+
 const courseFields = {
+  ...learnFields,
+  image_url: learnImageUrl,
   kind: z.enum(["course", "book"]),
   title: text(160).refine((v) => v.length > 0, "Title is required"),
   provider_or_author: optText(120),
@@ -327,6 +371,17 @@ const retailer = z
   .object({ name: text(60).refine((v) => v.length > 0, "Name is required"), url: optHttpsUrl })
   .strict()
   .refine((r) => r.url !== null, { message: "URL is required", path: ["url"] });
+/** The site's own optimised product image (migrations/0018): public/gadget-images/<name>.webp only. */
+const gadgetImagePath = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null))
+  .refine(
+    (v) => v === null || /^\/gadget-images\/[a-z0-9][a-z0-9-]*\.webp$/.test(v),
+    "Use a path like /gadget-images/product-name.webp",
+  );
 const gadgetFields = {
   title: text(160).refine((v) => v.length > 0, "Title is required"),
   brand: optText(80),
@@ -338,7 +393,21 @@ const gadgetFields = {
     "home-robots",
     "ai-pcs",
     "other",
+    "smart-glasses",
+    "companion-robots",
+    "educational-robots",
+    "robots",
+    "toys",
+    "drones",
+    "audio",
+    "productivity",
+    "pets",
+    "health-fitness",
+    "automotive",
+    "creative",
   ]),
+  subcategory: optText(60),
+  region: optText(120),
   summary: optText(300),
   features: list(5, 120),
   review_md: markdownBody(50_000),
@@ -346,7 +415,26 @@ const gadgetFields = {
   retailer: optText(60),
   affiliate_url: optHttpsUrl,
   alt_retailers: z.array(retailer).max(4, "At most 4 other retailers"),
+  official_url: optHttpsUrl,
+  availability: z.enum([
+    "available",
+    "preorder",
+    "announced",
+    "limited",
+    "concept",
+    "discontinued",
+  ]),
+  capabilities: list(8, 160),
+  use_cases: list(8, 160),
+  sources: sourceList,
+  verified_at: verifiedDate,
   image_id: mediaId,
+  image_url: gadgetImagePath,
+  image_source_url: optHttpsUrl,
+  specs: list(12, 160).refine(
+    (v) => !v || v.every((l) => /^[^:]{1,40}: \S/.test(l)),
+    'Write each specification as "Label: value"',
+  ),
   featured: z.boolean(),
   sort_order: z.number().int().min(0).max(100_000),
   indexing,
@@ -399,6 +487,23 @@ export const guestUpdateSchema = z
   .refine(coverAlt, coverAltMsg);
 
 const tutorialFields = {
+  ...learnFields,
+  image_url: learnImageUrl,
+  content_type: z
+    .enum(["video", "article", "hands-on", "lab", ""])
+    .nullable()
+    .optional()
+    .transform((v) => v || null),
+  video_id: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null))
+    .refine(
+      (v) => v === null || isYouTubeId(v),
+      "A YouTube video ID is 11 letters, digits, - or _",
+    ),
   title: text(160).refine((v) => v.length > 0, "Title is required"),
   author_or_provider: optText(120),
   summary: optText(300),
@@ -428,16 +533,29 @@ const tutorialForIndexMsg = {
 const affiliateNeedsUrl = (v: { is_affiliate: boolean; resource_url: string | null }) =>
   !v.is_affiliate || v.resource_url !== null;
 const affiliateNeedsUrlMsg = { message: "Add the link this applies to", path: ["is_affiliate"] };
+/** A YouTube video ID must be the video the tutorial links to, and only a video tutorial has one. */
+const videoMatchesUrl = (v: {
+  video_id: string | null;
+  resource_url: string | null;
+  content_type: string | null;
+}) =>
+  v.video_id === null || (v.content_type === "video" && youtubeId(v.resource_url) === v.video_id);
+const videoMatchesUrlMsg = {
+  message: "The video ID must match the YouTube link, and the type must be YouTube video",
+  path: ["video_id"],
+};
 export const tutorialCreateSchema = z
   .object({ client_id: clientIdSchema, slug: slugSchema, ...tutorialFields })
   .strict()
   .refine(tutorialForIndex, tutorialForIndexMsg)
-  .refine(affiliateNeedsUrl, affiliateNeedsUrlMsg);
+  .refine(affiliateNeedsUrl, affiliateNeedsUrlMsg)
+  .refine(videoMatchesUrl, videoMatchesUrlMsg);
 export const tutorialUpdateSchema = z
   .object({ updated_at: z.string().min(10).max(40), ...tutorialFields })
   .strict()
   .refine(tutorialForIndex, tutorialForIndexMsg)
-  .refine(affiliateNeedsUrl, affiliateNeedsUrlMsg);
+  .refine(affiliateNeedsUrl, affiliateNeedsUrlMsg)
+  .refine(videoMatchesUrl, videoMatchesUrlMsg);
 
 export const SECTION_ACTIONS = [
   "publish",
@@ -450,3 +568,71 @@ export const sectionActionSchema = z
   .object({ action: z.enum(SECTION_ACTIONS), updated_at: z.string().min(10).max(40) })
   .strict();
 export const mediaAltSchema = z.object({ alt: optText(200) }).strict();
+
+// AI Agents directory. Facts come from the vendor's official pages: every entry names its sources and the date they were
+// checked. Pages stay noindex until an editor writes a real overview (MIN_INDEXABLE_REVIEW).
+const httpsList = (maxItems: number) =>
+  list(maxItems, 500).refine(
+    (v) => !v || v.every((u) => /^https:\/\/[^\s/]+\.[^\s]+$/.test(u)),
+    "Each line must be an https:// URL",
+  );
+const agentFields = {
+  title: text(120).refine((v) => v.length > 0, "Name is required"),
+  vendor: optText(120),
+  agent_type: z.enum(["dedicated", "framework", "platform", "assistant", "workflow"]),
+  category: z.enum([
+    "coding",
+    "general",
+    "research",
+    "workflow",
+    "builders",
+    "support",
+    "sales-marketing",
+    "productivity",
+    "frameworks",
+  ]),
+  subcategory: optText(60),
+  summary: optText(300),
+  review_md: markdownBody(50_000),
+  capabilities: list(10, 160),
+  use_cases: list(8, 160),
+  audience: list(6, 80),
+  integrations: list(16, 120),
+  platforms: list(10, 80),
+  languages: list(8, 40),
+  pros: list(6, 200),
+  limitations: list(6, 240),
+  pricing_model: z.enum(["free", "freemium", "paid", "contact", "open-source"]),
+  price_text: optText(240),
+  has_free_plan: z.boolean(),
+  is_open_source: z.boolean(),
+  is_no_code: z.boolean(),
+  license: optText(80),
+  official_url: optHttpsUrl,
+  docs_url: optHttpsUrl,
+  pricing_url: optHttpsUrl,
+  repo_url: optHttpsUrl,
+  sources: httpsList(12),
+  verified_at: z
+    .string()
+    .trim()
+    .regex(/^(\d{4}-\d{2}-\d{2})?$/, "Use YYYY-MM-DD")
+    .transform((v) => v || null)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  image_id: mediaId,
+  featured: z.boolean(),
+  sort_order: z.number().int().min(0).max(100_000),
+  indexing,
+  seo_title: optText(70),
+  seo_description: optText(170),
+};
+export const agentCreateSchema = z
+  .object({ client_id: clientIdSchema, slug: slugSchema, ...agentFields })
+  .strict()
+  .refine(reviewForIndex, reviewForIndexMsg);
+export const agentUpdateSchema = z
+  .object({ updated_at: z.string().min(10).max(40), ...agentFields })
+  .strict()
+  .refine(reviewForIndex, reviewForIndexMsg);

@@ -11,6 +11,8 @@ const ROOT_FILE = /\.(png|ico|svg|jpe?g|webp|gif|webmanifest|txt)$/;
 export const runWorkerFirst = (rootFiles) => [
   "/*",
   "!/assets/*",
+  // AI Gadgets product images (public/gadget-images): plain static files, served without the gate
+  "!/gadget-images/*",
   ...rootFiles
     .filter((f) => ROOT_FILE.test(f))
     .sort()

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BlogList } from "@/components/site/ContentViews";
-import { SectionLanding } from "@/components/site/SectionLanding";
+import { BlogLanding } from "@/components/site/LandingPages";
 import { fetchContentList } from "@/lib/content/api";
 import type { PostCard } from "@/lib/content/model";
 import { pageHead } from "@/lib/seo";
@@ -20,17 +19,5 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogPage() {
-  const items = Route.useLoaderData().items as PostCard[];
-  return (
-    <SectionLanding
-      title="Blog"
-      intro="Guides, comparisons and news from the TryAITools team."
-      empty={{
-        heading: "No posts yet",
-        text: "Our first guides and comparisons are being written.",
-      }}
-    >
-      {items.length > 0 ? <BlogList items={items} /> : undefined}
-    </SectionLanding>
-  );
+  return <BlogLanding items={Route.useLoaderData().items as PostCard[]} />;
 }
