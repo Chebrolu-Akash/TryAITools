@@ -18,6 +18,8 @@ export const LIST_KEYS = [
   "sitemap",
   "issue",
   "page",
+  // Blog: Posts / Automation tab.
+  "tab",
 ] as const;
 export type ListKey = (typeof LIST_KEYS)[number];
 export type ListParams = Partial<Record<ListKey, string | undefined>>;

@@ -145,12 +145,19 @@ export const catalogVersionStep = (now: string): WriteStep => ({
 });
 
 /**
- * Marks the content sections (blog, courses, gadgets, guest articles) as changed, in the same batch as the write, so the
- * static-site gate re-checks those pages (src/static/freshness.ts). Separate from catalog_version: a blog edit does not
- * make tool pages re-check anything.
+ * Marks the content sections (courses, gadgets, guest articles, ...) as changed, in the same batch as the write, so the
+ * static-site gate re-checks those pages (src/static/freshness.ts). Separate from catalog_version: a content edit does
+ * not make tool pages re-check anything. The blog has its own key (blogVersionStep).
  */
 export const contentVersionStep = (now: string): WriteStep => ({
   sql: "INSERT INTO meta (key, value, updated_at) VALUES ('content_version', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+  params: [`${now}#${crypto.randomUUID()}`, now],
+  expectChanges: 1,
+});
+
+/** Marks the blog (/blog and its posts) as changed; the other content sections stay static. */
+export const blogVersionStep = (now: string): WriteStep => ({
+  sql: "INSERT INTO meta (key, value, updated_at) VALUES ('blog_version', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
   params: [`${now}#${crypto.randomUUID()}`, now],
   expectChanges: 1,
 });

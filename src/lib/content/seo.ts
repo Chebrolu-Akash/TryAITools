@@ -92,9 +92,11 @@ export function detailHead({
       dateModified: article.modified,
       mainEntityOfPage: otherCanonical ?? self,
       ...(imageUrl ? { image: imageUrl } : {}),
-      author: article.author
-        ? { "@type": "Person", name: article.author }
-        : { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+      // A team byline ("TryAITools Editorial Team") is an organization, never a person.
+      author:
+        article.author && !/\bteam\b/i.test(article.author)
+          ? { "@type": "Person", name: article.author }
+          : { "@type": "Organization", name: article.author || SITE_NAME, url: absoluteUrl("/") },
       publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
     });
   return {

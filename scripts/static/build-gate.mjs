@@ -52,6 +52,20 @@ if (!cron.success) {
   for (const log of cron.logs) console.error(log);
   process.exit(1);
 }
+// The blog automation cron Worker entry (src/lib/blog-auto/cron.ts): its own Worker (wrangler.blog-cron.jsonc), never
+// imported by the gate or by pixel-perfect, so the site Worker has no blog cron and no blog key.
+const blogCron = await Bun.build({
+  entrypoints: [resolve("src/lib/blog-auto/cron.ts")],
+  outdir: server,
+  naming: "blog-cron.mjs",
+  target: "browser",
+  format: "esm",
+  minify: true,
+});
+if (!blogCron.success) {
+  for (const log of blogCron.logs) console.error(log);
+  process.exit(1);
+}
 const gatePath = resolve(server, "gate.mjs");
 const code = readFileSync(gatePath, "utf8");
 if (!code.includes("__nitro_entry__") || !code.includes("__news_cron__")) {

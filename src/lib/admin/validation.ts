@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { isAllowedLearnImage, isYouTubeId, youtubeId } from "@/lib/content/learn-media";
 import { LEARN_CATEGORIES } from "@/lib/content/model";
+import { CATEGORY_SLUGS, SEARCH_INTENTS } from "@/lib/blog-auto/settings";
 
 // Server-side validation for every admin write. The browser's checks are a convenience only.
 // All text is stored as PLAIN TEXT and rendered by React (which escapes it); Markdown goes through
@@ -226,6 +227,12 @@ const mediaId = z
 const coverAlt = (v: { cover_image_id: string | null; cover_alt: string | null }) =>
   !v.cover_image_id || !!v.cover_alt;
 const coverAltMsg = { message: "Describe the cover image (alt text)", path: ["cover_alt"] };
+const optEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+  z
+    .union([z.enum(values), z.literal("")])
+    .nullable()
+    .optional()
+    .transform((v) => (v ? v : null));
 
 const blogFields = {
   title: text(160).refine((v) => v.length > 0, "Title is required"),
@@ -241,6 +248,10 @@ const blogFields = {
   canonical_url: optUrl,
   cover_image_id: mediaId,
   cover_alt: optText(200),
+  // Blog automation fields (optional for manual posts; "" = none).
+  category: optEnum(CATEGORY_SLUGS),
+  main_keyword: optText(120),
+  search_intent: optEnum(SEARCH_INTENTS),
 };
 export const blogCreateSchema = z
   .object({ client_id: clientIdSchema, slug: slugSchema, ...blogFields })

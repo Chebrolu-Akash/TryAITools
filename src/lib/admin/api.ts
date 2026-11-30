@@ -24,6 +24,7 @@ import * as news from "@/lib/news/admin";
 import { summarizerFromEnv } from "@/lib/news/cron";
 import { configFromEnv, runIngestion } from "@/lib/news/ingest";
 import type { Summarizer } from "@/lib/news/summarize";
+import type { Gemini } from "@/lib/blog-auto/gemini";
 import {
   blogActionSchema,
   blogCreateSchema,
@@ -49,6 +50,9 @@ import {
   toolUpdateSchema,
 } from "./validation";
 
+// Blog automation is loaded only by its own routes, so its code stays out of the chunk every other request loads.
+const loadBlogAuto = () => import("@/lib/blog-auto/admin");
+
 export const MAX_BODY_BYTES = 200_000;
 const PREFIX = "/api/admin/";
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -66,6 +70,10 @@ export type AdminApiDeps = {
   newsFetch?: typeof fetch;
   /** fetch used for review drafts (tests); defaults to the global fetch. */
   reviewFetch?: typeof fetch;
+  /** Blog automation's Gemini client (tests); defaults to one built from BLOG_GEMINI_API_KEY (null if unset). */
+  blogGemini?: () => Promise<Gemini | null>;
+  /** fetch used by blog automation research and link checks (tests); defaults to the global fetch. */
+  blogFetch?: typeof fetch;
 };
 
 const SECTION_SCHEMAS = {
@@ -162,6 +170,8 @@ export async function handleAdminApi(request: Request, deps: AdminApiDeps): Prom
       actor: auth.email,
       now: (deps.now ?? (() => new Date().toISOString()))(),
     });
+    const blogGemini = async () =>
+      deps.blogGemini ? deps.blogGemini() : (await loadBlogAuto()).geminiFromEnv(await deps.env());
     const slugAt = (i: number) => {
       const s = segs[i];
       if (!s || !SLUG.test(s) || s.length > 80)
@@ -416,6 +426,37 @@ export async function handleAdminApi(request: Request, deps: AdminApiDeps): Prom
           await repo.applyPostAction(ctx(), slugAt(1), await readJson(request, blogActionSchema)),
         );
       }
+      // Blog automation: the owner's review of an automated draft.
+      if (segs.length === 3 && c === "review") {
+        allow("POST");
+        const blogAuto = await loadBlogAuto();
+        const slug = slugAt(1);
+        const input = await readJson(request, blogAuto.reviewActionSchema);
+        const rc = { ...ctx(), db: repo.need(db) };
+        if (input.action === "recheck") {
+          const r = await blogAuto.recheck(rc, slug, input.updated_at, deps.blogFetch);
+          return respond(200, { ...r, post: await repo.getPost(db, slug) });
+        }
+        if (input.action === "regenerate") {
+          const post = await repo.getPost(db, slug);
+          if (post["updated_at"] !== input.updated_at)
+            throw new HttpError(409, "conflict", "This post was changed. Reload and try again.");
+          const report = await blogAuto.runBlog({
+            db: rc.db,
+            trigger: "regenerate",
+            regeneratePostId: String(post["id"]),
+            gemini: await blogGemini(),
+            writer: deps.blogGemini ? null : (await loadBlogAuto()).writerFromEnv(await deps.env()),
+            ...(deps.blogFetch ? { fetch: deps.blogFetch } : {}),
+          });
+          return respond(report.status === "skipped" ? 409 : 200, {
+            report,
+            post: await repo.getPost(db, slug),
+          });
+        }
+        const r = await blogAuto.applyReviewAction(rc, slug, input);
+        return respond(200, { post: await repo.getPost(db, r.slug) });
+      }
     }
     if (a && isSectionKey(a)) {
       const sec = SECTIONS[a];
@@ -451,6 +492,60 @@ export async function handleAdminApi(request: Request, deps: AdminApiDeps): Prom
             await readJson(request, sectionActionSchema),
           ),
         );
+      }
+    }
+
+    // Blog automation settings, status, emergency stop and runs (src/lib/blog-auto). Separate from AI News.
+    if (a === "blog-automation") {
+      const blogAuto = await loadBlogAuto();
+      const d = repo.need(db);
+      const actor = ctx().actor;
+      const sub = segs[1];
+      if (segs.length === 1)
+        return (allow("GET"), respond(200, await blogAuto.automationStatus(d)));
+      if (sub === "settings" && segs.length === 2) {
+        allow("PUT");
+        const settings = await blogAuto.updateSettings(
+          d,
+          actor,
+          await readJson(request, blogAuto.settingsInput),
+          ctx().now,
+        );
+        return respond(200, { settings });
+      }
+      if (sub === "enable" && segs.length === 2) {
+        allow("POST");
+        await readJson(request, blogAuto.emptySchema);
+        return respond(200, { settings: await blogAuto.enableAutomation(d, actor, ctx().now) });
+      }
+      if (sub === "disable" && segs.length === 2) {
+        allow("POST");
+        await readJson(request, blogAuto.emptySchema);
+        return respond(200, { settings: await blogAuto.disableAutomation(d, actor, ctx().now) });
+      }
+      if (sub === "stop" && segs.length === 2) {
+        allow("POST");
+        const input = await readJson(request, blogAuto.stopSchema);
+        return respond(200, { settings: await blogAuto.emergencyStop(d, actor, input, ctx().now) });
+      }
+      if ((sub === "generate" || sub === "test") && segs.length === 2) {
+        allow("POST");
+        await readJson(request, blogAuto.emptySchema);
+        const report = await blogAuto.runBlog({
+          db: d,
+          trigger: sub === "generate" ? "manual" : "test",
+          gemini: await blogGemini(),
+          writer: deps.blogGemini ? null : (await loadBlogAuto()).writerFromEnv(await deps.env()),
+          ...(deps.blogFetch ? { fetch: deps.blogFetch } : {}),
+        });
+        return respond(report.status === "skipped" ? 409 : 200, { report });
+      }
+      if (sub === "runs") {
+        if (segs.length === 2)
+          return (allow("GET"), respond(200, { runs: await blogAuto.listRuns(d) }));
+        const id = segs[2]!;
+        if (segs.length === 3 && UUID.test(id))
+          return (allow("GET"), respond(200, { run: await blogAuto.getRun(d, id) }));
       }
     }
 

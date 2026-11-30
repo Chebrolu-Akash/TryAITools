@@ -356,7 +356,7 @@ let cache: { key: string; at: number; rows: InventoryRow[] } | null = null;
 async function versionKey(db: AdminDb): Promise<string> {
   const r = await db
     .prepare(
-      `SELECT (SELECT group_concat(value, '|') FROM (SELECT value FROM meta WHERE key IN ('catalog_version', 'content_version', 'news_version') ORDER BY key)) AS v,
+      `SELECT (SELECT group_concat(value, '|') FROM (SELECT value FROM meta WHERE key IN ('catalog_version', 'content_version', 'news_version', 'blog_version') ORDER BY key)) AS v,
               (SELECT COALESCE(max(updated_at), '') || ':' || count(*) FROM site_pages) AS p`,
     )
     .first<{ v: string | null; p: string | null }>();

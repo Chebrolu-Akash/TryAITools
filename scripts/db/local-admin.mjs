@@ -171,6 +171,11 @@ if (cmd === "setup") {
     "NEWS_MODEL",
     "NEWS_MAX_SOURCES_PER_RUN",
     "NEWS_MAX_SUMMARIES_PER_RUN",
+    // Blog automation (optional): Admin "Generate now" / "Run test" use the blog's own key; never the news key.
+    "BLOG_GEMINI_API_KEY",
+    "BLOG_MODEL",
+    "BLOG_WRITE_MODEL",
+    "BLOG_WRITE_FALLBACK_MODEL",
   ])
     if (vars[k]) env[k] = { type: "text", value: vars[k] };
   const mf = new Miniflare({

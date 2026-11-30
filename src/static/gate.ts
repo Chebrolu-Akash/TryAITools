@@ -171,35 +171,41 @@ export function createGate(
   async function freshness(
     env: Env,
     info: BuildInfo,
-  ): Promise<Freshness & { seq: number; contentVersion: string; newsVersion: string }> {
+  ): Promise<
+    Freshness & { seq: number; contentVersion: string; newsVersion: string; blogVersion: string }
+  > {
     const db = env.DB!;
     const seq = ++reads;
     // All versions in one primary-key read.
     const { results } = await db
       .prepare(
-        "SELECT key, value FROM meta WHERE key IN ('catalog_version', 'content_version', 'news_version')",
+        "SELECT key, value FROM meta WHERE key IN ('catalog_version', 'content_version', 'news_version', 'blog_version')",
       )
       .all<Record<string, unknown>>();
     const meta = new Map(results.map((r) => [r["key"], String(r["value"] ?? "")]));
     const version = meta.get("catalog_version") ?? "";
     const contentVersion = meta.get("content_version") ?? "";
     const newsVersion = meta.get("news_version") ?? "";
+    const blogVersion = meta.get("blog_version") ?? "";
     // A build without contentVersion (made before the content sections) never serves them statically; same for news.
     const contentUnchanged =
       info.contentVersion !== undefined && contentVersion === info.contentVersion;
     const newsUnchanged = info.newsVersion !== undefined && newsVersion === info.newsVersion;
+    const blogUnchanged = info.blogVersion !== undefined && blogVersion === info.blogVersion;
     const withContent = (f: Freshness) => ({
       ...f,
       contentUnchanged,
       newsUnchanged,
+      blogUnchanged,
       seq,
       contentVersion,
       newsVersion,
+      blogVersion,
     });
     if (state && state.freshness.version === version) {
       state.at = now(); // verified just now
       if (seq >= state.seq)
-        state.freshness = { ...state.freshness, contentUnchanged, newsUnchanged };
+        state.freshness = { ...state.freshness, contentUnchanged, newsUnchanged, blogUnchanged };
       return withContent(state.freshness);
     }
     if (version === info.snapshotVersion) {
@@ -208,6 +214,7 @@ export function createGate(
         unchanged: true,
         contentUnchanged,
         newsUnchanged,
+        blogUnchanged,
         hiddenTools: new Set(),
         changedTools: new Set(),
         hiddenCategories: new Set(),
@@ -231,6 +238,7 @@ export function createGate(
           unchanged: false,
           contentUnchanged,
           newsUnchanged,
+          blogUnchanged,
           ...c,
           affected: new Set(lists.flat()),
         };
@@ -284,19 +292,19 @@ export function createGate(
   async function sitemap(env: Env, info: BuildInfo, request: Request, path: string) {
     try {
       const f = await freshness(env, info);
-      if (f.unchanged && f.contentUnchanged && f.newsUnchanged) {
+      if (f.unchanged && f.contentUnchanged && f.newsUnchanged && f.blogUnchanged) {
         const res = await env.ASSETS!.fetch(new Request(new URL(path, request.url)));
         return res.ok ? xml(res.body) : notFound(env, request);
       }
       const base = await buildFile<SitemapBase>(env, SITEMAP_DATA_PATH);
-      const key = `${f.version}|${f.contentVersion}|${f.newsVersion}`;
+      const key = `${f.version}|${f.contentVersion}|${f.newsVersion}|${f.blogVersion}`;
       const files = await sitemaps(key, f.seq, async () => {
         const entries = f.unchanged
           ? base.entries
           : await sitemapSince(env.DB!, base, (slug) => referencing(env, "tool", slug));
         // News entries are part of the content entries (contentEntries reads both).
         return sitemapFiles(
-          f.contentUnchanged && f.newsUnchanged
+          f.contentUnchanged && f.newsUnchanged && f.blogUnchanged
             ? entries
             : replaceContent(entries, await contentEntries(env.DB!, SITE_URL)),
           SITE_URL,

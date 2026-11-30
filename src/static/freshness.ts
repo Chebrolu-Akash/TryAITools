@@ -20,6 +20,9 @@
 // differs, all of them are rendered fresh by the app (a few small indexed reads) until the next build. Coarse, but these
 // pages are few and it can never show an unpublished entry.
 //
+// The blog (/blog, /blog/<slug>) follows its own key, meta.blog_version (blog writes bump it instead of content_version),
+// so publishing a post re-renders only the blog until the next build; the other content sections stay static.
+//
 // AI News (/news, /news/category/<c>, /news/<slug>) follows its own key, meta.news_version, bumped by every ingestion run
 // that publishes and by admin changes, so a news run every few hours does not make the other content pages re-render.
 // A news URL with a query string (search, page) is always rendered by the app: the static file holds only the default view.
@@ -33,6 +36,8 @@ export type BuildInfo = {
   contentVersion?: string;
   /** meta.news_version of the snapshot; absent in builds made before AI News existed. */
   newsVersion?: string;
+  /** meta.blog_version of the snapshot; absent in builds made before the blog had its own key. */
+  blogVersion?: string;
 };
 export type Freshness = {
   version: string;
@@ -41,6 +46,8 @@ export type Freshness = {
   contentUnchanged: boolean;
   /** meta.news_version equals the build's: the pre-built /news pages are current. Absent = changed. */
   newsUnchanged?: boolean;
+  /** meta.blog_version equals the build's: the pre-built /blog pages are current. Absent = changed. */
+  blogUnchanged?: boolean;
   hiddenTools: Set<string>;
   changedTools: Set<string>;
   hiddenCategories: Set<string>;
@@ -117,7 +124,10 @@ export function decide(page: Exclude<PageKind, { kind: "pass" }>, f: Freshness):
   if (page.kind === "news") return f.newsUnchanged === true ? "static" : "dynamic";
   // A content page may also link to a tool or category that is hidden now (a blog post linking a tool): render it fresh.
   if (page.kind === "content")
-    return f.contentUnchanged && !f.affected.has(page.path) ? "static" : "dynamic";
+    return (page.section === "blog" ? f.blogUnchanged === true : f.contentUnchanged) &&
+      !f.affected.has(page.path)
+      ? "static"
+      : "dynamic";
   if (f.unchanged) return "static";
   if (page.kind === "tool") {
     if (f.hiddenTools.has(page.slug)) return "not-found";
