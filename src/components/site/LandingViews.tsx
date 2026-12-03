@@ -6,6 +6,7 @@
 import { ArrowRight, Search, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Crumbs } from "@/components/site/SectionLanding";
+import { DirectoryNavMobile } from "@/components/site/DirectoryNav";
 
 type Variant = "discovery" | "compact" | "split";
 
@@ -214,7 +215,7 @@ export type RailItem = {
 
 /**
  * Category navigation in the AI Tools category pages' pattern: from 1024px a sticky "Categories" sidebar with icons,
- * counts and the active item filled; below that the same links wrap as chips above the content (never a sideways scroll).
+ * counts and the active item filled; below that the shared sticky category picker.
  */
 export function CategoryRail({
   title,
@@ -226,43 +227,57 @@ export function CategoryRail({
   items: RailItem[];
 }) {
   return (
-    <nav
-      aria-label={ariaLabel}
-      className="min-w-0 lg:sticky lg:top-24 lg:rounded-3xl lg:border lg:border-border lg:bg-secondary lg:p-3"
-    >
-      <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground lg:mb-0 lg:px-3 lg:pb-2 lg:pt-2.5">
-        {title}
-      </p>
-      <ul className="flex flex-wrap gap-1.5 sm:gap-2 lg:flex-col lg:gap-0.5">
-        {items.map(({ label, href, active, count, Icon }) => (
-          <li key={href}>
-            <a
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-h-10 items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:rounded-xl lg:border-transparent lg:px-3 lg:py-2.5 ${
-                active
-                  ? "border-primary bg-primary text-primary-foreground shadow-soft lg:shadow-none"
-                  : "border-border bg-background text-foreground/80 hover:border-primary/40 hover:text-primary lg:bg-transparent lg:hover:bg-accent"
-              }`}
-            >
-              <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                {Icon && (
-                  <Icon aria-hidden className="hidden h-4 w-4 shrink-0 opacity-80 sm:block" />
-                )}
-                <span className="min-w-0 break-words leading-snug">{label}</span>
-              </span>
-              {count !== undefined && (
-                <span
-                  className={`text-xs tabular-nums ${active ? "text-primary-foreground/85" : "text-muted-foreground"}`}
-                >
-                  {count.toLocaleString()}
+    <>
+      <DirectoryNavMobile
+        title="Category"
+        hideFrom="lg"
+        current={items.find((it) => it.active)?.href ?? ""}
+        items={items.map(({ label, href, count, Icon }) => ({
+          key: href,
+          label,
+          href,
+          ...(count !== undefined ? { count } : {}),
+          ...(Icon ? { icon: <Icon aria-hidden className="h-4 w-4 opacity-80" /> } : {}),
+        }))}
+      />
+      <nav
+        aria-label={ariaLabel}
+        className="hidden min-w-0 lg:sticky lg:block lg:top-24 lg:rounded-3xl lg:border lg:border-border lg:bg-secondary lg:p-3"
+      >
+        <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground lg:mb-0 lg:px-3 lg:pb-2 lg:pt-2.5">
+          {title}
+        </p>
+        <ul className="flex flex-wrap gap-1.5 sm:gap-2 lg:flex-col lg:gap-0.5">
+          {items.map(({ label, href, active, count, Icon }) => (
+            <li key={href}>
+              <a
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-10 items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:rounded-xl lg:border-transparent lg:px-3 lg:py-2.5 ${
+                  active
+                    ? "border-primary bg-primary text-primary-foreground shadow-soft lg:shadow-none"
+                    : "border-border bg-background text-foreground/80 hover:border-primary/40 hover:text-primary lg:bg-transparent lg:hover:bg-accent"
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                  {Icon && (
+                    <Icon aria-hidden className="hidden h-4 w-4 shrink-0 opacity-80 sm:block" />
+                  )}
+                  <span className="min-w-0 break-words leading-snug">{label}</span>
                 </span>
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+                {count !== undefined && (
+                  <span
+                    className={`text-xs tabular-nums ${active ? "text-primary-foreground/85" : "text-muted-foreground"}`}
+                  >
+                    {count.toLocaleString()}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 }
 

@@ -92,10 +92,16 @@ describe("AI News listing", () => {
 
   it("category page: one active category in the rail, search scoped to the category", () => {
     const c = listing({ category: "research" });
-    const active = [...c.querySelectorAll('a[aria-current="page"]')].map((a) =>
-      a.getAttribute("href"),
-    );
-    expect(active).toEqual(["/news/category/research"]);
+    // the rail (from lg) and the picker (below lg) each mark the same one category
+    for (const nav of [
+      c.querySelector('nav[aria-label="News categories"]'),
+      c.querySelector("details"),
+    ]) {
+      const active = [...nav!.querySelectorAll('a[aria-current="page"]')].map((a) =>
+        a.getAttribute("href"),
+      );
+      expect(active).toEqual(["/news/category/research"]);
+    }
     expect(c.querySelector('form[role="search"]')!.getAttribute("action")).toBe(
       "/news/category/research",
     );

@@ -3,8 +3,13 @@
 // new tab; every sponsored page and card says so in words, not only by colour.
 import { ArrowUpRight, Clock, Info } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { MarkdownView } from "@/components/admin/MarkdownView";
-import { ARTICLE_FRAME } from "@/components/site/article-layout";
+import { headingOutline, MarkdownView } from "@/components/admin/MarkdownView";
+import {
+  ARTICLE_ASIDE,
+  ARTICLE_ASIDE_CARD,
+  ARTICLE_FRAME,
+  ARTICLE_GRID,
+} from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
 import { Crumbs } from "@/components/site/SectionLanding";
 import {
@@ -480,7 +485,7 @@ export function ContentDetailPage({
   related,
   article = false,
 }: {
-  /** Article pages (blog, guest articles) use the shared centred frame (`article-layout.ts`). */
+  /** Article pages (blog, guest articles) use the shared article layout (`article-layout.ts`). */
   article?: boolean;
   section: { label: string; href: string };
   /** breadcrumb levels between the site and `section` (e.g. the Learning Hub) */
@@ -497,8 +502,20 @@ export function ContentDetailPage({
   sponsored: boolean;
   aside?: ReactNode;
 }) {
-  // Article pages share one centred frame; break-words on the body keeps long URLs from widening the page on phones.
+  // Article pages use the tool pages' frame with a body column and an "On this page" aside; break-words on the body
+  // keeps long URLs from widening the page on phones.
   const frame = article ? ARTICLE_FRAME : "mx-auto max-w-5xl page-x";
+  const outline = article
+    ? headingOutline(body).filter((h) => h.text.toLowerCase() !== title.trim().toLowerCase())
+    : [];
+  const back = (
+    <a
+      href={section.href}
+      className="mt-10 inline-flex text-sm font-semibold text-primary hover:underline"
+    >
+      ← All {section.label}
+    </a>
+  );
   return (
     <Page>
       <section className="bg-hero pb-10 pt-14">
@@ -525,19 +542,64 @@ export function ContentDetailPage({
             eager
           />
         )}
-        {aside}
-        {body.trim() && (
-          <article className={article ? "break-words" : "max-w-3xl break-words"}>
-            <MarkdownView source={body} sponsored={sponsored} />
-          </article>
+        {article ? (
+          <div className={ARTICLE_GRID}>
+            <div className="min-w-0">
+              {aside}
+              {body.trim() && (
+                <article className="break-words">
+                  <MarkdownView source={body} sponsored={sponsored} />
+                </article>
+              )}
+              {related}
+              {back}
+            </div>
+            {/* reading aids only: hidden below lg, where the body is a single column */}
+            <aside className={`hidden lg:block ${ARTICLE_ASIDE}`}>
+              {outline.length >= 2 && (
+                <nav aria-label="On this page" className={ARTICLE_ASIDE_CARD}>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    On this page
+                  </p>
+                  <ol className="mt-3 space-y-1 border-l border-primary/15">
+                    {outline.map((h) => (
+                      <li key={h.id}>
+                        <a
+                          href={`#${h.id}`}
+                          className="-ml-px block border-l-2 border-transparent py-1 pl-3 text-sm leading-snug text-foreground/75 transition-colors hover:border-primary hover:text-primary"
+                        >
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+              <div className={ARTICLE_ASIDE_CARD}>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Keep reading
+                </p>
+                <a
+                  href={section.href}
+                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                >
+                  All {section.label} →
+                </a>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          <>
+            {aside}
+            {body.trim() && (
+              <article className="max-w-3xl break-words">
+                <MarkdownView source={body} sponsored={sponsored} />
+              </article>
+            )}
+            {related}
+            {back}
+          </>
         )}
-        {related}
-        <a
-          href={section.href}
-          className="mt-10 inline-flex text-sm font-semibold text-primary hover:underline"
-        >
-          ← All {section.label}
-        </a>
       </div>
     </Page>
   );

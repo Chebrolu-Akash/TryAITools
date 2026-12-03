@@ -131,11 +131,13 @@ export function DirectoryNavMobile({
   current,
   onSelect,
   className = "",
-}: NavProps & { className?: string }) {
+  hideFrom = "xl",
+}: NavProps & { className?: string; hideFrom?: "lg" | "xl" }) {
   const active = items.find((it) => it.key === current) ?? items[0];
   return (
+    // Sticky just below the floating header bar (68px tall on phones, 80px from sm) while the page scrolls.
     <details
-      className={`group rounded-2xl border border-primary/20 bg-card shadow-soft xl:hidden ${className}`}
+      className={`group sticky top-[4.75rem] z-30 rounded-2xl border border-primary/20 bg-card/95 shadow-soft backdrop-blur sm:top-[5.5rem] ${hideFrom === "lg" ? "lg:hidden" : "xl:hidden"} ${className}`}
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2.5 pl-2.5 pr-4 text-sm [&::-webkit-details-marker]:hidden">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -155,7 +157,7 @@ export function DirectoryNavMobile({
       </summary>
       <nav
         aria-label={title}
-        className="grid grid-cols-1 gap-0.5 border-t border-border p-2 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid max-h-[calc(100dvh-10rem)] grid-cols-1 gap-0.5 overflow-y-auto overscroll-contain border-t border-border p-2 sm:grid-cols-2 lg:grid-cols-3"
         onClick={(e) => {
           // a same-page choice closes the menu; a link navigates away anyway
           if ((e.target as HTMLElement).closest("a, button"))

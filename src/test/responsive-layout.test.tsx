@@ -1,17 +1,20 @@
 // Regression tests for the responsive audit (2026-12-04):
-//  - article pages (blog, guest articles, AI News) keep their own typography inside one centred frame (title and body
-//    share it, so both side margins are equal), and long URLs wrap on phones;
+//  - article pages (blog, guest articles, AI News) keep their own typography inside the AI Tool pages' 72rem frame
+//    (title and body share it, so both side margins are equal) with a readable body column and an aside from lg, and
+//    long URLs wrap on phones;
 //  - the directory category selector never truncates a category name, uses the compact picker below xl (phones,
 //    tablets, tablets in landscape) and the sidebar from xl only, with tap targets of at least 44px; filter chips are
-//    at least 40px tall below xl.
+//    at least 40px tall below xl; the picker sticks just below the header;
+//  - every main nav item has an icon.
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ARTICLE_FRAME } from "@/components/site/article-layout";
+import { headingOutline } from "@/components/admin/MarkdownView";
+import { ARTICLE_FRAME, ARTICLE_GRID } from "@/components/site/article-layout";
 import { ContentDetailPage } from "@/components/site/ContentViews";
 import { DirectoryNavMobile, DirectorySidebar, type NavItem } from "@/components/site/DirectoryNav";
 import { Footer, Header } from "@/components/site/Layout";
-import { chipClass } from "@/components/site/LandingViews";
+import { CategoryRail, chipClass } from "@/components/site/LandingViews";
 import { NewsArticleView } from "@/components/site/NewsViews";
 import type { NewsDetail } from "@/lib/news/model";
 
@@ -36,6 +39,11 @@ afterEach(cleanup);
 const classes = (el: Element | null) => new Set((el?.getAttribute("class") ?? "").split(/\s+/));
 const hasAll = (el: Element | null, cls: string) =>
   cls.split(/\s+/).every((c) => classes(el).has(c));
+/** The nearest ancestor (or the element itself) carrying all of these classes. */
+const within = (el: Element | null, cls: string) => {
+  for (let e = el; e; e = e.parentElement) if (hasAll(e, cls)) return e;
+  return null;
+};
 const LONG_URL =
   "https://developers.google.com/search/blog/2026/12/a-very-long-path-without-spaces";
 
@@ -48,17 +56,33 @@ describe("article reading layout", () => {
         title="A post"
         image={null}
         sponsored={false}
-        body={`Intro paragraph.\n\n- Source: ${LONG_URL}`}
+        body={`Intro paragraph.\n\n# First part\n\nText.\n\n# Second part\n\n- Source: ${LONG_URL}`}
       />,
     ).container;
 
-  it("blog/guest articles: title and body share the centred frame; body keeps its own type size and wraps long URLs", () => {
+  it("blog/guest articles: title and body share the tool-page frame; body keeps its own type size and wraps long URLs", () => {
     const c = blog(true);
     const article = c.querySelector("article");
-    expect(article!.getAttribute("class")).toBe("break-words"); // no added font size or narrower column
-    expect(hasAll(article!.parentElement, ARTICLE_FRAME)).toBe(true);
+    expect(article!.getAttribute("class")).toBe("break-words"); // no added font size
+    expect(ARTICLE_FRAME).toContain("max-w-6xl"); // the AI Tool detail pages' width
+    expect(within(article, ARTICLE_GRID)).not.toBeNull();
+    expect(within(article, ARTICLE_FRAME)).not.toBeNull();
     expect(hasAll(c.querySelector("h1")!.parentElement, ARTICLE_FRAME)).toBe(true);
     expect(article!.textContent).toContain(LONG_URL);
+  });
+
+  it("the aside lists the article's sections, linked to anchored headings", () => {
+    const c = blog(true);
+    const links = [...c.querySelectorAll("aside nav a")];
+    expect(links.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
+      ["#first-part", "First part"],
+      ["#second-part", "Second part"],
+    ]);
+    for (const a of links) expect(c.querySelector(a.getAttribute("href")!)).not.toBeNull();
+    expect(headingOutline("# Same\n\n# Same")).toEqual([
+      { id: "same", text: "Same" },
+      { id: "same-2", text: "Same" },
+    ]);
   });
 
   it("non-article detail pages (gadgets, Learning Hub) keep their layout but also wrap long URLs", () => {
@@ -93,10 +117,15 @@ describe("article reading layout", () => {
     expect(hasAll(article, "space-y-5 break-words text-lg leading-[1.75] text-foreground/90")).toBe(
       true,
     );
-    expect(hasAll(article!.parentElement, ARTICLE_FRAME)).toBe(true);
+    expect(within(article, ARTICLE_GRID)).not.toBeNull();
+    expect(within(article, ARTICLE_FRAME)).not.toBeNull();
     expect(hasAll(c.querySelector("h1")!.parentElement, ARTICLE_FRAME)).toBe(true);
-    // the body no longer stops short of the frame's right edge (the old left-aligned 48rem column)
-    expect(article!.parentElement!.querySelector(".max-w-3xl")).toBeNull();
+    // key takeaways sit in the aside beside the story
+    expect(c.querySelector("aside")!.textContent).toContain("One");
+    // the hero blends into the page: the shared hero background, no hard bottom border
+    const hero = c.querySelector("section")!;
+    expect(classes(hero).has("bg-hero")).toBe(true);
+    expect(classes(hero).has("border-b")).toBe(false);
   });
 });
 
@@ -150,7 +179,49 @@ describe("directory category selector", () => {
   });
 });
 
+describe("sticky category picker", () => {
+  const items: NavItem[] = [{ key: "", label: "All", href: "/tools" }];
+
+  it("sticks just below the header bar (68px phones, 80px from sm) above the content, with a frosted background", () => {
+    const details = render(
+      <DirectoryNavMobile title="Category" items={items} current="" />,
+    ).container.querySelector("details");
+    expect(
+      hasAll(details, "sticky top-[4.75rem] sm:top-[5.5rem] z-30 bg-card/95 backdrop-blur"),
+    ).toBe(true);
+    // a long open list scrolls inside the screen instead of running off it
+    expect(
+      hasAll(details!.querySelector("nav"), "max-h-[calc(100dvh-10rem)] overflow-y-auto"),
+    ).toBe(true);
+  });
+
+  it("the AI News rail uses the same picker below lg and the sidebar from lg", () => {
+    const c = render(
+      <CategoryRail
+        title="Categories"
+        ariaLabel="News categories"
+        items={[
+          { label: "All news", href: "/news", active: false },
+          { label: "Research", href: "/news/category/research", active: true },
+        ]}
+      />,
+    ).container;
+    expect(hasAll(c.querySelector("details"), "sticky lg:hidden")).toBe(true);
+    expect(c.querySelector("summary")!.textContent).toContain("Research");
+    expect(hasAll(c.querySelector('nav[aria-label="News categories"]'), "hidden lg:block")).toBe(
+      true,
+    );
+  });
+});
+
 describe("site header and footer", () => {
+  it("every main nav item has an icon", () => {
+    const c = render(<Header />).container;
+    const links = [...c.querySelectorAll("nav[aria-label='Main'] a")];
+    expect(links.length).toBe(7);
+    for (const a of links) expect(a.querySelector("svg")).not.toBeNull();
+  });
+
   it("centres the main nav only from xl, so at lg (1024px) it cannot overlap the logo", () => {
     const c = render(<Header />).container;
     const row = c.querySelector("nav[aria-label='Main']")!.parentElement;

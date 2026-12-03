@@ -1,17 +1,27 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import {
+  Bot,
+  Cpu,
+  GraduationCap,
+  LayoutGrid,
+  Menu,
+  Newspaper,
+  NotebookPen,
+  PenLine,
+  X,
+} from "lucide-react";
 import { useSiteSummary } from "@/lib/catalog/use-site";
 import { shortName } from "@/lib/tool-utils";
 
 const nav = [
-  { to: "/", label: "AI Tools" },
-  { to: "/news", label: "AI News" },
-  { to: "/learn", label: "AI Learning Hub" },
-  { to: "/gadgets", label: "AI Gadgets" },
-  { to: "/guest-articles", label: "Guest Articles" },
-  { to: "/blog", label: "Blog" },
-  { to: "/agents", label: "AI Agents" },
+  { to: "/", label: "AI Tools", Icon: LayoutGrid },
+  { to: "/news", label: "AI News", Icon: Newspaper },
+  { to: "/learn", label: "AI Learning Hub", Icon: GraduationCap },
+  { to: "/gadgets", label: "AI Gadgets", Icon: Cpu },
+  { to: "/guest-articles", label: "Guest Articles", Icon: PenLine },
+  { to: "/blog", label: "Blog", Icon: NotebookPen },
+  { to: "/agents", label: "AI Agents", Icon: Bot },
 ] as const;
 
 /** Which nav item a path belongs to: tool, category and listing pages are all "AI Tools". */
@@ -55,14 +65,17 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Static and flush with the page at the top; becomes a floating glass bar once scrolled.
-  const floating = scrolled || open;
+  // The homepage starts with a transparent bar over its hero and turns into the glass bar once scrolled; every other
+  // page shows the glass bar from the top, so the navigation always reads as its own region.
+  const floating = scrolled || open || pathname !== "/";
+  // pointer-events: only the bar takes clicks, so the header's empty margin never blocks the sticky category selector
+  // that sits just below it on phones and tablets.
   return (
-    <header className="sticky top-0 z-40 -mb-[5.5rem] h-[5.5rem] pt-3 sm:pt-4 page-x">
+    <header className="pointer-events-none sticky top-0 z-40 -mb-[5.5rem] h-[5.5rem] pt-3 sm:pt-4 page-x">
       <div
-        className={`mx-auto max-w-[95rem] rounded-3xl border transition-all duration-300 lg:rounded-full ${
+        className={`pointer-events-auto mx-auto max-w-[95rem] rounded-3xl border transition-all duration-300 lg:rounded-full ${
           floating
-            ? "border-primary/15 bg-background/80 shadow-[0_12px_40px_-14px_color-mix(in_oklab,var(--primary)_40%,transparent)] backdrop-blur-xl"
+            ? "border-primary/15 bg-background/90 shadow-[0_12px_40px_-14px_color-mix(in_oklab,var(--primary)_40%,transparent)] backdrop-blur-xl"
             : "border-transparent bg-transparent shadow-none"
         }`}
       >
@@ -78,8 +91,10 @@ export function Header() {
                 key={n.to}
                 href={n.to}
                 aria-current={isActive(n.to) ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent hover:text-primary xl:px-4 ${isActive(n.to) ? "bg-primary/15 text-primary ring-1 ring-primary/20" : "text-foreground/75"}`}
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:gap-1.5 xl:px-3 font-semibold transition-colors hover:bg-accent hover:text-primary ${isActive(n.to) ? "bg-primary/15 text-primary ring-1 ring-primary/20" : "text-foreground/75"}`}
               >
+                {/* tighter padding at lg (1024px) leaves room for the icons beside the logo */}
+                <n.Icon aria-hidden className="h-4 w-4 shrink-0 opacity-80" />
                 {n.label}
               </a>
             ))}
@@ -105,8 +120,9 @@ export function Header() {
                 href={n.to}
                 onClick={() => setOpen(false)}
                 aria-current={isActive(n.to) ? "page" : undefined}
-                className={`rounded-xl px-3 py-2.5 font-semibold hover:bg-accent${isActive(n.to) ? " bg-primary/15 text-primary" : ""}`}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-accent${isActive(n.to) ? " bg-primary/15 text-primary" : ""}`}
               >
+                <n.Icon aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0 opacity-80" />
                 {n.label}
               </a>
             ))}

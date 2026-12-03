@@ -23,7 +23,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ARTICLE_FRAME } from "@/components/site/article-layout";
+import {
+  ARTICLE_ASIDE,
+  ARTICLE_ASIDE_CARD,
+  ARTICLE_FRAME,
+  ARTICLE_GRID,
+} from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
 import { Crumbs } from "@/components/site/SectionLanding";
 import {
@@ -824,9 +829,9 @@ export function NewsListing({
           <span>{AI_NOTICE}</span>
         </p>
 
-        {/* The category pages' layout: a sticky category rail beside the stories from 1024px; wrapping chips above them
-            below that. The rail is shorter than the stories, so it never stretches the page. */}
-        <div className="mt-5 grid gap-6 lg:mt-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+        {/* The category pages' layout: a sticky category rail beside the stories from 1024px;
+            below that the sticky category picker (a block wrapper there, so the picker can stick for the whole list). */}
+        <div className="mt-5 space-y-6 lg:mt-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
           <CategoryRail title="Categories" ariaLabel="News categories" items={rail} />
           <div className="min-w-0 space-y-9 lg:space-y-12">
             {featured && <FeaturedStory n={featured} why={why} />}
@@ -936,7 +941,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
   const minutes = Math.max(1, Math.round(wordCount(a.summary) / 220));
   return (
     <Page>
-      <section className="border-b border-border bg-gradient-to-b from-secondary via-background to-background">
+      <section className="bg-hero">
         <div className={`${ARTICLE_FRAME} pb-8 pt-10 sm:pt-12`}>
           <Crumbs
             trail={[
@@ -989,74 +994,83 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
           eager
           large
         />
-        <div
-          role="note"
-          className="mb-8 flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm"
-        >
-          <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <span>
-            <strong>AI-generated summary.</strong> This summary was written by AI (Google Gemini)
-            using only the text {a.sourceName} published in its feed. It may omit details; read the{" "}
-            <a
-              href={a.canonicalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-primary underline"
+        <div className={ARTICLE_GRID}>
+          <div className="min-w-0">
+            <div
+              role="note"
+              className="mb-8 flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm"
             >
-              original article
-            </a>{" "}
-            for the full story.
-          </span>
-        </div>
-        <article className="space-y-5 break-words text-lg leading-[1.75] text-foreground/90">
-          {paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </article>
-        {a.takeaways.length > 0 && (
-          <section
-            aria-labelledby="takeaways"
-            className="mt-10 rounded-lg border border-border border-l-4 border-l-primary bg-card p-6 shadow-card"
-          >
-            <h2
-              id="takeaways"
-              className="text-xs font-bold uppercase tracking-[0.16em] text-foreground"
-            >
-              Key takeaways
-            </h2>
-            <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-primary">
-              {a.takeaways.map((t) => (
-                <li key={t}>{t}</li>
+              <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <span>
+                <strong>AI-generated summary.</strong> This summary was written by AI (Google
+                Gemini) using only the text {a.sourceName} published in its feed. It may omit
+                details; read the{" "}
+                <a
+                  href={a.canonicalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary underline"
+                >
+                  original article
+                </a>{" "}
+                for the full story.
+              </span>
+            </div>
+            <article className="space-y-5 break-words text-lg leading-[1.75] text-foreground/90">
+              {paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
               ))}
-            </ul>
-          </section>
-        )}
-        {(a.tags.length > 0 || a.companies.length > 0) && (
-          <div className="mt-6 flex flex-wrap gap-2">
-            {[...new Set([...a.companies, ...a.products, ...a.tags])].slice(0, 12).map((t) => (
+            </article>
+            <p className="mt-8 text-sm text-muted-foreground">
+              Original source:{" "}
               <a
-                key={t}
-                href={`${NEWS_PATH}?q=${encodeURIComponent(t)}`}
-                rel="nofollow"
-                className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+                href={a.canonicalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary hover:underline"
               >
-                {t}
+                {a.sourceName}
               </a>
-            ))}
+              . TryAITools is not affiliated with {a.sourceName}; all trademarks belong to their
+              owners.
+            </p>
           </div>
-        )}
-        <p className="mt-8 text-sm text-muted-foreground">
-          Original source:{" "}
-          <a
-            href={a.canonicalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-primary hover:underline"
-          >
-            {a.sourceName}
-          </a>
-          . TryAITools is not affiliated with {a.sourceName}; all trademarks belong to their owners.
-        </p>
+          {/* key takeaways and topics: beside the story from lg, after it below lg */}
+          <aside className={`mt-10 lg:mt-0 ${ARTICLE_ASIDE}`}>
+            {a.takeaways.length > 0 && (
+              <section
+                aria-labelledby="takeaways"
+                className="rounded-3xl border border-primary/10 border-l-4 border-l-primary bg-card/80 p-5 shadow-card backdrop-blur"
+              >
+                <h2
+                  id="takeaways"
+                  className="text-xs font-bold uppercase tracking-[0.16em] text-foreground"
+                >
+                  Key takeaways
+                </h2>
+                <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-primary">
+                  {a.takeaways.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {(a.tags.length > 0 || a.companies.length > 0) && (
+              <div aria-label="Topics" className={`flex flex-wrap gap-2 ${ARTICLE_ASIDE_CARD}`}>
+                {[...new Set([...a.companies, ...a.products, ...a.tags])].slice(0, 12).map((t) => (
+                  <a
+                    key={t}
+                    href={`${NEWS_PATH}?q=${encodeURIComponent(t)}`}
+                    rel="nofollow"
+                    className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+                  >
+                    {t}
+                  </a>
+                ))}
+              </div>
+            )}
+          </aside>
+        </div>
         {related.length > 0 && (
           <section aria-labelledby="related-news" className="mt-14">
             <SectionRule id="related-news">Related news</SectionRule>
