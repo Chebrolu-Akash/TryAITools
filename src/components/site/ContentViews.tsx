@@ -4,6 +4,7 @@
 import { ArrowUpRight, Clock, Info } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { MarkdownView } from "@/components/admin/MarkdownView";
+import { ARTICLE_FRAME } from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
 import { Crumbs } from "@/components/site/SectionLanding";
 import {
@@ -109,7 +110,7 @@ function Toggle({
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+          className={`inline-flex min-h-10 items-center rounded-full border px-4 py-2 text-sm xl:min-h-0 font-semibold transition ${
             value === v
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-background text-foreground/80 hover:border-primary/40"
@@ -477,7 +478,10 @@ export function ContentDetailPage({
   aside,
   parents = [],
   related,
+  article = false,
 }: {
+  /** Article pages (blog, guest articles) use the shared centred frame (`article-layout.ts`). */
+  article?: boolean;
   section: { label: string; href: string };
   /** breadcrumb levels between the site and `section` (e.g. the Learning Hub) */
   parents?: { label: string; href: string }[];
@@ -493,10 +497,12 @@ export function ContentDetailPage({
   sponsored: boolean;
   aside?: ReactNode;
 }) {
+  // Article pages share one centred frame; break-words on the body keeps long URLs from widening the page on phones.
+  const frame = article ? ARTICLE_FRAME : "mx-auto max-w-5xl page-x";
   return (
     <Page>
       <section className="bg-hero pb-10 pt-14">
-        <div className="mx-auto max-w-5xl page-x">
+        <div className={frame}>
           <Crumbs trail={[...parents, section, { label: title }]} />
           {badges && <div className="mt-5 flex flex-wrap items-center gap-2">{badges}</div>}
           <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
@@ -511,7 +517,7 @@ export function ContentDetailPage({
           )}
         </div>
       </section>
-      <div className="mx-auto max-w-5xl pb-20 pt-8 page-x">
+      <div className={`${frame} pb-20 pt-8`}>
         {image && (
           <Img
             image={image}
@@ -521,7 +527,7 @@ export function ContentDetailPage({
         )}
         {aside}
         {body.trim() && (
-          <article className="max-w-3xl">
+          <article className={article ? "break-words" : "max-w-3xl break-words"}>
             <MarkdownView source={body} sponsored={sponsored} />
           </article>
         )}

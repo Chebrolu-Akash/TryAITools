@@ -151,7 +151,7 @@ export function PillSearch({
 }
 
 export function chipClass(on: boolean) {
-  return `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold sm:px-3.5 sm:py-1.5 sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+  return `inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full xl:min-h-0 border px-2.5 py-1 text-[0.8125rem] font-semibold sm:px-3.5 sm:py-1.5 sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
     on
       ? "border-primary bg-primary text-primary-foreground shadow-soft"
       : "border-border bg-background text-foreground/80 hover:border-primary/40 hover:text-primary"
@@ -239,7 +239,7 @@ export function CategoryRail({
             <a
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:rounded-xl lg:border-transparent lg:px-3 lg:py-2.5 ${
+              className={`flex min-h-10 items-center justify-between gap-1.5 rounded-full border px-2.5 py-1 text-[0.8125rem] font-semibold sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:rounded-xl lg:border-transparent lg:px-3 lg:py-2.5 ${
                 active
                   ? "border-primary bg-primary text-primary-foreground shadow-soft lg:shadow-none"
                   : "border-border bg-background text-foreground/80 hover:border-primary/40 hover:text-primary lg:bg-transparent lg:hover:bg-accent"
@@ -249,7 +249,7 @@ export function CategoryRail({
                 {Icon && (
                   <Icon aria-hidden className="hidden h-4 w-4 shrink-0 opacity-80 sm:block" />
                 )}
-                <span className="truncate">{label}</span>
+                <span className="min-w-0 break-words leading-snug">{label}</span>
               </span>
               {count !== undefined && (
                 <span

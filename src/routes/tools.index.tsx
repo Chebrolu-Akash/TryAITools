@@ -257,7 +257,7 @@ function ToolsPage() {
                           }),
                         })
                       }
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`inline-flex min-h-10 items-center rounded-full border px-3 py-1 text-xs xl:min-h-0 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         on
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-foreground/80 hover:border-primary/40"

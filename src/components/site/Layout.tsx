@@ -66,8 +66,9 @@ export function Header() {
             : "border-transparent bg-transparent shadow-none"
         }`}
       >
-        {/* Logo left, links centred: the third column mirrors the logo's width so the links sit in the true centre. */}
-        <div className="grid h-14 grid-cols-[1fr_auto] items-center gap-3 pl-4 pr-2 sm:h-16 sm:pl-5 lg:pr-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        {/* Logo left. From xl the links sit in the true centre (the third column mirrors the logo); at lg there is no
+            room for that beside the logo, so the links sit at the right instead of overlapping it. */}
+        <div className="grid h-14 grid-cols-[1fr_auto] items-center gap-3 pl-4 pr-2 sm:h-16 sm:pl-5 lg:pr-5 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="justify-self-start">
             <Logo />
           </div>
@@ -83,7 +84,7 @@ export function Header() {
               </a>
             ))}
           </nav>
-          <div aria-hidden className="hidden lg:block" />
+          <div aria-hidden className="hidden xl:block" />
           <button
             className="mr-2 justify-self-end lg:hidden"
             onClick={() => setOpen(!open)}
@@ -148,13 +149,17 @@ function useFooterStats() {
   return stats;
 }
 
+// Footer links: 44px tap targets on phones and tablets, 32px rows from lg where a mouse is the norm. On phones
+// Explore and Company sit side by side so the taller rows do not make the footer much longer.
+const FOOTER_LINK = "footer-link inline-flex min-h-11 items-center lg:min-h-8";
+
 export function Footer() {
   const { categories } = useSiteSummary();
   const stats = useFooterStats();
   return (
     <footer className="mt-24 border-t border-border bg-secondary">
-      <div className="page-container grid gap-10 py-14 md:grid-cols-12">
-        <div className="space-y-3 md:col-span-4">
+      <div className="page-container grid grid-cols-2 gap-10 py-14 md:grid-cols-12">
+        <div className="col-span-2 space-y-3 md:col-span-4">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">
             Discover the best AI tools for every task, organized by category. Free to browse,
@@ -163,10 +168,10 @@ export function Footer() {
         </div>
         <nav aria-label="Explore" className="md:col-span-2">
           <h4 className="mb-4 text-sm font-semibold">Explore</h4>
-          <ul className="space-y-2">
+          <ul>
             {explore.map((l) => (
               <li key={l.to}>
-                <a href={l.to} className="footer-link">
+                <a href={l.to} className={FOOTER_LINK}>
                   {l.label}
                 </a>
               </li>
@@ -175,22 +180,22 @@ export function Footer() {
         </nav>
         <nav aria-label="Company" className="md:col-span-2">
           <h4 className="mb-4 text-sm font-semibold">Company</h4>
-          <ul className="space-y-2">
+          <ul>
             {company.map((l) => (
               <li key={l.to}>
-                <a href={l.to} className="footer-link">
+                <a href={l.to} className={FOOTER_LINK}>
                   {l.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <nav aria-label="Categories" className="md:col-span-4">
+        <nav aria-label="Categories" className="col-span-2 md:col-span-4">
           <h4 className="mb-4 text-sm font-semibold">Categories</h4>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
+          <ul className="grid grid-cols-2 gap-x-4">
             {categories.map((c) => (
               <li key={c.slug}>
-                <a href={`/categories/${c.slug}`} className="footer-link">
+                <a href={`/categories/${c.slug}`} className={FOOTER_LINK}>
                   {shortName(c.name)}
                 </a>
               </li>

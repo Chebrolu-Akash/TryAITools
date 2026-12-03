@@ -1,6 +1,8 @@
 // The directory navigation shared by AI Tools, AI Gadgets, the Learning Hub and AI Agents: a category sidebar on the left
-// from lg, and below lg a compact "Category: <current>" disclosure whose options wrap (no sideways scrolling, no long
-// chip rows). Items are links (pre-built pages such as /categories/<slug>) or buttons (filters on the same page).
+// from xl (1280px), and below xl (phones, tablets, tablets in landscape) a compact "Category: <current>" disclosure
+// whose options wrap (no sideways scrolling, no long chip rows). At lg the 16rem sidebar left too little room and cut
+// long names off; labels now wrap everywhere instead of being truncated. Items are links (pre-built pages such as
+// /categories/<slug>) or buttons (filters on the same page).
 import { ChevronDown, LayoutGrid } from "lucide-react";
 import { CategoryIcon } from "@/components/site/CategoryIcon";
 import { dropAI } from "@/lib/tool-utils";
@@ -27,7 +29,7 @@ type NavProps = {
 };
 
 const itemCls = (on: boolean) =>
-  `flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+  `flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
     on
       ? "bg-primary text-primary-foreground"
       : "text-foreground/80 hover:bg-accent hover:text-primary"
@@ -46,10 +48,12 @@ function Item({
     <>
       <span className="flex min-w-0 items-center gap-2">
         {item.icon}
-        <span className="truncate">{item.label}</span>
+        <span className="min-w-0 break-words leading-snug">{item.label}</span>
       </span>
       {item.count !== undefined && (
-        <span className={`text-xs ${on ? "text-primary-foreground/85" : "text-muted-foreground"}`}>
+        <span
+          className={`shrink-0 text-xs ${on ? "text-primary-foreground/85" : "text-muted-foreground"}`}
+        >
           {item.count.toLocaleString()}
         </span>
       )}
@@ -103,12 +107,12 @@ function Items({ items, current, onSelect }: Omit<NavProps, "title">) {
   );
 }
 
-/** The left sidebar (lg and up). */
+/** The left sidebar (xl and up). */
 export function DirectorySidebar({ title, items, current, onSelect }: NavProps) {
   return (
     <aside
       aria-label={title}
-      className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:rounded-3xl lg:border lg:border-border lg:bg-secondary lg:p-3"
+      className="hidden xl:sticky xl:top-24 xl:block xl:max-h-[calc(100vh-7rem)] xl:w-64 xl:shrink-0 xl:overflow-y-auto xl:rounded-3xl xl:border xl:border-border xl:bg-secondary xl:p-3"
     >
       <p className="px-3 pb-2 pt-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
         {title}
@@ -120,7 +124,7 @@ export function DirectorySidebar({ title, items, current, onSelect }: NavProps) 
   );
 }
 
-/** Below lg: one compact row showing the current category; opening it lists every category in a wrapping grid. */
+/** Below xl: one compact row showing the current category; opening it lists every category in a wrapping grid. */
 export function DirectoryNavMobile({
   title,
   items,
@@ -130,9 +134,14 @@ export function DirectoryNavMobile({
 }: NavProps & { className?: string }) {
   const active = items.find((it) => it.key === current) ?? items[0];
   return (
-    <details className={`group rounded-2xl border border-border bg-card lg:hidden ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 truncate">
+    <details
+      className={`group rounded-2xl border border-primary/20 bg-card shadow-soft xl:hidden ${className}`}
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2.5 pl-2.5 pr-4 text-sm [&::-webkit-details-marker]:hidden">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <LayoutGrid aria-hidden className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1 break-words">
           <span className="text-muted-foreground">{title}: </span>
           <span className="font-semibold">{active?.label}</span>
           {active?.count !== undefined && (
@@ -146,7 +155,7 @@ export function DirectoryNavMobile({
       </summary>
       <nav
         aria-label={title}
-        className="grid grid-cols-1 gap-0.5 border-t border-border p-2 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-0.5 border-t border-border p-2 sm:grid-cols-2 lg:grid-cols-3"
         onClick={(e) => {
           // a same-page choice closes the menu; a link navigates away anyway
           if ((e.target as HTMLElement).closest("a, button"))

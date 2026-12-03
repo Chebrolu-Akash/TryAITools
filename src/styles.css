@@ -59,12 +59,20 @@
   --border: oklch(0.92 0.015 285);
   --input: oklch(0.92 0.015 285);
   --ring: oklch(0.56 0.21 278);
-  --gradient-hero: linear-gradient(
-    180deg,
-    var(--background) 0%,
-    var(--lavender) 35%,
-    var(--primary-glow) 100%
-  );
+  /* Page-header band (`bg-hero`): the modern AI Agents look (white → soft lavender → white, two faint glows), so every
+     section's header matches the Agents hero instead of ending in a hard violet edge. */
+  --gradient-hero:
+    radial-gradient(
+      45% 55% at 22% 35%,
+      color-mix(in oklab, var(--primary) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 50% at 82% 60%,
+      color-mix(in oklab, var(--primary-glow) 18%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--background) 0%, var(--secondary) 60%, var(--background) 100%);
   --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
   --shadow-soft: 0 10px 30px -12px color-mix(in oklab, var(--primary) 25%, transparent);
   --shadow-card: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);

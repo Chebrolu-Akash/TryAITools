@@ -104,7 +104,7 @@ describe("AI News listing", () => {
 
   it("all seven categories are in the rail", () => {
     const tabs = listing().querySelector('nav[aria-label="News categories"]')!;
-    expect([...tabs.querySelectorAll("a span.truncate")].map((a) => a.textContent)).toEqual([
+    expect([...tabs.querySelectorAll("a span.break-words")].map((a) => a.textContent)).toEqual([
       "All news",
       "Model Releases",
       "Tool Launches",

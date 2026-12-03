@@ -266,7 +266,7 @@ function CategoryPage() {
                   onClick={() =>
                     navigate({ search: (p: CategorySearch) => ({ ...p, sub: s || undefined }) })
                   }
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                  className={`h-10 rounded-full border px-3.5 py-1.5 text-sm xl:h-9 font-medium transition ${
                     sub === s
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card hover:border-primary/40"
@@ -297,7 +297,7 @@ function CategoryPage() {
                           replace: true,
                         })
                       }
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full xl:min-h-0 border px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         on
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-foreground/80 hover:border-primary/40"

@@ -43,6 +43,7 @@ function PostPage() {
   const p = Route.useLoaderData().item as PostDetail;
   return (
     <ContentDetailPage
+      article
       section={{ label: SECTION.label, href: SECTION.path }}
       title={p.title}
       badges={p.tags.slice(0, 3).map((t) => (

@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ARTICLE_FRAME } from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
 import { Crumbs } from "@/components/site/SectionLanding";
 import {
@@ -936,7 +937,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
   return (
     <Page>
       <section className="border-b border-border bg-gradient-to-b from-secondary via-background to-background">
-        <div className="mx-auto max-w-4xl pb-8 pt-10 page-x sm:pt-12">
+        <div className={`${ARTICLE_FRAME} pb-8 pt-10 sm:pt-12`}>
           <Crumbs
             trail={[
               { label: "AI News", href: NEWS_PATH },
@@ -979,7 +980,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
           </div>
         </div>
       </section>
-      <div className="mx-auto max-w-4xl pb-20 pt-8 page-x">
+      <div className={`${ARTICLE_FRAME} pb-20 pt-8`}>
         <NewsImage
           src={a.imageUrl}
           category={a.category}
@@ -990,7 +991,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
         />
         <div
           role="note"
-          className="mb-8 flex max-w-3xl items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm"
+          className="mb-8 flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm"
         >
           <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <span>
@@ -1007,7 +1008,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
             for the full story.
           </span>
         </div>
-        <article className="max-w-3xl space-y-5 text-lg leading-[1.75] text-foreground/90">
+        <article className="space-y-5 break-words text-lg leading-[1.75] text-foreground/90">
           {paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -1015,7 +1016,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
         {a.takeaways.length > 0 && (
           <section
             aria-labelledby="takeaways"
-            className="mt-10 max-w-3xl rounded-lg border border-border border-l-4 border-l-primary bg-card p-6 shadow-card"
+            className="mt-10 rounded-lg border border-border border-l-4 border-l-primary bg-card p-6 shadow-card"
           >
             <h2
               id="takeaways"
@@ -1031,7 +1032,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
           </section>
         )}
         {(a.tags.length > 0 || a.companies.length > 0) && (
-          <div className="mt-6 flex max-w-3xl flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             {[...new Set([...a.companies, ...a.products, ...a.tags])].slice(0, 12).map((t) => (
               <a
                 key={t}
@@ -1044,7 +1045,7 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
             ))}
           </div>
         )}
-        <p className="mt-8 max-w-3xl text-sm text-muted-foreground">
+        <p className="mt-8 text-sm text-muted-foreground">
           Original source:{" "}
           <a
             href={a.canonicalUrl}

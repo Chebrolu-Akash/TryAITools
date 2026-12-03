@@ -60,6 +60,7 @@ function GuestArticlePage() {
   );
   return (
     <ContentDetailPage
+      article
       section={{ label: SECTION.label, href: SECTION.path }}
       title={a.title}
       badges={
