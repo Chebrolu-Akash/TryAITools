@@ -171,24 +171,37 @@ export function validateRepoConfig(cfg, migrations, production) {
 
 const isPreviewBucket = (b) =>
   /^[a-z0-9-]+-preview$/.test(String(b?.bucket_name ?? "")) && !/prod/i.test(String(b.bucket_name));
+/** A production bucket: a plain lower-case name that is not a preview bucket. */
+const isProductionBucket = (b) =>
+  /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(String(b?.bucket_name ?? "")) &&
+  !/preview/i.test(String(b.bucket_name));
 /**
- * Image storage (R2) is optional: without a MEDIA binding the admin refuses uploads ("not configured") and everything
- * else works. When present it is only ever a preview bucket, only under previews; production has no bucket.
+ * Image storage (R2), binding MEDIA. Production binds it at the top level to a production bucket; previews bind it under
+ * `previews` to a separate *-preview bucket, so preview uploads can never land in production storage or the reverse.
+ * Either side may have no bucket (the admin then refuses uploads with "Image storage is not configured"), and the only R2
+ * binding allowed on either side is MEDIA.
  */
 function mediaRows(cfg, label) {
-  const top = cfg.r2_buckets;
+  const top = cfg.r2_buckets ?? [];
   const all = cfg.previews?.r2_buckets ?? [];
-  const media = all.filter((b) => b.binding === "MEDIA");
+  const prod = top.find((b) => b.binding === "MEDIA");
+  const prev = all.find((b) => b.binding === "MEDIA");
+  const names = (list) =>
+    list.length ? list.map((b) => `${b.binding}=${b.bucket_name}`).join(", ") : "none";
   return [
     row(
-      `${label} (production) has NO top-level r2_buckets`,
-      !top || top.length === 0,
-      top?.length ? JSON.stringify(top.map((b) => b.bucket_name)) : "",
+      `${label} production r2_buckets: none, or MEDIA bound to one production (non-preview) bucket`,
+      top.length <= 1 && top.every((b) => b.binding === "MEDIA" && isProductionBucket(b)),
+      names(top),
     ),
     row(
-      `${label} previews.r2_buckets: none (image uploads off), or MEDIA bound to one preview bucket`,
-      media.length <= 1 && all.every(isPreviewBucket),
-      all.length ? all.map((b) => b.bucket_name).join(", ") : "not configured: image uploads off",
+      `${label} previews.r2_buckets: none, or MEDIA bound to one *-preview bucket`,
+      all.length <= 1 && all.every((b) => b.binding === "MEDIA" && isPreviewBucket(b)),
+      names(all),
+    ),
+    row(
+      `${label} production and preview MEDIA buckets are different`,
+      !prod || !prev || prod.bucket_name !== prev.bucket_name,
     ),
   ];
 }
@@ -224,11 +237,18 @@ export function validateGeneratedConfig(gen, repoCfg) {
   out.push(row("Worker name is still pixel-perfect", gen.name === "pixel-perfect", gen.name));
   out.push(row("no custom domain or routes in generated config", !gen.routes && !gen.route));
   out.push(...mediaRows(gen, "generated config"));
-  const want = repoCfg.previews?.r2_buckets?.find((b) => b.binding === "MEDIA")?.bucket_name;
+  const media = (list) => list?.find((b) => b.binding === "MEDIA")?.bucket_name;
   out.push(
     row(
-      "generated MEDIA bucket equals the one in wrangler.jsonc (or both have none)",
-      gen.previews?.r2_buckets?.find((b) => b.binding === "MEDIA")?.bucket_name === want,
+      "generated preview MEDIA bucket equals the one in wrangler.jsonc (or both have none)",
+      media(gen.previews?.r2_buckets) === media(repoCfg.previews?.r2_buckets),
+    ),
+  );
+  out.push(
+    row(
+      "generated production MEDIA bucket equals the one in wrangler.jsonc (or both have none)",
+      media(gen.r2_buckets) === media(repoCfg.r2_buckets),
+      media(gen.r2_buckets) ?? "none",
     ),
   );
   // Static build (scripts/static/build-gate.mjs): the gate is the entry and runs first for pages, never for /assets.
