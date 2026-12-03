@@ -58,8 +58,8 @@ Records refer to the media row (`cover_image_id`, `image_id`); an image still in
 | Previews (`admin-stage3`, ...) | `MEDIA` | `tryaitools-media-preview` | `wrangler.jsonc` `previews.r2_buckets` |
 | Local Admin | `MEDIA` | local Miniflare bucket `tryaitools-media-local` | `scripts/db/local-admin.mjs` |
 
-`bun run db:check-config` refuses any other layout: a preview bucket in production, the production bucket in previews,
-the same bucket on both sides, or a second R2 binding. Without a bucket the admin answers
+`bun run db:check-config` (also run by every static/production build) refuses any other layout: a missing `MEDIA`
+binding on either side, any other bucket, the production bucket in previews or the reverse, or a second R2 binding. Without a bucket the admin answers
 "Image storage is not configured. Nothing was saved." (503); if R2 fails during a save the answer is
 "Image storage could not save the file" (503) and no record is written; if the record cannot be written the stored file
 is deleted again. No credentials are involved: the Worker reaches R2 through its binding.

@@ -169,39 +169,29 @@ export function validateRepoConfig(cfg, migrations, production) {
   return out;
 }
 
-const isPreviewBucket = (b) =>
-  /^[a-z0-9-]+-preview$/.test(String(b?.bucket_name ?? "")) && !/prod/i.test(String(b.bucket_name));
-/** A production bucket: a plain lower-case name that is not a preview bucket. */
-const isProductionBucket = (b) =>
-  /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(String(b?.bucket_name ?? "")) &&
-  !/preview/i.test(String(b.bucket_name));
+export const PRODUCTION_MEDIA_BUCKET = "tryaitools-media";
+export const PREVIEW_MEDIA_BUCKET = "tryaitools-media-preview";
+/** True when the list is exactly one R2 binding: MEDIA -> bucket. */
+const onlyMedia = (list, bucket) =>
+  list?.length === 1 && list[0].binding === "MEDIA" && list[0].bucket_name === bucket;
 /**
- * Image storage (R2), binding MEDIA. Production binds it at the top level to a production bucket; previews bind it under
- * `previews` to a separate *-preview bucket, so preview uploads can never land in production storage or the reverse.
- * Either side may have no bucket (the admin then refuses uploads with "Image storage is not configured"), and the only R2
- * binding allowed on either side is MEDIA.
+ * Image storage (R2), binding MEDIA. Required on both sides: production binds it at the top level to tryaitools-media,
+ * previews bind it under `previews` to tryaitools-media-preview, so preview uploads never land in production storage or
+ * the reverse. A build without it would break every Admin upload and every /media/ image, so the build stops instead.
  */
 function mediaRows(cfg, label) {
-  const top = cfg.r2_buckets ?? [];
-  const all = cfg.previews?.r2_buckets ?? [];
-  const prod = top.find((b) => b.binding === "MEDIA");
-  const prev = all.find((b) => b.binding === "MEDIA");
   const names = (list) =>
-    list.length ? list.map((b) => `${b.binding}=${b.bucket_name}`).join(", ") : "none";
+    list?.length ? list.map((b) => `${b.binding}=${b.bucket_name}`).join(", ") : "none";
   return [
     row(
-      `${label} production r2_buckets: none, or MEDIA bound to one production (non-preview) bucket`,
-      top.length <= 1 && top.every((b) => b.binding === "MEDIA" && isProductionBucket(b)),
-      names(top),
+      `${label} production r2_buckets: exactly MEDIA -> ${PRODUCTION_MEDIA_BUCKET}`,
+      onlyMedia(cfg.r2_buckets, PRODUCTION_MEDIA_BUCKET),
+      names(cfg.r2_buckets),
     ),
     row(
-      `${label} previews.r2_buckets: none, or MEDIA bound to one *-preview bucket`,
-      all.length <= 1 && all.every((b) => b.binding === "MEDIA" && isPreviewBucket(b)),
-      names(all),
-    ),
-    row(
-      `${label} production and preview MEDIA buckets are different`,
-      !prod || !prev || prod.bucket_name !== prev.bucket_name,
+      `${label} previews.r2_buckets: exactly MEDIA -> ${PREVIEW_MEDIA_BUCKET}`,
+      onlyMedia(cfg.previews?.r2_buckets, PREVIEW_MEDIA_BUCKET),
+      names(cfg.previews?.r2_buckets),
     ),
   ];
 }

@@ -9,7 +9,8 @@ import * as cfg from "../../scripts/db/wrangler-config.mjs";
 
 const ID = "ef1942a9-2804-440c-95d1-ce50ad70f875";
 const MEDIA = { binding: "MEDIA", bucket_name: "tryaitools-media-preview" };
-const base = { name: "pixel-perfect", previews: { r2_buckets: [MEDIA] } };
+const PROD_MEDIA = { binding: "MEDIA", bucket_name: "tryaitools-media" };
+const base = { name: "pixel-perfect", r2_buckets: [PROD_MEDIA], previews: { r2_buckets: [MEDIA] } };
 const plan = () =>
   cfg.planPreviewBinding(base, { databaseName: "tryaitools-preview", databaseId: ID });
 
@@ -68,7 +69,7 @@ describe("preview D1 layout (previews.d1_databases, no production binding)", () 
   });
   it("generated-config check passes only when Nitro kept previews and added no production D1", () => {
     const p = plan();
-    const good = { name: "pixel-perfect", previews: p.config.previews };
+    const good = { name: "pixel-perfect", r2_buckets: [PROD_MEDIA], previews: p.config.previews };
     expect(cfg.validateGeneratedConfig(good, p.config).every((r: { ok: boolean }) => r.ok)).toBe(
       true,
     );
@@ -90,57 +91,58 @@ describe("preview D1 layout (previews.d1_databases, no production binding)", () 
     const p = plan();
     const ok = (c: unknown) =>
       cfg.validateRepoConfig(c, p.migrations).every((r: { ok: boolean }) => r.ok);
-    const PROD = { binding: "MEDIA", bucket_name: "tryaitools-media" };
-    expect(ok(p.config)).toBe(true);
-    // production: MEDIA bound to a production bucket is the intended layout
-    expect(ok({ ...p.config, r2_buckets: [PROD] })).toBe(true);
-    expect(ok({ ...p.config, r2_buckets: [MEDIA] })).toBe(false); // a preview bucket in production
-    expect(
-      ok({ ...p.config, r2_buckets: [{ binding: "FILES", bucket_name: "tryaitools-files" }] }),
-    ).toBe(false); // only MEDIA
-    expect(ok({ ...p.config, r2_buckets: [PROD, PROD] })).toBe(false);
-    const named = (bucket_name: string) => ({
+    expect(ok(p.config)).toBe(true); // MEDIA -> tryaitools-media, previews MEDIA -> tryaitools-media-preview
+    const { r2_buckets: _top, ...noProdR2 } = p.config;
+    const prodCases: [string, unknown][] = [
+      ["production MEDIA missing (no key)", noProdR2],
+      ["production MEDIA missing (empty list)", { ...p.config, r2_buckets: [] }],
+      ["production MEDIA on the preview bucket", { ...p.config, r2_buckets: [MEDIA] }],
+      [
+        "production MEDIA on another bucket",
+        { ...p.config, r2_buckets: [{ ...PROD_MEDIA, bucket_name: "tryaitools-files" }] },
+      ],
+      [
+        "production bucket under another binding",
+        { ...p.config, r2_buckets: [{ ...PROD_MEDIA, binding: "FILES" }] },
+      ],
+      ["two production bindings", { ...p.config, r2_buckets: [PROD_MEDIA, PROD_MEDIA] }],
+    ];
+    for (const [why, c] of prodCases) expect(ok(c), why).toBe(false);
+    const withPreview = (r2_buckets: unknown) => ({
       ...p.config,
-      previews: { ...p.config.previews, r2_buckets: [{ binding: "MEDIA", bucket_name }] },
+      previews: { ...p.config.previews, r2_buckets },
     });
-    expect(ok(named("tryaitools-media"))).toBe(false); // the production bucket under previews
-    expect(ok(named("tryaitools-prod-preview"))).toBe(false);
-    // the same bucket on both sides is refused
-    expect(
-      ok({
-        ...p.config,
-        r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-preview" }],
-        previews: {
-          ...p.config.previews,
-          r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-preview" }],
-        },
-      }),
-    ).toBe(false);
-    // no bucket is allowed (image uploads are simply off), and so is a config without the key
-    expect(ok({ ...p.config, previews: { ...p.config.previews, r2_buckets: [] } })).toBe(true);
-    const { r2_buckets: _r, ...noR2 } = p.config.previews;
-    expect(ok({ ...p.config, previews: noR2 })).toBe(true);
-    // two MEDIA bindings are not
-    expect(
-      ok({ ...p.config, previews: { ...p.config.previews, r2_buckets: [MEDIA, MEDIA] } }),
-    ).toBe(false);
-    const gen = {
-      name: "pixel-perfect",
-      previews: { d1_databases: p.config.previews.d1_databases },
-    };
-    expect(cfg.validateGeneratedConfig(gen, p.config).some((r: { ok: boolean }) => !r.ok)).toBe(
-      true,
-    ); // Nitro dropped the bucket
-    // the generated config must also keep the production bucket
-    const withProd = { ...p.config, r2_buckets: [PROD] };
-    const genNoProd = { name: "pixel-perfect", previews: p.config.previews };
-    const failed = cfg
-      .validateGeneratedConfig(genNoProd, withProd)
-      .filter((r: { ok: boolean }) => !r.ok)
-      .map((r: { name: string }) => r.name);
-    expect(failed).toContain(
-      "generated production MEDIA bucket equals the one in wrangler.jsonc (or both have none)",
+    const { r2_buckets: _pv, ...noPreviewR2 } = p.config.previews;
+    const previewCases: [string, unknown][] = [
+      ["preview MEDIA missing (no key)", { ...p.config, previews: noPreviewR2 }],
+      ["preview MEDIA missing (empty list)", withPreview([])],
+      ["preview MEDIA on the production bucket", withPreview([PROD_MEDIA])],
+      [
+        "preview MEDIA on another preview bucket",
+        withPreview([{ ...MEDIA, bucket_name: "other-preview" }]),
+      ],
+      ["two preview bindings", withPreview([MEDIA, MEDIA])],
+    ];
+    for (const [why, c] of previewCases) expect(ok(c), why).toBe(false);
+
+    // The generated (deployed) config gets the same rules: a build that lost or changed a binding fails.
+    const gen = { name: "pixel-perfect", r2_buckets: [PROD_MEDIA], previews: p.config.previews };
+    const genFails = (g: unknown) =>
+      cfg
+        .validateGeneratedConfig(g, p.config)
+        .filter((r: { ok: boolean }) => !r.ok)
+        .map((r: { name: string }) => r.name);
+    expect(genFails(gen)).toEqual([]);
+    const { r2_buckets: _g, ...genNoProd } = gen;
+    expect(genFails(genNoProd)).toContain(
+      "generated config production r2_buckets: exactly MEDIA -> tryaitools-media",
     );
+    expect(
+      genFails({ ...gen, r2_buckets: [{ ...PROD_MEDIA, bucket_name: "tryaitools-files" }] }),
+    ).toContain("generated config production r2_buckets: exactly MEDIA -> tryaitools-media");
+    expect(
+      genFails({ ...gen, previews: { d1_databases: p.config.previews.d1_databases } }),
+    ).toContain("generated config previews.r2_buckets: exactly MEDIA -> tryaitools-media-preview");
   });
   it("production binding: only DB -> tryaitools-production, matching its migrations config", () => {
     const p = plan();
@@ -164,7 +166,12 @@ describe("preview D1 layout (previews.d1_databases, no production binding)", () 
     expect(ok({ ...p.config, d1_databases: [{ ...top[0], database_id: ID }] }, bad)).toBe(false);
     // generated config must carry the same top-level binding (and never the preview database)
     const repo = { ...p.config, d1_databases: top };
-    const gen = { name: "pixel-perfect", previews: p.config.previews, d1_databases: top };
+    const gen = {
+      name: "pixel-perfect",
+      r2_buckets: [PROD_MEDIA],
+      previews: p.config.previews,
+      d1_databases: top,
+    };
     expect(cfg.validateGeneratedConfig(gen, repo).every((r: { ok: boolean }) => r.ok)).toBe(true);
     expect(
       cfg
