@@ -46,6 +46,34 @@ The runtime reads them from whichever of the server-entry `env` or `cloudflare:w
    Do not pass `ADMIN_LOCAL_DEV_EMAIL` to any preview (it is ignored there anyway, but must never be set).
 6. Verify (below). Until all three settings exist the admin answers 503.
 
+## Image storage (R2) — cover images and other uploads
+Uploads go `Admin (ImageField) → POST /api/admin/media` (Access + owner + CSRF; PNG/JPEG/WebP/AVIF checked from the
+bytes, at most 2 MB) `→ R2 bucket (binding MEDIA, key media/<uuid>.<ext>) + a row in the media table`, and are served
+at `/media/<uuid>.<ext>` straight from R2 (by the gate on static builds, by `src/routes/media.$file.ts` otherwise).
+Records refer to the media row (`cover_image_id`, `image_id`); an image still in use cannot be deleted.
+
+| Environment | Binding | Bucket | Where it is set |
+|---|---|---|---|
+| Production (`pixel-perfect`) | `MEDIA` | `tryaitools-media` | `wrangler.jsonc` top-level `r2_buckets` |
+| Previews (`admin-stage3`, ...) | `MEDIA` | `tryaitools-media-preview` | `wrangler.jsonc` `previews.r2_buckets` |
+| Local Admin | `MEDIA` | local Miniflare bucket `tryaitools-media-local` | `scripts/db/local-admin.mjs` |
+
+`bun run db:check-config` refuses any other layout: a preview bucket in production, the production bucket in previews,
+the same bucket on both sides, or a second R2 binding. Without a bucket the admin answers
+"Image storage is not configured. Nothing was saved." (503); if R2 fails during a save the answer is
+"Image storage could not save the file" (503) and no record is written; if the record cannot be written the stored file
+is deleted again. No credentials are involved: the Worker reaches R2 through its binding.
+
+One-time setup (Cloudflare changes, owner approval required):
+1. Enable R2 for the account in the Cloudflare dashboard (R2 Object Storage → Purchase/enable; the free allowance is
+   10 GB-month storage, 1 M writes and 10 M reads a month, no egress charges).
+2. Create the two buckets (private, no public access, no custom domain needed):
+   `node node_modules/wrangler/bin/wrangler.js r2 bucket create tryaitools-media-preview` and
+   `node node_modules/wrangler/bin/wrangler.js r2 bucket create tryaitools-media`.
+3. Preview: build, then `wrangler preview --name admin-stage3`; upload a cover in Admin and open its `/media/...` URL.
+4. Production: only in an approved release (static build + versions upload/deploy). A deploy fails while a bound bucket
+   does not exist, so step 2 must come first.
+
 ## Local admin (no Cloudflare involved)
 1. `.dev.vars` (git-ignored, copy from `.dev.vars.example`): `OWNER_EMAILS=<you>` and `ADMIN_LOCAL_DEV_EMAIL=<same email>`.
 2. `bun run build`, then `bun run admin:setup` (applies migrations and imports `tools.json` into a LOCAL SQLite D1 under

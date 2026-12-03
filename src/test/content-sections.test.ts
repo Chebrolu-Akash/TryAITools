@@ -332,6 +332,67 @@ describe("content sections", () => {
       expect(media.files.size).toBe(0);
     });
 
+    const mediaRows = () => db.raw.prepare("SELECT count(*) AS n FROM media").get().n as number;
+
+    it("without image storage configured, an upload is refused with a clear message and nothing is saved", async () => {
+      media = {
+        bucket: null as unknown as MediaBucket & { get: (k: string) => Promise<any> },
+        files: new Map(),
+      };
+      const r = await upload(png());
+      expect(r.status).toBe(503);
+      expect(r.json.error).toMatchObject({
+        code: "media_unavailable",
+        message: "Image storage is not configured. Nothing was saved.",
+      });
+      expect(mediaRows()).toBe(0);
+      // and the public URL of a missing file is a plain 404, not an error page
+      expect(
+        (
+          await serveMedia(
+            new Request("https://x.test/media/00000000-0000-4000-8000-000000000000.png"),
+            null,
+          )
+        ).status,
+      ).toBe(404);
+    });
+
+    it("a storage failure saves no record; a database failure removes the stored file", async () => {
+      const failing = fakeBucket();
+      failing.bucket.put = async () => {
+        throw new Error("R2 unavailable");
+      };
+      media = failing;
+      const r = await upload(png());
+      expect(r.status).toBe(503);
+      expect(r.json.error.code).toBe("media_write_failed"); // a storage problem, not reported as a database one
+      expect(mediaRows()).toBe(0);
+
+      media = fakeBucket();
+      db.failNextBatch = new Error("D1 write failed");
+      expect((await upload(png())).status).toBe(500);
+      expect(mediaRows()).toBe(0);
+      expect(media.files.size).toBe(0); // the file written before the failed row was deleted again
+    });
+
+    it("an uploaded image is retrievable with its stored type and caching, and can be attached to a record", async () => {
+      const { id, url } = (await upload(png(320, 200))).json.media;
+      const res = await serveMedia(new Request(`https://x.test${url}`), media.bucket);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("image/png");
+      expect(res.headers.get("cache-control")).toMatch(/max-age=\d+/);
+      expect(new Uint8Array(await res.arrayBuffer())).toEqual(
+        media.files.get(`media/${id}.png`)!.bytes,
+      );
+      expect(
+        db.raw.prepare("SELECT mime, bytes, width, height FROM media WHERE id = ?").get(id),
+      ).toMatchObject({
+        mime: "image/png",
+        width: 320,
+        height: 200,
+      });
+    });
+
     it("an upload is a write: it needs the CSRF header like every other write", async () => {
       const res = await handleAdminApi(
         new Request(`${ORIGIN}/api/admin/media`, {

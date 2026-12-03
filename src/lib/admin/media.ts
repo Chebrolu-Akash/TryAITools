@@ -43,9 +43,19 @@ export async function uploadMedia(
     throw new HttpError(415, "unsupported_image", "Upload a PNG, JPEG, WebP or AVIF image.");
   const id = crypto.randomUUID();
   const key = mediaKey(id, info.mime);
-  await store.put(key, bytes, {
-    httpMetadata: { contentType: info.mime, cacheControl: "public, max-age=31536000, immutable" },
-  });
+  try {
+    await store.put(key, bytes, {
+      httpMetadata: { contentType: info.mime, cacheControl: "public, max-age=31536000, immutable" },
+    });
+  } catch (e) {
+    // Report it as a storage problem (not as a database one); no row is written, so nothing refers to the file.
+    console.error("media upload: storage write failed", e instanceof Error ? e.message : e);
+    throw new HttpError(
+      503,
+      "media_write_failed",
+      "Image storage could not save the file. Nothing was saved. Try again in a minute.",
+    );
+  }
   try {
     await writeBatch(d, [
       {
