@@ -1,0 +1,105 @@
+-- New tools (Shortcut Chat, Lovable) and gadgets (Alexa+ Echo line-up, Oakley Meta Vanguard). Apply the SAME file to
+-- preview and production so the next release sync sees identical rows. Facts read 2026-12-04 from shortcutchat.com,
+-- lovable.dev/pricing, aboutamazon.com (Echo launch post) and meta.com (Oakley Meta Vanguard).
+-- Rollback:
+--   DELETE FROM tools WHERE id IN ('shortcut-chat-ai-chatbots-assistants','lovable-ai-coding-developer-tools');
+--   DELETE FROM gadgets WHERE id IN ('gadget-amazon-echo-dot-max','gadget-amazon-echo-studio-2025',
+--     'gadget-amazon-echo-show-8-2025','gadget-amazon-echo-show-11','gadget-oakley-meta-vanguard');
+
+INSERT INTO tools (
+  id, slug, name, url, category_id, subcategory, tags, tagline, overview, best_for,
+  features, pros, limits, steps, tips, pricing_note, pricing_source, platforms,
+  seo_title, seo_description, status, indexing, needs_review, content_source, sort_order,
+  created_at, updated_at, pricing_model, pricing_plans, pricing_checked_at,
+  review_status, reviewed_at, review_sources, url_status, url_checked_at
+) VALUES (
+  'shortcut-chat-ai-chatbots-assistants', 'shortcut-chat', 'Shortcut Chat',
+  'https://www.awin1.com/cread.php?awinmid=131137&awinaffid=3164640',
+  'ai-chatbots-assistants', 'AI Chatbot Platforms', '["AI Chatbot"]',
+  'One prompt, multiple AI answers side by side from Claude, ChatGPT, Gemini and more',
+  'Shortcut Chat is an AI chat app that sends one prompt to up to three models at once and shows their answers side by side, so you can compare how Claude, ChatGPT, Gemini and other models handle the same question. It gives access to frontier models from Anthropic, OpenAI, Google and xAI, open-source models such as Meta, Mistral, DeepSeek and Qwen, and image models including Flux, Seedream and Gemini, with web search and file inputs. Reusable shortcuts let you save prompt snippets such as "keep it brief" or "cite sources" and insert them with a click or by typing / in the composer. Image mode generates variations from several image models at once and has its own shortcuts for edits like enhancing an image or removing a background.',
+  'People who want to compare answers from several AI models without paying for multiple subscriptions; Writers and researchers who reuse the same prompt instructions often; Creators testing which image model gives the best result',
+  '["Send one prompt to up to three AI models and see the answers side by side.","Access frontier models from Anthropic, OpenAI, Google and xAI in one app.","Use open-source models such as Meta, Mistral, DeepSeek and Qwen.","Save reusable prompt shortcuts and insert them with a click or by typing /.","Generate images from several models at once, including Flux, Seedream and Gemini.","Image-specific shortcuts for edits like enhance, remove background or resize.","Web search and file inputs for research tasks."]',
+  '["One subscription replaces separate ChatGPT, Claude and Gemini plans","Side-by-side answers make it easy to spot differences and errors","Unlimited custom shortcuts on every plan","10% off with annual billing and cancel anytime"]',
+  '["No free plan; paid plans start at $20 per month","Usage is capped by plan, with Pro+ and Ultra offering 2x and 5x the Pro usage","Compares at most three models at a time"]',
+  '["Choose a plan and create an account.","Pick up to three models for your chat.","Type a prompt, or add a saved shortcut with / to shape the answer.","Compare the answers side by side and continue with the best one.","Switch to image mode to generate and compare images from several models."]',
+  '["Pair a fast model with a strong reasoning model to balance speed and depth.","Turn instructions you repeat often into shortcuts and stack them together.","Use image mode to test one prompt across Flux, Seedream and Gemini before refining it."]',
+  'Paid plans: Pro $20/month, Pro+ $40/month (2x Pro usage), Ultra $100/month (5x Pro usage). Annual billing saves 10%.',
+  'https://www.shortcutchat.com/#pricing', '["Web"]',
+  'Shortcut Chat: Compare Claude, ChatGPT and Gemini Side by Side',
+  'Shortcut Chat sends one prompt to up to three AI models and shows the answers side by side, with reusable prompt shortcuts and multi-model image generation.',
+  'published', 'index', 0, 'admin', (SELECT COALESCE(MAX(sort_order),0)+1 FROM tools),
+  '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z', 'paid',
+  '{"groups":[{"name":"Plans","plans":[{"name":"Pro","kind":"paid","from":false,"prices":[{"amount":20,"currency":"USD","period":"month","billing":"monthly"}],"unit":null,"note":"Up to 3 models at once, all models, unlimited shortcuts, image generation, web search."},{"name":"Pro+","kind":"paid","from":false,"prices":[{"amount":40,"currency":"USD","period":"month","billing":"monthly"}],"unit":null,"note":"Everything in Pro with 2x the Pro usage."},{"name":"Ultra","kind":"paid","from":false,"prices":[{"amount":100,"currency":"USD","period":"month","billing":"monthly"}],"unit":null,"note":"Everything in Pro with 5x the Pro usage."}]}]}',
+  '2026-12-04', 'reviewed', '2026-12-04T13:00:00.000Z',
+  '{"version":2,"sources":[{"url":"https://www.shortcutchat.com/","checked_at":"2026-12-04T13:00:00.000Z","kind":"home"},{"url":"https://www.shortcutchat.com/#pricing","checked_at":"2026-12-04T13:00:00.000Z","kind":"pricing"}]}',
+  'ok', '2026-12-04T13:00:00.000Z'
+);
+
+INSERT INTO tools (
+  id, slug, name, url, category_id, subcategory, tags, tagline, overview, best_for,
+  features, pros, limits, steps, tips, pricing_note, pricing_source, platforms,
+  seo_title, seo_description, status, indexing, needs_review, content_source, sort_order,
+  created_at, updated_at, pricing_model, pricing_plans, pricing_checked_at,
+  review_status, reviewed_at, review_sources, url_status, url_checked_at
+) VALUES (
+  'lovable-ai-coding-developer-tools', 'lovable', 'Lovable', 'https://lovable.dev',
+  'ai-coding-developer-tools', 'AI No-Code & Low-Code Tools', '["AI Coding","No-Code"]',
+  'Build websites and web apps by chatting with an AI software engineer',
+  'Lovable is an AI app builder that turns a chat conversation into a working website or web app, so people without coding experience can build and publish software. You describe what you want, Lovable writes and updates the code, and you refine the result by continuing the conversation. Projects can be published to lovable.app domains or your own custom domain, shared with unlimited collaborators, and synced to GitHub, and you own the projects and code you create. Work is metered in credits: the free plan includes daily credits, paid plans add monthly credits with rollovers and top-ups, and Business and Enterprise plans add team workspaces, SSO, role-based access and security controls.',
+  'Founders and non-developers turning an idea into a working web app; Product teams prototyping and shipping internal tools quickly; Designers who want to turn designs into live sites without hand-coding',
+  '["Build websites and web apps by describing them in chat.","Refine the app by continuing the conversation instead of editing code by hand.","Publish to lovable.app domains or connect a custom domain.","Collaborate in real time with unlimited users on a project.","Sync projects to GitHub and keep ownership of your code.","Design systems and templates for consistent apps.","Team workspaces with roles, SSO and a security center on Business plans."]',
+  '["Free plan with no credit card needed","No technical knowledge required to get a working app","Unlimited collaborators and users, not priced per seat","Student discount of up to 50% off Pro"]',
+  '["Usage is limited by credits, so larger projects may need paid top-ups","Custom domains and removing the Lovable badge need a paid plan","SSO and team workspaces start on the Business plan"]',
+  '["Sign up for free.","Describe the website or app you want to build in the chat.","Review the generated app and ask for changes in plain language.","Connect a custom domain or GitHub if you need them.","Publish the app and share it."]',
+  '["Start with a clear description of pages, users and data so the first version is closer to what you want.","Ask for small, specific changes one at a time to use fewer credits.","Sync to GitHub early if a developer will work on the code later."]',
+  'Free plan available. Pro from $5/month (20 monthly credits), Business from $50/month (100 monthly credits); higher credit tiers cost more. Enterprise has volume-based pricing. Yearly billing gives 2 months free.',
+  'https://lovable.dev/pricing', '["Web"]',
+  'Lovable: AI App Builder for Websites and Web Apps',
+  'Lovable builds websites and web apps from a chat conversation, with custom domains, GitHub sync, real-time collaboration and a free plan.',
+  'published', 'index', 0, 'admin', (SELECT COALESCE(MAX(sort_order),0)+1 FROM tools),
+  '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z', 'freemium',
+  '{"groups":[{"name":"Plans","plans":[{"name":"Free","kind":"free","from":false,"prices":[{"amount":0,"currency":"USD","period":"month","billing":null}],"unit":null,"note":"Daily credits, unlimited collaborators, 5 lovable.app domains."},{"name":"Pro","kind":"paid","from":true,"prices":[{"amount":5,"currency":"USD","period":"month","billing":"monthly"}],"unit":null,"note":"20 monthly credits plus 5 daily credits, custom domains, credit rollovers."},{"name":"Business","kind":"paid","from":true,"prices":[{"amount":50,"currency":"USD","period":"month","billing":"monthly"}],"unit":null,"note":"100 monthly credits, team workspace, SSO, role-based access."},{"name":"Enterprise","kind":"custom","from":false,"prices":[],"unit":null,"note":"Volume-based pricing with a platform fee."}]}]}',
+  '2026-12-04', 'reviewed', '2026-12-04T13:00:00.000Z',
+  '{"version":2,"sources":[{"url":"https://lovable.dev/pricing","checked_at":"2026-12-04T13:00:00.000Z","kind":"pricing"}]}',
+  'ok', '2026-12-04T13:00:00.000Z'
+);
+
+INSERT INTO gadgets (id, slug, title, brand, gadget_type, summary, price_text, sort_order, status, indexing,
+  published_at, created_at, updated_at, official_url, availability, subcategory, capabilities, use_cases, sources,
+  verified_at, specs) VALUES
+('gadget-amazon-echo-dot-max', 'amazon-echo-dot-max', 'Amazon Echo Dot Max', 'Amazon', 'smart-speakers',
+  'Amazon''s compact smart speaker built for Alexa+, with a two-way speaker system and the AZ3 chip for better conversation detection.',
+  '$99.99', 1081, 'published', 'noindex', '2026-12-04T00:00:00.000Z', '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z',
+  'https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus', 'available', 'Smart speakers & displays',
+  '["Alexa+ assistant","Smart-home control","Room-adaptive sound"]', '["Voice control of the home","Music and questions"]',
+  '["https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus"]', '2026-12-04',
+  '["Chip: AZ3 with AI Accelerator","Speakers: two-way system with woofer and tweeter","Bass: nearly 3x Echo Dot (5th gen)"]'),
+('gadget-amazon-echo-studio-2025', 'amazon-echo-studio-2025', 'Amazon Echo Studio (2025)', 'Amazon', 'smart-speakers',
+  'Amazon''s premium Alexa+ smart speaker with spatial audio and Dolby Atmos, 40% smaller than the original Echo Studio.',
+  '$219.99', 1082, 'published', 'noindex', '2026-12-04T00:00:00.000Z', '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z',
+  'https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus', 'available', 'Smart speakers & displays',
+  '["Alexa+ assistant","Spatial audio and Dolby Atmos","Smart-home control"]', '["Music and home theater","Voice control of the home"]',
+  '["https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus"]', '2026-12-04',
+  '["Chip: AZ3 Pro","Speakers: high-excursion woofer and three full-range drivers","Audio: spatial audio, Dolby Atmos"]'),
+('gadget-amazon-echo-show-8-2025', 'amazon-echo-show-8-2025', 'Amazon Echo Show 8 (2025)', 'Amazon', 'smart-speakers',
+  'Amazon''s 8-inch Alexa+ smart display with a 13 MP camera that recognizes who walks up and shows what matters to them.',
+  '$179.99', 1083, 'published', 'noindex', '2026-12-04T00:00:00.000Z', '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z',
+  'https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus', 'available', 'Smart speakers & displays',
+  '["Alexa+ assistant","Visual responses","Smart-home hub (Zigbee, Matter, Thread)"]', '["Family calendar and lists","Smart-home dashboard","Video calls"]',
+  '["https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus"]', '2026-12-04',
+  '["Chip: AZ3 Pro","Camera: 13 MP","Smart-home hub: Zigbee, Matter, Thread"]'),
+('gadget-amazon-echo-show-11', 'amazon-echo-show-11', 'Amazon Echo Show 11', 'Amazon', 'smart-speakers',
+  'Amazon''s 11-inch Alexa+ smart display for calendars, entertainment and smart-home control, with a 13 MP camera.',
+  '$219.99', 1084, 'published', 'noindex', '2026-12-04T00:00:00.000Z', '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z',
+  'https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus', 'available', 'Smart speakers & displays',
+  '["Alexa+ assistant","Visual responses","Smart-home hub (Zigbee, Matter, Thread)"]', '["Family calendar and lists","Entertainment","Smart-home dashboard"]',
+  '["https://www.aboutamazon.com/news/devices/amazon-new-echo-devices-alexa-plus"]', '2026-12-04',
+  '["Chip: AZ3 Pro","Camera: 13 MP","Smart-home hub: Zigbee, Matter, Thread"]'),
+('gadget-oakley-meta-vanguard', 'oakley-meta-vanguard', 'Oakley Meta Vanguard', 'Meta × Oakley', 'smart-glasses',
+  'Oakley''s performance AI glasses with Meta AI, an ultra-wide 12 MP camera and real-time workout insights with Garmin.',
+  '$499', 1001, 'published', 'noindex', '2026-12-04T00:00:00.000Z', '2026-12-04T13:00:00.000Z', '2026-12-04T13:00:00.000Z',
+  'https://www.meta.com/ai-glasses/oakley-meta-vanguard/', 'available', 'AI camera glasses',
+  '["Meta AI assistant","Hands-free POV capture","Garmin and Strava integration"]', '["Cycling and running","Sport and outdoor use"]',
+  '["https://www.meta.com/ai-glasses/oakley-meta-vanguard/"]', '2026-12-04',
+  '["Camera: 12 MP, 122° ultra-wide, 3K video","Battery: up to 9 hours of normal use","Durability: IP67"]');
