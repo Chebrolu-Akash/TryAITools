@@ -1,8 +1,11 @@
 // Small display helpers with no data imports, so browser code can use them without bundling tools.json.
 
+/** The tool's own site: an Awin tracking link (awin1.com/cread.php?...&ued=<site>) is shown as its `ued` destination. */
 export const domainOf = (url: string) => {
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    const u = new URL(url);
+    const ued = /(^|\.)awin1\.com$/.test(u.hostname) ? u.searchParams.get("ued") : null;
+    return new URL(ued || url).hostname.replace(/^www\./, "");
   } catch {
     return "";
   }
