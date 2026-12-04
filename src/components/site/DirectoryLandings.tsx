@@ -220,6 +220,7 @@ export function GadgetsLanding({ items }: { items: GadgetCard[] }) {
     <Page>
       <LandingHero
         variant="discovery"
+        decor="gadgets"
         crumbs={[{ label: "AI Gadgets" }]}
         eyebrow={
           <>
@@ -669,6 +670,7 @@ export function LearnLanding({
     <Page>
       <LandingHero
         variant="discovery"
+        decor="learn"
         crumbs={[{ label: "AI Learning Hub" }]}
         eyebrow={
           <>

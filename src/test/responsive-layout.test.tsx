@@ -6,7 +6,7 @@
 //    tablets, tablets in landscape) and the sidebar from xl only, with tap targets of at least 44px; filter chips are
 //    at least 40px tall below xl; the picker sticks just below the header;
 //  - every main nav item has an icon.
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { headingOutline } from "@/components/admin/MarkdownView";
@@ -14,6 +14,7 @@ import { ARTICLE_FRAME, ARTICLE_GRID } from "@/components/site/article-layout";
 import { ContentDetailPage } from "@/components/site/ContentViews";
 import { DirectoryNavMobile, DirectorySidebar, type NavItem } from "@/components/site/DirectoryNav";
 import { Footer, Header } from "@/components/site/Layout";
+import { HeroDecor } from "@/components/site/HeroDecor";
 import { CategoryRail, chipClass } from "@/components/site/LandingViews";
 import { NewsArticleView } from "@/components/site/NewsViews";
 import type { NewsDetail } from "@/lib/news/model";
@@ -195,6 +196,28 @@ describe("sticky category picker", () => {
     ).toBe(true);
   });
 
+  it("closes when the page scrolls while it is open, but not on a tiny nudge", () => {
+    const details = render(
+      <DirectoryNavMobile title="Category" items={items} current="" />,
+    ).container.querySelector("details")!;
+    const scrollTo = (y: number) =>
+      act(() => {
+        Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+        window.dispatchEvent(new Event("scroll"));
+      });
+    scrollTo(0);
+    act(() => {
+      details.open = true;
+      fireEvent(details, new Event("toggle"));
+    });
+    scrollTo(10);
+    expect(details.open).toBe(true);
+    scrollTo(200);
+    expect(details.open).toBe(false);
+    // the open list overlays the page, so opening it never shifts the content
+    expect(hasAll(details.querySelector("nav"), "absolute top-full")).toBe(true);
+  });
+
   it("the AI News rail uses the same picker below lg and the sidebar from lg", () => {
     const c = render(
       <CategoryRail
@@ -214,7 +237,34 @@ describe("sticky category picker", () => {
   });
 });
 
+describe("section hero decorations", () => {
+  it("are decorative only: hidden from assistive tech, never take clicks, clipped to the hero", () => {
+    const root = render(<HeroDecor theme="news" layout="side" />).container.firstElementChild;
+    expect(root!.getAttribute("aria-hidden")).toBe("true");
+    expect(hasAll(root, "pointer-events-none absolute inset-0 overflow-hidden")).toBe(true);
+    // side heroes get two tiles, from xl only; centred heroes four, none on phones
+    expect(root!.querySelectorAll(".float-tile")).toHaveLength(2);
+    for (const t of root!.querySelectorAll(".float-tile"))
+      expect(hasAll(t, "hidden xl:grid")).toBe(true);
+    const centred = render(<HeroDecor theme="agents" />).container.querySelectorAll(".float-tile");
+    expect(centred).toHaveLength(4);
+    for (const t of centred) expect(classes(t).has("hidden")).toBe(true);
+  });
+});
+
 describe("site header and footer", () => {
+  it("is a transparent bar at the top of the page and the floating glass bar once scrolled", () => {
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    const bar = render(<Header />).container.querySelector("header > div");
+    expect(classes(bar).has("bg-transparent")).toBe(true);
+    act(() => {
+      Object.defineProperty(window, "scrollY", { value: 300, configurable: true });
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(hasAll(bar, "bg-background/90 backdrop-blur-xl")).toBe(true);
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  });
+
   it("every main nav item has an icon", () => {
     const c = render(<Header />).container;
     const links = [...c.querySelectorAll("nav[aria-label='Main'] a")];

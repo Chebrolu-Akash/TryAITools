@@ -40,6 +40,7 @@ import {
   SectionHead,
 } from "@/components/site/LandingViews";
 import { formatDate } from "@/components/site/ContentViews";
+import { HeroDecor } from "@/components/site/HeroDecor";
 import {
   NEWS_CATEGORIES,
   NEWS_PATH,
@@ -774,8 +775,9 @@ export function NewsListing({
   return (
     <Page>
       {/* Compact newsroom hero: status line, then the headline beside the search. Categories follow below it. */}
-      <section className="agents-hero relative isolate overflow-hidden">
+      <section className="agents-hero relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem]">
         <div aria-hidden className="agents-glow opacity-50" />
+        <HeroDecor theme="news" layout="side" />
         <div className="page-container relative pb-6 pt-[0.4rem] sm:pt-5 lg:pb-8 lg:pt-6">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <Crumbs

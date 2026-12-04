@@ -6,7 +6,7 @@
 import { ChevronDown, LayoutGrid } from "lucide-react";
 import { CategoryIcon } from "@/components/site/CategoryIcon";
 import { dropAI } from "@/lib/tool-utils";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type NavItem = {
   key: string;
@@ -134,9 +134,25 @@ export function DirectoryNavMobile({
   hideFrom = "xl",
 }: NavProps & { className?: string; hideFrom?: "lg" | "xl" }) {
   const active = items.find((it) => it.key === current) ?? items[0];
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  // The open list overlays the content (absolute), so opening never changes the page height or scroll position.
+  // An open list closes once the page itself scrolls (touch, wheel, trackpad or keys) more than a few pixels, so it never
+  // covers the content. Scrolling inside the list does not move the page (overscroll-contain), so it stays open.
+  useEffect(() => {
+    if (!open) return;
+    const from = window.scrollY;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - from) > 24) ref.current?.removeAttribute("open");
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [open]);
   return (
     // Sticky just below the floating header bar (68px tall on phones, 80px from sm) while the page scrolls.
     <details
+      ref={ref}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
       className={`group sticky top-[4.75rem] z-30 rounded-2xl border border-primary/20 bg-card/95 shadow-soft backdrop-blur sm:top-[5.5rem] ${hideFrom === "lg" ? "lg:hidden" : "xl:hidden"} ${className}`}
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2.5 pl-2.5 pr-4 text-sm [&::-webkit-details-marker]:hidden">
@@ -157,7 +173,7 @@ export function DirectoryNavMobile({
       </summary>
       <nav
         aria-label={title}
-        className="grid max-h-[calc(100dvh-10rem)] grid-cols-1 gap-0.5 overflow-y-auto overscroll-contain border-t border-border p-2 sm:grid-cols-2 lg:grid-cols-3"
+        className="absolute inset-x-0 top-full mt-2 grid max-h-[calc(100dvh-10rem)] grid-cols-1 gap-0.5 overflow-y-auto overscroll-contain rounded-2xl border border-primary/20 bg-card p-2 shadow-soft sm:grid-cols-2 lg:grid-cols-3"
         onClick={(e) => {
           // a same-page choice closes the menu; a link navigates away anyway
           if ((e.target as HTMLElement).closest("a, button"))

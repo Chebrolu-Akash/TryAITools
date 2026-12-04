@@ -37,6 +37,7 @@ import {
   type AgentFilters,
   type AgentSort,
 } from "@/lib/content/agents";
+import { HeroDecor } from "@/components/site/HeroDecor";
 import {
   AGENT_CATEGORIES,
   AGENT_PRICING,
@@ -617,8 +618,9 @@ function Directory({ items }: { items: AgentCard[] }) {
   return (
     <Page>
       {/* Hero */}
-      <section className="agents-hero relative isolate overflow-hidden">
+      <section className="agents-hero relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem]">
         <div aria-hidden className="agents-glow" />
+        <HeroDecor theme="agents" />
         <div className="page-container relative py-16 text-center sm:py-24">
           <div className="[&_ol]:justify-center">
             <Crumbs trail={[{ label: "AI Agents" }]} />

@@ -79,6 +79,7 @@ export function BlogLanding({ items }: { items: PostCard[] }) {
       <LandingHero
         variant="compact"
         softGlow
+        decor="blog"
         crumbs={[{ label: "Blog" }]}
         title="The TryAITools"
         accent="Blog"
@@ -214,6 +215,7 @@ export function GuestLanding({ items }: { items: GuestCard[] }) {
       <LandingHero
         variant="split"
         softGlow
+        decor="guest"
         crumbs={[{ label: "Guest Articles" }]}
         eyebrow={
           <>

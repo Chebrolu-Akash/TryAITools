@@ -7,6 +7,7 @@ import { ArrowRight, Search, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Crumbs } from "@/components/site/SectionLanding";
 import { DirectoryNavMobile } from "@/components/site/DirectoryNav";
+import { HeroDecor, type DecorTheme } from "@/components/site/HeroDecor";
 
 type Variant = "discovery" | "compact" | "split";
 
@@ -33,6 +34,7 @@ export function LandingHero({
   aside,
   softGlow,
   bottom,
+  decor,
 }: {
   variant: Variant;
   crumbs: { label: string; href?: string }[];
@@ -48,6 +50,8 @@ export function LandingHero({
   softGlow?: boolean;
   /** full-width content below the hero text (e.g. the Learning Hub format cards) */
   bottom?: ReactNode;
+  /** the section's floating icons and glows behind the hero */
+  decor?: DecorTheme;
 }) {
   const centred = variant !== "split";
   const text = (
@@ -76,8 +80,10 @@ export function LandingHero({
     </div>
   );
   return (
-    <section className="agents-hero relative isolate overflow-hidden">
+    // The hero runs up behind the transparent header (-mt/pt cancel the page's 5.5rem), so there is no white strip above it.
+    <section className="agents-hero relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem]">
       <div aria-hidden className={`agents-glow ${softGlow ? "opacity-50" : ""}`} />
+      {decor && <HeroDecor theme={decor} layout={variant === "split" ? "split" : "centred"} />}
       <div className={`page-container relative ${HERO_PAD[variant]}`}>
         {variant === "split" ? (
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">

@@ -166,6 +166,7 @@ export function LearnSectionDirectory({ kind, items: raw }: { kind: LearnKind; i
     <Page>
       <LandingHero
         variant="discovery"
+        decor="learn"
         crumbs={[{ label: HUB.label, href: HUB.href }, { label: SECTION_LABEL[kind] }]}
         eyebrow={
           <>

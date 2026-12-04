@@ -65,9 +65,9 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // The homepage starts with a transparent bar over its hero and turns into the glass bar once scrolled; every other
-  // page shows the glass bar from the top, so the navigation always reads as its own region.
-  const floating = scrolled || open || pathname !== "/";
+  // Every page starts with a transparent bar over its hero (as the homepage does) and turns into the floating glass bar
+  // once scrolled (or while the mobile menu is open).
+  const floating = scrolled || open;
   // pointer-events: only the bar takes clicks, so the header's empty margin never blocks the sticky category selector
   // that sits just below it on phones and tablets.
   return (
