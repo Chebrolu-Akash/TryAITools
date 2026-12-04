@@ -13,9 +13,15 @@ import { headingOutline } from "@/components/admin/MarkdownView";
 import { ARTICLE_FRAME, ARTICLE_GRID } from "@/components/site/article-layout";
 import { ContentDetailPage } from "@/components/site/ContentViews";
 import { DirectoryNavMobile, DirectorySidebar, type NavItem } from "@/components/site/DirectoryNav";
-import { Footer, Header } from "@/components/site/Layout";
-import { HeroDecor } from "@/components/site/HeroDecor";
-import { CategoryRail, chipClass } from "@/components/site/LandingViews";
+import { DRAG_THRESHOLD, Footer, Header, NAV_MOTION_CSS } from "@/components/site/Layout";
+import { HeroDecor, SectionAtmosphere } from "@/components/site/HeroDecor";
+import {
+  CategoryRail,
+  chipClass,
+  HERO_MIN_H,
+  HERO_PAD,
+  LandingHero,
+} from "@/components/site/LandingViews";
 import { NewsArticleView } from "@/components/site/NewsViews";
 import type { NewsDetail } from "@/lib/news/model";
 
@@ -237,6 +243,39 @@ describe("sticky category picker", () => {
   });
 });
 
+describe("section landing heroes", () => {
+  const hero = (variant: "discovery" | "compact" | "split") =>
+    render(
+      <LandingHero
+        variant={variant}
+        crumbs={[{ label: "Blog" }]}
+        title="Title"
+        aside={<p>Aside card</p>}
+      />,
+    ).container;
+
+  it("every variant shares one minimum height and one top/bottom spacing, with the content centred vertically", () => {
+    for (const v of ["discovery", "compact", "split"] as const) {
+      const c = hero(v);
+      const section = c.querySelector("section")!;
+      expect(hasAll(section, `${HERO_MIN_H} flex flex-col`)).toBe(true);
+      expect(
+        hasAll(section.querySelector(".page-container"), `${HERO_PAD} flex-1 justify-center`),
+      ).toBe(true);
+      cleanup();
+    }
+  });
+
+  it("the split hero's side cards sit beside it from lg and follow it below lg, so the hero keeps the shared height", () => {
+    const c = hero("split");
+    const copies = [...c.querySelectorAll("p")].filter((p) => p.textContent === "Aside card");
+    expect(copies).toHaveLength(2);
+    expect(hasAll(copies[0]!.parentElement, "hidden lg:block")).toBe(true);
+    expect(copies[1]!.closest("section")).toBeNull();
+    expect(classes(copies[1]!.parentElement).has("lg:hidden")).toBe(true);
+  });
+});
+
 describe("section hero decorations", () => {
   it("are decorative only: hidden from assistive tech, never take clicks, clipped to the hero", () => {
     const root = render(<HeroDecor theme="news" layout="side" />).container.firstElementChild;
@@ -249,6 +288,20 @@ describe("section hero decorations", () => {
     const centred = render(<HeroDecor theme="agents" />).container.querySelectorAll(".float-tile");
     expect(centred).toHaveLength(4);
     for (const t of centred) expect(classes(t).has("hidden")).toBe(true);
+  });
+
+  it("use the v6 section atmosphere: decorative, fades into the page, and its drift stops for reduced motion", () => {
+    const root = render(<SectionAtmosphere theme="blog" />).container.firstElementChild;
+    expect(root!.getAttribute("aria-hidden")).toBe("true");
+    expect(hasAll(root, "pointer-events-none absolute inset-0 overflow-hidden")).toBe(true);
+    expect(root!.className).toContain("mask-image");
+    const moving = root!.querySelectorAll('[class*="animate-"]');
+    expect(moving.length).toBeGreaterThan(0);
+    for (const m of moving) expect(classes(m).has("motion-reduce:animate-none")).toBe(true);
+    // inside a panel (All AI Tools) it fills the box instead of fading out
+    const panel = render(<SectionAtmosphere theme="tools" fade={false} />).container
+      .firstElementChild;
+    expect(panel!.className).not.toContain("mask-image");
   });
 });
 
@@ -270,6 +323,97 @@ describe("site header and footer", () => {
     const links = [...c.querySelectorAll("nav[aria-label='Main'] a")];
     expect(links.length).toBe(7);
     for (const a of links) expect(a.querySelector("svg")).not.toBeNull();
+  });
+
+  it("one shared active pill (the view-transition target) slides between items; hover rises from the bottom", () => {
+    const c = render(<Header />).container;
+    const pills = c.querySelectorAll(".nav-pill-main");
+    expect(pills).toHaveLength(1);
+    expect(pills[0]!.parentElement!.getAttribute("aria-current")).toBe("page");
+    expect(pills[0]!.parentElement!.textContent).toContain("AI Tools");
+    expect(hasAll(pills[0]!, "absolute inset-0 -z-10 rounded-full bg-primary/15 ring-1")).toBe(
+      true,
+    );
+    for (const a of c.querySelectorAll("nav[aria-label='Main'] a"))
+      expect(hasAll(a, "nav-link relative isolate")).toBe(true);
+    expect(NAV_MOTION_CSS).toContain(".nav-pill-main { view-transition-name: nav-pill; }");
+    expect(NAV_MOTION_CSS).toContain("clip-path: inset(100% 0 0 0)");
+    // motion is opt-in: no page transition and no hover wipe for prefers-reduced-motion
+    expect(NAV_MOTION_CSS).toMatch(
+      /prefers-reduced-motion: no-preference\) \{\s*@view-transition \{ navigation: auto; \}/,
+    );
+    expect(NAV_MOTION_CSS).toMatch(
+      /prefers-reduced-motion: reduce\) \{\s*\.nav-link::before,\s*\.nav-link:hover::before,\s*\.nav-link:focus-visible::before \{ transition: none; \}/,
+    );
+    // the hover fill rises slowly enough to see (0.6s in) and is opaque from the first frame, so its edge reads clearly
+    expect(NAV_MOTION_CSS).toMatch(
+      /\.nav-link:focus-visible::before \{\s*clip-path: inset\(0\);[^}]*transition: clip-path 0\.6s/,
+    );
+    expect(NAV_MOTION_CSS).not.toContain("opacity");
+  });
+
+  it("wiggles only the round header logo icon, once per hover or keyboard focus, never for reduced motion", () => {
+    const logo = render(<Header />).container.querySelector("a[aria-label='TryAITools home']");
+    expect(classes(logo).has("logo-wiggle")).toBe(true);
+    // the icon carries the animation; the wordmark has no hook, so it never moves
+    expect(classes(logo!.querySelector("img")).has("logo-mark")).toBe(true);
+    expect(logo!.querySelectorAll(".logo-mark")).toHaveLength(1);
+    expect(NAV_MOTION_CSS).not.toContain(".logo-wiggle:hover");
+    // hover on the icon itself (real hover devices only) or keyboard focus; one run each; all inside no-preference
+    expect(NAV_MOTION_CSS).toMatch(
+      /prefers-reduced-motion: no-preference\) \{\s*header \.logo-wiggle:focus-visible \.logo-mark \{ animation: logo-wiggle [^;]* 1; \}\s*@media \(hover: hover\) and \(pointer: fine\) \{\s*header \.logo-mark:hover \{ animation: logo-wiggle [^;]* 1; \}/,
+    );
+    // transform only: nothing that moves layout
+    const frames = NAV_MOTION_CSS.slice(NAV_MOTION_CSS.indexOf("@keyframes logo-wiggle"));
+    // a pure rotation about the icon's centre: turns in place, never slides
+    expect(frames.slice(0, frames.indexOf("\n}"))).not.toMatch(/width|margin|left|top|translate/);
+    expect(frames).toContain("rotate(-14deg)");
+    expect(NAV_MOTION_CSS).toContain("header .logo-mark { transform-origin: 50% 50%; }");
+  });
+
+  it("the active pill drags: a short press stays a click, a drag swallows its click, a cancel slides it back", () => {
+    const c = render(<Header />).container;
+    const active = c.querySelector<HTMLAnchorElement>(
+      "nav[aria-label='Main'] a[aria-current='page']",
+    )!;
+    const pill = active.querySelector<HTMLElement>(".nav-pill-main")!;
+    const others = [...c.querySelectorAll("nav[aria-label='Main'] a:not([aria-current])")];
+    // only the active item is draggable (and shows the grab cursor); vertical scrolling stays with the browser
+    expect(hasAll(active, "cursor-grab touch-pan-y select-none")).toBe(true);
+    expect(active.getAttribute("draggable")).toBe("false");
+    for (const a of others) expect(classes(a).has("cursor-grab")).toBe(false);
+    // jsdom has no PointerEvent: a MouseEvent carrying the pointer fields React reads
+    const ptr = (type: string, x: number, y = 20) => {
+      const e = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        clientX: x,
+        clientY: y,
+      });
+      Object.assign(e, { pointerId: 1, isPrimary: true });
+      return fireEvent(active, e);
+    };
+    const click = () => !fireEvent.click(active); // true when the click was prevented
+
+    ptr("pointerdown", 100);
+    ptr("pointermove", 100 + DRAG_THRESHOLD - 1);
+    ptr("pointerup", 100 + DRAG_THRESHOLD - 1);
+    expect(pill.style.transform).toBe("");
+    expect(click()).toBe(false); // below the threshold: a normal click
+
+    ptr("pointerdown", 100);
+    ptr("pointermove", 140);
+    expect(pill.style.transform).toMatch(/^translateX\(/);
+    ptr("pointercancel", 140);
+    expect(pill.style.transform).toBe(""); // slides back home
+
+    ptr("pointerdown", 100);
+    ptr("pointermove", 140);
+    ptr("pointerup", 140, 400); // released far below the nav: no destination, no navigation
+    expect(pill.style.transform).toBe("");
+    expect(click()).toBe(true); // the click that follows a drag never navigates
+    expect(click()).toBe(false); // ...and only that one
   });
 
   it("centres the main nav only from xl, so at lg (1024px) it cannot overlap the logo", () => {

@@ -25,6 +25,7 @@ import {
   type PricingFilter,
 } from "@/lib/pricing";
 import { dropAI, shortName } from "@/lib/tool-utils";
+import { SectionAtmosphere } from "@/components/site/HeroDecor";
 
 /** JSON for a <script type="application/ld+json">: "<" escaped so no value can close the script element. */
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
@@ -182,7 +183,10 @@ function CategoryPage() {
         <DirectorySidebar title="Categories" items={nav} current={category.slug} />
 
         <div className="min-w-0 flex-1">
-          <section className="-mx-4 bg-hero px-4 pb-12 pt-14 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:border lg:border-primary/10 lg:bg-gradient-to-b lg:from-[#F6F5FF] lg:to-[#ECEAFF] lg:p-7">
+          <section className="relative isolate -mx-4 overflow-hidden bg-hero px-4 pb-12 pt-14 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:border lg:border-white/90 lg:p-7 lg:shadow-[0_24px_50px_-36px_rgb(60_50_190/0.45)]">
+            <div className="absolute inset-0 -z-10">
+              <SectionAtmosphere theme="tools" fade={false} />
+            </div>
             <nav aria-label="Breadcrumb" className="hidden lg:block">
               <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
                 <li>

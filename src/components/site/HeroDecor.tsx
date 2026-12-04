@@ -1,6 +1,6 @@
 // Shared backdrop for the section landing heroes (AI News, AI Gadgets, Guest Articles, Blog, AI Learning Hub, AI
-// Agents), in the AI Tools homepage's style: soft colour glows, a fading grid and a few floating glass icon tiles that
-// match the section. Purely decorative: aria-hidden, no pointer events, clipped to the hero (no sideways scroll), faded
+// Agents): the v6 section atmosphere (see SectionAtmosphere) and a few floating glass icon tiles that match the
+// section. Purely decorative: aria-hidden, no pointer events, clipped to the hero (no sideways scroll), faded
 // out at the bottom so the hero melts into the page, and still for prefers-reduced-motion (the .float-tile rule).
 import {
   BookOpen,
@@ -56,15 +56,58 @@ const SPOTS: Record<Layout, { at: string; rot: string; delay: string }[]> = {
   ],
 };
 
+// Each section keeps one small accent: the second colour of the aurora ribbon (approved design v6).
+const ACCENT: Record<DecorTheme | "tools", string> = {
+  tools: "110 160 255",
+  news: "96 176 255",
+  learn: "176 132 255",
+  gadgets: "90 190 240",
+  guest: "255 150 205",
+  blog: "200 140 255",
+  agents: "120 130 255",
+};
+
+/** The section pages' atmosphere (v6): V3 Aurora's layers, restrained (no orb): a lavender wash, colour glows, two
+ *  blurred aurora ribbons (one drifting; still for reduced motion), a soft light from above and a faint grid. With
+ *  `fade` it melts into the white page at the bottom. Decorative only; the parent must be positioned and clip. */
+export function SectionAtmosphere({
+  theme,
+  fade = true,
+}: {
+  theme: DecorTheme | "tools";
+  fade?: boolean;
+}) {
+  const a = ACCENT[theme];
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${fade ? "[mask-image:linear-gradient(to_bottom,#000_62%,transparent)]" : ""}`}
+    >
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#f7f5ff_0%,#f0ecff_46%,#e9e3fe_100%)]" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(520px 360px at 11% 30%, rgb(160 135 255 / .3), transparent 70%), radial-gradient(560px 380px at 89% 22%, rgb(${a} / .24), transparent 70%), radial-gradient(520px 340px at 74% 78%, rgb(255 160 230 / .14), transparent 70%), radial-gradient(620px 380px at 24% 88%, rgb(120 110 255 / .22), transparent 70%)`,
+        }}
+      />
+      <div
+        className="absolute left-[-10%] top-[18%] h-[190px] w-[72%] -rotate-[7deg] animate-[agents-drift_16s_ease-in-out_infinite_alternate] rounded-[50%] blur-[52px] motion-reduce:animate-none"
+        style={{
+          background: `linear-gradient(90deg, rgb(150 130 255 / 0), rgb(150 130 255 / .26) 40%, rgb(${a} / .24) 78%, rgb(${a} / 0))`,
+        }}
+      />
+      <div className="absolute right-[-12%] top-[46%] h-[130px] w-[62%] rotate-6 rounded-[50%] bg-[linear-gradient(90deg,rgb(255_160_225/0),rgb(255_160_225/.14)_45%,rgb(140_120_255/.18)_80%,rgb(140_120_255/0))] blur-[46px]" />
+      <div className="absolute left-1/2 top-[-260px] h-[520px] w-[1100px] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(255_255_255/.95),rgb(255_255_255/0))]" />
+      <div className="absolute inset-0 bg-grid-lines opacity-80 [mask-image:radial-gradient(ellipse_62%_58%_at_50%_46%,#000,transparent_75%)]" />
+    </div>
+  );
+}
+
 export function HeroDecor({ theme, layout = "centred" }: { theme: DecorTheme; layout?: Layout }) {
   const spots = SPOTS[layout];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* glows and grid fade out towards the bottom, so the hero melts into the page */}
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_50%,transparent)]">
-        <div className="absolute inset-0 bg-hero-glows opacity-90" />
-        <div className="absolute inset-0 bg-grid-lines [mask-image:radial-gradient(ellipse_70%_60%_at_50%_45%,#000,transparent_75%)]" />
-      </div>
+      <SectionAtmosphere theme={theme} />
       {/* tiles sit below the header strip the hero runs up behind */}
       <div className="absolute inset-x-0 bottom-0 top-[5.5rem]">
         {spots.map((spot, i) => {

@@ -123,8 +123,10 @@ export function HeroBackground() {
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 bg-hero-glows" />
       <div className="absolute inset-0 bg-grid-lines [mask-image:radial-gradient(ellipse_70%_60%_at_50%_42%,#000,transparent_75%)]" />
+      {/* The orbits start below the nav row (4.5rem down), so on shorter windows, where the "slice" crop lifts them, they
+          never run through the nav labels; a short fade softens the clipped top edge. */}
       <svg
-        className="absolute inset-0 h-full w-full"
+        className="absolute inset-x-0 bottom-0 top-[4.5rem] h-[calc(100%-4.5rem)] w-full [mask-image:linear-gradient(to_bottom,transparent,#000_1.5rem)]"
         viewBox="0 0 1412 850"
         preserveAspectRatio="xMidYMid slice"
       >
@@ -140,11 +142,13 @@ export function HeroBackground() {
           <ellipse cx="706" cy="470" rx="620" ry="360" />
           <ellipse cx="706" cy="470" rx="840" ry="480" />
         </g>
+        {/* Production's dot positions, nudged ~32 units up along their orbits so the 4.5rem offset above does not push them
+            down onto the floating tiles. */}
         <g fill="#fff" stroke="#5353f1" strokeOpacity="0.35">
-          <circle cx="286" cy="470" r="7" />
-          <circle cx="1126" cy="470" r="7" />
-          <circle cx="210" cy="300" r="5" />
-          <circle cx="1250" cy="640" r="6" />
+          <circle cx="290" cy="438" r="7" />
+          <circle cx="1122" cy="438" r="7" />
+          <circle cx="210" cy="268" r="5" />
+          <circle cx="1279" cy="608" r="6" />
         </g>
       </svg>
       <div className="hidden lg:block">

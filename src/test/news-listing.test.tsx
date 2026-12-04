@@ -106,6 +106,11 @@ describe("AI News listing", () => {
       "/news/category/research",
     );
     expect(c.querySelector("h1")!.textContent).toBe("Research — AI News");
+    // the shared centred section hero, like the Learning Hub's (search and newest-story line inside it)
+    const section = c.querySelector("section")!;
+    expect(c.querySelector("h1")!.parentElement!.className).toContain("text-center");
+    expect(section.querySelector('form[role="search"]')).not.toBeNull();
+    expect(section.textContent).toContain("Newest story");
   });
 
   it("all seven categories are in the rail", () => {

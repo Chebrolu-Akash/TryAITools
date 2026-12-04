@@ -11,12 +11,11 @@ import { HeroDecor, type DecorTheme } from "@/components/site/HeroDecor";
 
 type Variant = "discovery" | "compact" | "split";
 
-// The page already reserves 5.5rem under the sticky header, so these are the design's paddings minus 5.5rem.
-const HERO_PAD: Record<Variant, string> = {
-  discovery: "pt-[0.4rem] pb-[1.6rem] sm:pt-[1.25rem] sm:pb-9 lg:pt-12 lg:pb-[4.25rem]",
-  compact: "pt-[0.4rem] pb-[1.6rem] sm:pt-[1.25rem] sm:pb-9 lg:pt-6 lg:pb-9",
-  split: "pt-[0.4rem] pb-[1.6rem] sm:pt-[1.25rem] sm:pb-9 lg:pt-9 lg:pb-14",
-};
+// One hero size for every section landing page (AI News, Learning Hub, Gadgets, Guest Articles, Blog): the same top and
+// bottom spacing, and the same minimum height (it includes the 5.5rem the hero runs up behind the header), with the
+// content centred vertically inside it. A hero with more content simply grows; nothing is clipped.
+export const HERO_PAD = "pt-[0.4rem] pb-[1.6rem] sm:pt-[1.25rem] sm:pb-9 lg:pt-10 lg:pb-14";
+export const HERO_MIN_H = "min-h-[30rem] lg:min-h-[35rem]";
 const TITLE: Record<Variant, string> = {
   discovery: "text-[2rem] sm:text-[2.9rem] lg:text-[3.75rem]",
   compact: "text-[1.85rem] sm:text-[2.6rem] lg:text-[2.9rem]",
@@ -80,22 +79,31 @@ export function LandingHero({
     </div>
   );
   return (
-    // The hero runs up behind the transparent header (-mt/pt cancel the page's 5.5rem), so there is no white strip above it.
-    <section className="agents-hero relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem]">
-      <div aria-hidden className={`agents-glow ${softGlow ? "opacity-50" : ""}`} />
-      {decor && <HeroDecor theme={decor} layout={variant === "split" ? "split" : "centred"} />}
-      <div className={`page-container relative ${HERO_PAD[variant]}`}>
-        {variant === "split" ? (
-          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
-            {text}
-            {aside && <div className="min-w-0">{aside}</div>}
-          </div>
-        ) : (
-          text
-        )}
-        {bottom}
-      </div>
-    </section>
+    <>
+      {/* The hero runs up behind the transparent header (-mt/pt cancel the page's 5.5rem), so there is no white strip above it. */}
+      <section
+        className={`agents-hero relative isolate -mt-[5.5rem] flex flex-col overflow-hidden pt-[5.5rem] ${HERO_MIN_H}`}
+      >
+        {/* without decor the drifting glow is the background; with it, the v6 atmosphere replaces the glow */}
+        {!decor && <div aria-hidden className={`agents-glow ${softGlow ? "opacity-50" : ""}`} />}
+        {decor && <HeroDecor theme={decor} layout={variant === "split" ? "split" : "centred"} />}
+        <div
+          className={`page-container relative flex w-full flex-1 flex-col justify-center ${HERO_PAD}`}
+        >
+          {variant === "split" ? (
+            <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+              {text}
+              {/* split aside: beside the text from lg; below lg it follows the hero (below), so the hero keeps the shared height */}
+              {aside && <div className="hidden min-w-0 lg:block">{aside}</div>}
+            </div>
+          ) : (
+            text
+          )}
+          {bottom}
+        </div>
+      </section>
+      {variant === "split" && aside && <div className="page-container pt-6 lg:hidden">{aside}</div>}
+    </>
   );
 }
 

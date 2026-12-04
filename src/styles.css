@@ -204,25 +204,28 @@
   .footer-link {
     @apply text-sm text-muted-foreground hover:text-primary;
   }
-  /* Tool page primary action: deeper than the hero's lavender→violet fade so it stays the strongest element on it,
-     with a thin light edge (glass) and a layered shadow instead of a glow. */
+  /* Tool page primary action: light glass on the hero's lavender→violet fade, dark indigo text (~10:1), a soft rim
+     and a barely-there shadow; hover brightens the glass and lifts 1px. Without backdrop-filter it is plain
+     translucent white, which still reads. */
   .tool-cta {
-    @apply inline-flex max-w-full items-center gap-3 rounded-full py-2 pl-6 pr-2 text-sm font-bold text-primary-foreground transition duration-200 ease-out sm:text-base;
-    background: linear-gradient(135deg, oklch(0.42 0.19 278), oklch(0.5 0.22 284));
+    /* arrow circle sits the same distance from top, bottom and right edge: 6px mobile, 7px from sm */
+    @apply inline-flex max-w-full items-center gap-2.5 rounded-full py-1.5 pl-[1.125rem] pr-1.5 text-sm font-semibold tracking-[0.005em] transition duration-200 ease-out sm:gap-3 sm:py-[7px] sm:pl-5 sm:pr-[7px] sm:text-[15px];
+    color: oklch(0.3 0.09 278);
+    background: oklch(1 0 0 / 0.6);
+    backdrop-filter: blur(10px);
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.22),
-      0 0 0 1px oklch(0.3 0.15 278 / 0.35),
-      0 12px 28px -12px oklch(0.3 0.18 278 / 0.65),
-      0 2px 6px -2px oklch(0.3 0.15 278 / 0.3);
+      inset 0 0 0 1px oklch(1 0 0 / 0.5),
+      0 1px 2px oklch(0.3 0.08 278 / 0.06),
+      0 4px 12px -6px oklch(0.3 0.08 278 / 0.1);
   }
   .tool-cta:hover {
-    @apply -translate-y-0.5;
-    background: linear-gradient(135deg, oklch(0.45 0.2 278), oklch(0.54 0.22 284));
+    @apply -translate-y-px;
+    color: oklch(0.26 0.1 278);
+    background: oklch(1 0 0 / 0.78);
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.28),
-      0 0 0 1px oklch(0.3 0.15 278 / 0.4),
-      0 18px 34px -14px oklch(0.3 0.18 278 / 0.7),
-      0 3px 8px -2px oklch(0.3 0.15 278 / 0.3);
+      inset 0 0 0 1px oklch(1 0 0 / 0.6),
+      0 1px 2px oklch(0.3 0.08 278 / 0.07),
+      0 6px 14px -8px oklch(0.3 0.08 278 / 0.14);
   }
   /* outline, not a ring: ring utilities are box-shadows and would be replaced by the shadow above */
   .tool-cta:focus-visible {
@@ -233,16 +236,16 @@
     @apply translate-y-0;
   }
   .tool-cta-icon {
-    @apply grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/25 transition duration-200 ease-out sm:h-9 sm:w-9;
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors duration-200 ease-out;
+    background: oklch(0.43 0.11 278 / 0.07);
   }
   .tool-cta:hover .tool-cta-icon {
-    @apply translate-x-0.5 -translate-y-0.5 bg-white/25;
+    background: oklch(0.43 0.11 278 / 0.12);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tool-cta,
-  .tool-cta-icon {
+  .tool-cta {
     transition: none;
     translate: none !important; /* Tailwind v4 moves elements with `translate`, not `transform` */
   }

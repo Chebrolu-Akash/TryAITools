@@ -1,5 +1,13 @@
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import {
   Bot,
   Cpu,
@@ -35,19 +43,202 @@ export function navSection(pathname: string): (typeof nav)[number]["to"] | null 
 
 export function Logo() {
   return (
-    <a href="/" aria-label="TryAITools home" className="flex items-center gap-2">
+    <a href="/" aria-label="TryAITools home" className="logo-wiggle flex items-center gap-2">
       <img
         src="/logo.png?v=2"
         alt=""
         width={36}
         height={36}
-        className="h-9 w-9 shrink-0 rounded-full object-contain"
+        className="logo-mark h-9 w-9 shrink-0 rounded-full object-contain"
       />
       <span className="font-display text-xl font-bold tracking-tight">
         Try<span className="text-primary">AI</span>Tools
       </span>
     </a>
   );
+}
+
+// Nav motion, kept beside the nav it styles:
+// - hover/focus: the accent highlight rises from the bottom (a clip-path wipe, so the active pill's ring is not clipped);
+// - active pill: pages are separate static documents, so the pill slides to the new item with a cross-document view
+//   transition (same-origin link clicks; Chromium and Safari 18.2+, other browsers simply show the new page). Only the
+//   pill animates: the page itself still swaps instantly. All of it is off for prefers-reduced-motion.
+export const NAV_MOTION_CSS = `
+.nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  /* a clear lavender fill (lighter than the active pill's primary/15), fully opaque from the first frame so the rising
+     edge reads crisply; the clip alone hides it */
+  background: color-mix(in oklab, var(--primary) 13%, var(--background));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 14%, transparent);
+  clip-path: inset(100% 0 0 0);
+  /* leaving: slides back down a little quicker */
+  transition: clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-link:hover::before,
+.nav-link:focus-visible::before {
+  clip-path: inset(0);
+  /* entering: an unhurried rise from the bottom edge */
+  transition: clip-path 0.6s cubic-bezier(0.45, 0, 0.15, 1);
+}
+.nav-pill-main { view-transition-name: nav-pill; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(nav-pill) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link.nav-drop::before {
+  clip-path: inset(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::before,
+  .nav-link:hover::before,
+  .nav-link:focus-visible::before { transition: none; }
+}
+/* Header logo: the round icon alone wiggles once when the pointer enters it (the run plays once while hovered and
+   restarts on the next entry; the wordmark never moves), or when the link gets keyboard focus. Transform only, so
+   layout never moves; hover only on real hover devices (no sticky :hover after a tap); none for reduced motion.
+   A pure rotation about the icon's own centre: it turns in place, back and forth, without shifting sideways. */
+@keyframes logo-wiggle {
+  0%, 100% { transform: rotate(0); }
+  16% { transform: rotate(-14deg); }
+  38% { transform: rotate(11deg); }
+  58% { transform: rotate(-6deg); }
+  78% { transform: rotate(2.5deg); }
+}
+header .logo-mark { transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  header .logo-wiggle:focus-visible .logo-mark { animation: logo-wiggle 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1; }
+  @media (hover: hover) and (pointer: fine) {
+    header .logo-mark:hover { animation: logo-wiggle 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1; }
+  }
+}
+`;
+
+/** Pointer travel (px) before a press on the active item counts as a drag rather than a click. */
+export const DRAG_THRESHOLD = 6;
+const SETTLE =
+  "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
+
+/**
+ * Drag the active pill along the desktop nav: it follows the pointer (mouse, pen or touch), the item under its centre
+ * shows the hover highlight, and releasing over another item opens that page (the pill settles onto it first, and the
+ * view transition carries it into the new page). Released over its own item or off the nav, it slides back. A press
+ * that moves less than DRAG_THRESHOLD stays a normal click. Item rects are read once per drag, never per move.
+ */
+function usePillDrag() {
+  const drag = useRef<{
+    id: number;
+    x: number;
+    moved: boolean;
+    link: HTMLAnchorElement;
+    pill: HTMLElement | null;
+    min: number;
+    max: number;
+    base: DOMRect | null;
+    items: { a: HTMLAnchorElement; l: number; r: number }[];
+    over: HTMLAnchorElement | null;
+  } | null>(null);
+  const swallowClick = useRef(false);
+
+  const mark = (next: HTMLAnchorElement | null) => {
+    const d = drag.current!;
+    if (d.over === next) return;
+    d.over?.classList.remove("nav-drop");
+    next?.classList.add("nav-drop");
+    d.over = next;
+  };
+
+  const settle = (go: boolean) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved || !d.pill || !d.base) return;
+    const p = d.pill;
+    const target = go && d.over && d.over !== d.link ? d.items.find((i) => i.a === d.over)! : null;
+    d.over?.classList.remove("nav-drop");
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    p.style.transition = reduced ? "none" : SETTLE;
+    if (target) {
+      p.style.transform = `translateX(${target.l - d.base.left}px)`;
+      p.style.width = `${target.r - target.l}px`;
+      window.location.assign(target.a.href);
+    } else {
+      p.style.transform = "";
+      p.style.width = "";
+    }
+  };
+
+  return {
+    draggable: false,
+    onDragStart: (e: DragEvent) => e.preventDefault(), // no native link drag
+    onPointerDown: (e: PointerEvent<HTMLAnchorElement>) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      swallowClick.current = false; // a drag released off the item never got its click
+      drag.current = {
+        id: e.pointerId,
+        x: e.clientX,
+        moved: false,
+        link: e.currentTarget,
+        pill: e.currentTarget.querySelector<HTMLElement>(".nav-pill-main"),
+        min: 0,
+        max: 0,
+        base: null,
+        items: [],
+        over: null,
+      };
+      // Capture on press, so even a fast first move that lands on another item, and the release, come back here.
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // the pointer is already gone: nothing to drag
+      }
+    },
+    onPointerMove: (e: PointerEvent<HTMLAnchorElement>) => {
+      const d = drag.current;
+      if (!d || d.id !== e.pointerId || !d.pill) return;
+      const dx = e.clientX - d.x;
+      if (!d.moved) {
+        if (Math.abs(dx) < DRAG_THRESHOLD) return;
+        d.moved = true;
+        const nav = d.link.parentElement!;
+        const box = nav.getBoundingClientRect();
+        d.base = d.pill.getBoundingClientRect();
+        d.min = box.left - d.base.left;
+        d.max = box.right - d.base.right;
+        d.items = [...nav.querySelectorAll("a")].map((a) => {
+          const r = a.getBoundingClientRect();
+          return { a, l: r.left, r: r.right };
+        });
+        d.pill.style.transition = "none";
+      }
+      const x = Math.min(d.max, Math.max(d.min, dx));
+      d.pill.style.transform = `translateX(${x}px)`;
+      const centre = d.base!.left + x + d.base!.width / 2;
+      // Over the nav row only: a pointer dragged far above or below it means "cancel".
+      const onRow = Math.abs(e.clientY - (d.base!.top + d.base!.height / 2)) < d.base!.height * 1.5;
+      const hit = onRow ? d.items.find((i) => centre >= i.l && centre <= i.r)?.a : undefined;
+      mark(hit && hit !== d.link ? hit : null);
+    },
+    onPointerUp: (e: PointerEvent) => {
+      if (drag.current?.id !== e.pointerId) return;
+      if (drag.current.moved) swallowClick.current = true;
+      settle(true);
+    },
+    onPointerCancel: () => settle(false),
+    onLostPointerCapture: () => settle(false), // no-op after a normal release (already settled)
+    onClick: (e: MouseEvent) => {
+      if (!swallowClick.current) return; // a plain click: follow the link as usual
+      swallowClick.current = false;
+      e.preventDefault();
+    },
+  };
 }
 
 export function Header() {
@@ -57,12 +248,25 @@ export function Header() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const active = navSection(pathname);
   const isActive = (to: string) => active === to;
+  const pillDrag = usePillDrag();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Back/forward cache: a page left by dropping the pill on another item comes back with the pill still moved.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      document.querySelectorAll<HTMLElement>(".nav-pill-main").forEach((p) => {
+        p.style.transition = p.style.transform = p.style.width = "";
+      });
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
   // Every page starts with a transparent bar over its hero (as the homepage does) and turns into the floating glass bar
@@ -72,6 +276,9 @@ export function Header() {
   // that sits just below it on phones and tablets.
   return (
     <header className="pointer-events-none sticky top-0 z-40 -mb-[5.5rem] h-[5.5rem] pt-3 sm:pt-4 page-x">
+      <style href="nav-motion" precedence="default">
+        {NAV_MOTION_CSS}
+      </style>
       <div
         className={`pointer-events-auto mx-auto max-w-[95rem] rounded-3xl border transition-all duration-300 lg:rounded-full ${
           floating
@@ -91,8 +298,16 @@ export function Header() {
                 key={n.to}
                 href={n.to}
                 aria-current={isActive(n.to) ? "page" : undefined}
-                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:gap-1.5 xl:px-3 font-semibold transition-colors hover:bg-accent hover:text-primary ${isActive(n.to) ? "bg-primary/15 text-primary ring-1 ring-primary/20" : "text-foreground/75"}`}
+                {...(isActive(n.to) ? pillDrag : {})}
+                // the active item can be dragged sideways; touch-action keeps vertical page scrolling working on it
+                className={`nav-link relative isolate inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:gap-1.5 xl:px-3 font-semibold transition-colors hover:text-primary ${isActive(n.to) ? "cursor-grab touch-pan-y select-none text-primary active:cursor-grabbing" : "text-foreground/75"}`}
               >
+                {isActive(n.to) && (
+                  <span
+                    aria-hidden
+                    className="nav-pill-main absolute inset-0 -z-10 rounded-full bg-primary/15 ring-1 ring-primary/20"
+                  />
+                )}
                 {/* tighter padding at lg (1024px) leaves room for the icons beside the logo */}
                 <n.Icon aria-hidden className="h-4 w-4 shrink-0 opacity-80" />
                 {n.label}
@@ -120,8 +335,11 @@ export function Header() {
                 href={n.to}
                 onClick={() => setOpen(false)}
                 aria-current={isActive(n.to) ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-accent${isActive(n.to) ? " bg-primary/15 text-primary" : ""}`}
+                className={`nav-link relative isolate flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold${isActive(n.to) ? " text-primary" : ""}`}
               >
+                {isActive(n.to) && (
+                  <span aria-hidden className="absolute inset-0 -z-10 rounded-xl bg-primary/15" />
+                )}
                 <n.Icon aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0 opacity-80" />
                 {n.label}
               </a>

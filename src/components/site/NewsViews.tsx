@@ -36,11 +36,11 @@ import {
   CARD_HOVER,
   CategoryRail,
   EmptyState,
+  LandingHero,
   PillSearch,
   SectionHead,
 } from "@/components/site/LandingViews";
 import { formatDate } from "@/components/site/ContentViews";
-import { HeroDecor } from "@/components/site/HeroDecor";
 import {
   NEWS_CATEGORIES,
   NEWS_PATH,
@@ -774,56 +774,42 @@ export function NewsListing({
 
   return (
     <Page>
-      {/* Compact newsroom hero: status line, then the headline beside the search. Categories follow below it. */}
-      <section className="agents-hero relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem]">
-        <div aria-hidden className="agents-glow opacity-50" />
-        <HeroDecor theme="news" layout="side" />
-        <div className="page-container relative pb-6 pt-[0.4rem] sm:pt-5 lg:pb-8 lg:pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <Crumbs
-              trail={
-                category
-                  ? [{ label: "AI News", href: NEWS_PATH }, { label: label! }]
-                  : [{ label: "AI News" }]
-              }
-            />
-            {newest && <Freshness n={newest} />}
+      {/* The section landing hero, centred like the Learning Hub's: headline, lead, the newest-story line and the search. */}
+      <LandingHero
+        variant="discovery"
+        decor="news"
+        crumbs={
+          category
+            ? [{ label: "AI News", href: NEWS_PATH }, { label: label! }]
+            : [{ label: "AI News" }]
+        }
+        title={category ? `${label} — AI News` : "AI News"}
+        accent={category ? undefined : "from the source"}
+        lead={
+          category ? (
+            `The latest ${label!.toLowerCase()} from official AI company blogs and trusted outlets, summarised.`
+          ) : (
+            <>
+              Model releases, tool launches, research and policy from official AI company blogs and
+              trusted outlets
+              <span className="hidden sm:inline">, summarised with a link to every original</span>.
+            </>
+          )
+        }
+      >
+        {newest && (
+          <div className="mt-4 flex justify-center">
+            <Freshness n={newest} />
           </div>
-          <div className="mt-2.5 grid items-end gap-[0.9rem] lg:grid-cols-[minmax(0,1fr)_26rem]">
-            <div className="min-w-0">
-              <h1 className="text-balance font-display text-[1.9rem] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[2.6rem] lg:text-[2.9rem]">
-                {category ? (
-                  `${label} — AI News`
-                ) : (
-                  <>
-                    AI News <span className="agents-gradient-text">from the source</span>
-                  </>
-                )}
-              </h1>
-              <p className="mt-2 max-w-[44rem] text-pretty text-[0.95rem] leading-relaxed text-foreground/75">
-                {category ? (
-                  `The latest ${label!.toLowerCase()} from official AI company blogs and trusted outlets, summarised.`
-                ) : (
-                  <>
-                    Model releases, tool launches, research and policy from official AI company
-                    blogs and trusted outlets
-                    <span className="hidden sm:inline">
-                      , summarised with a link to every original
-                    </span>
-                    .
-                  </>
-                )}
-              </p>
-            </div>
-            <PillSearch
-              action={base}
-              label="Search AI news"
-              placeholder="Search AI news…"
-              defaultValue={q}
-            />
-          </div>
-        </div>
-      </section>
+        )}
+        <PillSearch
+          action={base}
+          label="Search AI news"
+          placeholder="Search AI news…"
+          defaultValue={q}
+          className="mx-auto mt-5 max-w-[34rem]"
+        />
+      </LandingHero>
 
       <div className="page-container">
         <p className="mt-3.5 flex items-start gap-1.5 text-xs text-muted-foreground">

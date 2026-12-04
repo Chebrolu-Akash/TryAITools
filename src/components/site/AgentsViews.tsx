@@ -619,7 +619,6 @@ function Directory({ items }: { items: AgentCard[] }) {
     <Page>
       {/* Hero */}
       <section className="agents-hero relative isolate -mt-[5.5rem] overflow-hidden pt-[5.5rem]">
-        <div aria-hidden className="agents-glow" />
         <HeroDecor theme="agents" />
         <div className="page-container relative py-16 text-center sm:py-24">
           <div className="[&_ol]:justify-center">
