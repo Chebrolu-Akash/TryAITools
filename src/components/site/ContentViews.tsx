@@ -1,7 +1,7 @@
 // Public views of the content sections: listing grids with client-side filters, and the detail page layout. Data comes
 // from src/lib/content (public fields only). Every affiliate or sponsor link is rel="sponsored nofollow" and opens in a
 // new tab; every sponsored page and card says so in words, not only by colour.
-import { ArrowUpRight, Clock, Info } from "lucide-react";
+import { ArrowUpRight, Clock, Info, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { headingOutline, MarkdownView } from "@/components/admin/MarkdownView";
 import {
@@ -11,7 +11,7 @@ import {
   ARTICLE_GRID,
 } from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
-import { Crumbs } from "@/components/site/SectionLanding";
+import { DetailHero, type OrbVariant } from "@/components/site/ToolHero";
 import {
   learnPathOf,
   LEVELS,
@@ -484,7 +484,16 @@ export function ContentDetailPage({
   parents = [],
   related,
   article = false,
+  hero,
 }: {
+  /** V5 detail hero: page type, optional category label, orb icon and composition, title visual */
+  hero: {
+    type: string;
+    category?: string | null | undefined;
+    Icon?: LucideIcon | undefined;
+    orb?: OrbVariant | undefined;
+    visual?: ReactNode;
+  };
   /** Article pages (blog, guest articles) use the shared article layout (`article-layout.ts`). */
   article?: boolean;
   section: { label: string; href: string };
@@ -518,23 +527,29 @@ export function ContentDetailPage({
   );
   return (
     <Page>
-      <section className="bg-hero pb-10 pt-14">
-        <div className={frame}>
-          <Crumbs trail={[...parents, section, { label: title }]} />
-          {badges && <div className="mt-5 flex flex-wrap items-center gap-2">{badges}</div>}
-          <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
-          {meta && <div className="mt-3 text-sm text-muted-foreground">{meta}</div>}
-          {lead && <p className="mt-4 max-w-3xl text-lg text-foreground/80">{lead}</p>}
-          {actions && <div className="mt-6 flex flex-wrap items-center gap-3">{actions}</div>}
-          {notice && (
-            <p className="mt-5 flex items-start gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-muted-foreground">
+      <DetailHero
+        frame={frame}
+        trail={[...parents, section, { label: title }]}
+        type={hero.type}
+        category={hero.category}
+        Icon={hero.Icon}
+        orb={hero.orb}
+        visual={hero.visual}
+        title={title}
+        lead={lead}
+        meta={meta}
+        chips={badges}
+        actions={actions}
+        note={
+          notice && (
+            <>
               <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>{notice}</span>
-            </p>
-          )}
-        </div>
-      </section>
-      <div className={`${frame} pb-20 pt-8`}>
+            </>
+          )
+        }
+      />
+      <div className={`${frame} pb-20 pt-10`}>
         {image && (
           <Img
             image={image}

@@ -325,6 +325,56 @@ html {
   }
 }
 
+/* V5 hero orb: two light dots ride the tilted ring (the same ellipse the SVG draws: centre 200,180, rx 150, ry 50,
+   -16deg in the 400x360 orb box). The first half of the path is the ring's far side, so the dot drops behind the orb
+   there and comes back in front for the near side. Reduced motion: the dots rest at two fixed points on the ring. */
+@keyframes orb-dot {
+  0% {
+    offset-distance: 0%;
+    z-index: 1;
+  }
+  50% {
+    z-index: 1;
+  }
+  50.01% {
+    z-index: 3;
+  }
+  100% {
+    offset-distance: 100%;
+    z-index: 3;
+  }
+}
+.orb-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  offset-path: path("M 55.8 221.3 A 150 50 -16 1 1 344.2 138.7 A 150 50 -16 1 1 55.8 221.3");
+  offset-rotate: 0deg;
+  offset-distance: 30%;
+  z-index: 1;
+  animation: orb-dot 16s linear infinite;
+}
+.orb-dot-b {
+  offset-distance: 78%;
+  z-index: 3;
+  animation-delay: -8s;
+}
+/* tutorial path: the dashes flow toward the orb */
+@keyframes orb-path-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+.orb-path-flow {
+  animation: orb-path-flow 3s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-dot,
+  .orb-path-flow {
+    animation: none;
+  }
+}
+
 /* AI Agents (coming soon): a slow drifting glow and a few floating icons. All motion stops for prefers-reduced-motion. */
 .agents-hero {
   background: linear-gradient(

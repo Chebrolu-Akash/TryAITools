@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { UserPen } from "lucide-react";
 import {
   ContentDetailPage,
   ContentNotFound,
@@ -6,6 +7,7 @@ import {
   SponsoredBadge,
   SPONSORED_REL,
 } from "@/components/site/ContentViews";
+import { HERO_CHIP_SOFT } from "@/components/site/ToolHero";
 import { fetchContentItem } from "@/lib/content/api";
 import type { GuestDetail } from "@/lib/content/model";
 import { detailHead, notFoundHead } from "@/lib/content/seo";
@@ -62,15 +64,12 @@ function GuestArticlePage() {
     <ContentDetailPage
       article
       section={{ label: SECTION.label, href: SECTION.path }}
+      hero={{ type: "Guest Article", category: a.topic, Icon: UserPen, orb: "article" }}
       title={a.title}
       badges={
         <>
           <SponsoredBadge label={a.sponsorLabel} />
-          {a.topic && (
-            <span className="text-xs font-bold uppercase tracking-wide text-primary">
-              {a.topic}
-            </span>
-          )}
+          {a.topic && <span className={HERO_CHIP_SOFT}>{a.topic}</span>}
         </>
       }
       meta={

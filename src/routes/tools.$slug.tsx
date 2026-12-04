@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { categoryIconFor } from "@/components/site/CategoryIcon";
 import { CopyPrompt } from "@/components/site/CopyPrompt";
 import { Page } from "@/components/site/Layout";
-import { ToolHeroBackdrop, ToolOrb } from "@/components/site/ToolHero";
+import { HeroOrb, ToolHeroBackdrop } from "@/components/site/ToolHero";
 import { PricingDisclaimer, ToolPricingSection } from "@/components/site/ToolPricingSection";
 import { fetchToolPage } from "@/lib/catalog/api";
 import type { PublicTool } from "@/lib/catalog/model";
@@ -327,7 +327,7 @@ function ToolPage() {
               )}
             </div>
           </div>
-          <ToolOrb Icon={categoryIconFor(catSlug)} from={longName ? "xl" : "lg"} />
+          <HeroOrb Icon={categoryIconFor(catSlug)} variant="tool" from={longName ? "xl" : "lg"} />
         </div>
       </section>
 

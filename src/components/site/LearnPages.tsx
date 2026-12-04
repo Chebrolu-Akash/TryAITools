@@ -2,12 +2,10 @@
 // src/routes/learn.* stay thin. Listing pages are noindex while empty; detail pages follow each entry's indexing flag.
 import { redirect } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import {
-  AffiliateButton,
-  ContentDetailPage,
-  RelatedResources,
-} from "@/components/site/ContentViews";
+import { BookOpen, GraduationCap, PlayCircle, type LucideIcon } from "lucide-react";
+import { ContentDetailPage, RelatedResources, SPONSORED_REL } from "@/components/site/ContentViews";
 import { LearnDetailMedia, learnPicture } from "@/components/site/LearnCards";
+import { HERO_CHIP, HERO_CHIP_SOFT, HeroCta, type OrbVariant } from "@/components/site/ToolHero";
 import { youtubeId } from "@/lib/content/learn-media";
 import {
   LEARN_CATEGORIES,
@@ -31,7 +29,12 @@ export const SECTION_LABEL: Record<LearnKind, string> = {
   book: "AI Books",
   tutorial: "AI Tutorials",
 };
-const pill = "rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary";
+const pill = HERO_CHIP_SOFT;
+const KIND_HERO: Record<LearnKind, { type: string; Icon: LucideIcon; orb: OrbVariant }> = {
+  course: { type: "AI Course", Icon: GraduationCap, orb: "learn" },
+  book: { type: "AI Book", Icon: BookOpen, orb: "book" },
+  tutorial: { type: "AI Tutorial", Icon: PlayCircle, orb: "tutorial" },
+};
 
 /** Head for a listing page: its own title and description, noindex while it has no entries. */
 export const listingHead = (path: string, title: string, description: string, count: number) =>
@@ -193,7 +196,7 @@ function LearnFacts({ r }: { r: LearnFactsOf }) {
 }
 const categoryPill = (category: string | null) =>
   category && LEARN_CATEGORIES[category] ? (
-    <span className={pill}>{LEARN_CATEGORIES[category]}</span>
+    <span className={HERO_CHIP}>{LEARN_CATEGORIES[category]}</span>
   ) : null;
 
 const relatedCourses = (kind: "course" | "book", xs: CourseCard[]) =>
@@ -217,6 +220,7 @@ export function CourseOrBookPage({
     <ContentDetailPage
       parents={[HUB]}
       section={{ label: SECTION_LABEL[kind], href: LEARN_PATH[kind] }}
+      hero={{ ...KIND_HERO[kind], category: c.category ? LEARN_CATEGORIES[c.category] : null }}
       title={c.title}
       badges={
         <>
@@ -235,11 +239,11 @@ export function CourseOrBookPage({
       actions={
         <>
           {c.url && (
-            <AffiliateButton href={c.url}>
+            <HeroCta href={c.url} rel={SPONSORED_REL}>
               {kind === "book" ? "View book" : "View course"}
-            </AffiliateButton>
+            </HeroCta>
           )}
-          {c.price && <span className="text-xl font-bold">{c.price}</span>}
+          {c.price && <span className="text-lg font-bold text-[#120f2a]">{c.price}</span>}
         </>
       }
       image={null}
@@ -264,6 +268,7 @@ export function TutorialPage({ t, related }: { t: TutorialDetail; related: Tutor
     <ContentDetailPage
       parents={[HUB]}
       section={{ label: SECTION_LABEL.tutorial, href: LEARN_PATH.tutorial }}
+      hero={{ ...KIND_HERO.tutorial, category: t.category ? LEARN_CATEGORIES[t.category] : null }}
       title={t.title}
       badges={
         <>
@@ -282,16 +287,11 @@ export function TutorialPage({ t, related }: { t: TutorialDetail; related: Tutor
       actions={
         t.url &&
         (t.isAffiliate ? (
-          <AffiliateButton href={t.url}>Open the tutorial</AffiliateButton>
+          <HeroCta href={t.url} rel={SPONSORED_REL}>
+            Open the tutorial
+          </HeroCta>
         ) : (
-          <a
-            href={t.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-full bg-gradient-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90"
-          >
-            {videoIdOf(t) ? "Watch on YouTube" : "Open the tutorial"}
-          </a>
+          <HeroCta href={t.url}>{videoIdOf(t) ? "Watch on YouTube" : "Open the tutorial"}</HeroCta>
         ))
       }
       image={null}
