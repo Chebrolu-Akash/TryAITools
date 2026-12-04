@@ -85,6 +85,13 @@
       "preview_at_record": { "url": "https://elevenlabs.io" },
       "changed_on_production": "2026-11-23T11:38:55.857Z",
       "reason": "Affiliate URL set by the owner in the live Admin"
+    },
+    {
+      "slug": "adcreative-ai",
+      "columns": { "url": "https://free-trial.adcreative.ai/m7uaqw3ezbzz" },
+      "preview_at_record": { "url": "https://www.adcreative.ai" },
+      "changed_on_production": "2026-11-25T16:24:42.353Z",
+      "reason": "Affiliate URL set by the owner in the live Admin"
     }
   ],
   "held": [
