@@ -7,6 +7,7 @@ import { MarkdownToolbar } from "./BlogView";
 import { AdminApiError, api, qs, uploadImage } from "./client";
 import { isDirty, linesToList, listToLines, newClientId, slugify } from "./forms";
 import { MarkdownView } from "./MarkdownView";
+import { GADGET_AVAILABILITY, GADGET_TYPES, LEARN_CATEGORIES } from "@/lib/content/model";
 import {
   Banner,
   btnDanger,
@@ -24,13 +25,13 @@ import {
   PageHeader,
   StatusBadge,
   useAsync,
-  useDebounced,
   useDirtyGuard,
   useToast,
 } from "./ui";
 import type { Nav } from "./AdminApp";
+import { useListScroll, useListState, useSearchText } from "./list-state";
 
-export type SectionView = "courses" | "gadgets" | "guest-articles" | "tutorials";
+export type SectionView = "courses" | "gadgets" | "agents" | "guest-articles" | "tutorials";
 type Item = {
   id: string;
   slug: string;
@@ -53,6 +54,58 @@ type Spec = { k: string; label: string; hint?: string; wide?: boolean } & (
   | { type: "image" }
 );
 type Group = { title: string; note?: string; fields: Spec[] };
+
+/** The Learning Hub's directory fields (migrations/0016), the same for courses/books and tutorials. */
+const LEARN_GROUP: Group = {
+  title: "Learning Hub directory & verification",
+  note: "Category, sources and the verification date are required to publish. Only what the provider's page states; leave a field empty when it is not stated.",
+  fields: [
+    {
+      k: "category",
+      label: "Category (required to publish)",
+      type: "select",
+      options: [["", "Choose a category"], ...Object.entries(LEARN_CATEGORIES)],
+    },
+    {
+      k: "subcategory",
+      label: "Subcategory",
+      type: "text",
+      max: 60,
+      hint: "e.g. University courses",
+    },
+    {
+      k: "objectives",
+      label: "Learning objectives",
+      type: "lines",
+      max: 8,
+      hint: "One per line, up to 8",
+    },
+    { k: "prerequisites", label: "Prerequisites", type: "lines", max: 8, hint: "One per line" },
+    {
+      k: "certificate",
+      label: "Certificate",
+      type: "text",
+      max: 120,
+      hint: "e.g. Paid certificate",
+    },
+    {
+      k: "hands_on",
+      label: "Hands-on work",
+      type: "text",
+      max: 200,
+      hint: "e.g. 5 coding assignments",
+    },
+    {
+      k: "sources",
+      label: "Sources",
+      type: "lines",
+      max: 12,
+      wide: true,
+      hint: "One https URL per line",
+    },
+    { k: "verified_at", label: "Verified on", type: "text", max: 10, hint: "YYYY-MM-DD" },
+  ],
+};
 
 const INDEXING = [
   ["noindex", "Hidden from search (noindex)"],
@@ -118,8 +171,36 @@ const CONFIG: Record<SectionView, Config> = {
           { k: "is_free", label: "Free", type: "checkbox" },
           { k: "topics", label: "Topics", type: "lines", max: 8, hint: "One per line, up to 8" },
           { k: "image_id", label: "Image", type: "image", wide: true },
+          {
+            k: "image_url",
+            label: "Image link on the official source",
+            type: "url",
+            max: 2048,
+            wide: true,
+            hint: "Used when no image is uploaded: Open Library cover, the course page preview image or a YouTube thumbnail. Allowed sites only.",
+          },
+          {
+            k: "content_type",
+            label: "Tutorial type",
+            type: "select",
+            options: [
+              ["", "Not set"],
+              ["video", "YouTube video"],
+              ["article", "Written guide"],
+              ["hands-on", "Hands-on"],
+              ["lab", "Interactive lab"],
+            ],
+          },
+          {
+            k: "video_id",
+            label: "YouTube video ID",
+            type: "text",
+            max: 11,
+            hint: "The 11 characters after v= in the tutorial link; the thumbnail comes from it",
+          },
         ],
       },
+      LEARN_GROUP,
       {
         title: "Link",
         note: 'Optional when the tutorial is written below. Affiliate links open with rel="sponsored nofollow"; https only.',
@@ -185,8 +266,17 @@ const CONFIG: Record<SectionView, Config> = {
           { k: "is_free", label: "Free", type: "checkbox" },
           { k: "topics", label: "Topics", type: "lines", max: 8, hint: "One per line, up to 8" },
           { k: "image_id", label: "Image", type: "image", wide: true },
+          {
+            k: "image_url",
+            label: "Image link on the official source",
+            type: "url",
+            max: 2048,
+            wide: true,
+            hint: "Used when no image is uploaded: Open Library cover, the course page preview image or a YouTube thumbnail. Allowed sites only.",
+          },
         ],
       },
+      LEARN_GROUP,
       {
         title: "Link",
         note: 'Opened with rel="sponsored nofollow". https only.',
@@ -226,17 +316,29 @@ const CONFIG: Record<SectionView, Config> = {
           { k: "brand", label: "Brand", type: "text", max: 80 },
           {
             k: "gadget_type",
-            label: "Type",
+            label: "Category",
             type: "select",
-            options: [
-              ["smart-speakers", "Smart speakers"],
-              ["wearables", "Wearables"],
-              ["cameras", "Cameras"],
-              ["translators", "Translators"],
-              ["home-robots", "Home robots"],
-              ["ai-pcs", "AI PCs"],
-              ["other", "Other"],
-            ],
+            options: Object.entries(GADGET_TYPES),
+          },
+          {
+            k: "availability",
+            label: "Availability",
+            type: "select",
+            options: Object.entries(GADGET_AVAILABILITY),
+          },
+          {
+            k: "subcategory",
+            label: "Subcategory",
+            type: "text",
+            max: 60,
+            hint: "e.g. Humanoid robots",
+          },
+          {
+            k: "region",
+            label: "Region",
+            type: "text",
+            max: 120,
+            hint: "Where it is sold, as the maker states",
           },
           {
             k: "summary",
@@ -252,8 +354,66 @@ const CONFIG: Record<SectionView, Config> = {
             max: 5,
             hint: "One per line, up to 5",
           },
-          { k: "price_text", label: "Price", type: "text", max: 40, hint: "e.g. From $199" },
-          { k: "image_id", label: "Image", type: "image", wide: true },
+          {
+            k: "capabilities",
+            label: "AI capabilities",
+            type: "lines",
+            max: 8,
+            hint: "As the maker describes them, one per line",
+          },
+          { k: "use_cases", label: "Use cases", type: "lines", max: 8, hint: "One per line" },
+          {
+            k: "price_text",
+            label: "Price",
+            type: "text",
+            max: 40,
+            hint: "Regular/list price only (never a sale price), e.g. From $199",
+          },
+          {
+            k: "specs",
+            label: "Key specifications",
+            type: "lines",
+            max: 12,
+            wide: true,
+            hint: 'One per line as "Label: value", only what the maker\'s page states',
+          },
+        ],
+      },
+      {
+        title: "Product image",
+        note: "An uploaded image wins. Otherwise the site's own copy in public/gadget-images is used (added at build time, WebP with an AVIF twin). Record where the image came from.",
+        fields: [
+          { k: "image_id", label: "Uploaded image", type: "image", wide: true },
+          {
+            k: "image_url",
+            label: "Site image path",
+            type: "text",
+            max: 120,
+            hint: "e.g. /gadget-images/product-name.webp",
+          },
+          {
+            k: "image_source_url",
+            label: "Image source",
+            type: "url",
+            max: 500,
+            hint: "The maker's page or file the image came from",
+          },
+        ],
+      },
+      {
+        title: "Official page & verification",
+        note: "https only. Sources: the official pages you checked, one per line. The official site, at least one source and the verification date are required to publish.",
+        fields: [
+          { k: "official_url", label: "Official site", type: "url", max: 500 },
+          {
+            k: "sources",
+            label: "Sources",
+            type: "lines",
+            max: 12,
+            wide: true,
+            hint: "One URL per line",
+          },
+          { k: "verified_at", label: "Verified on", type: "text", max: 10, hint: "YYYY-MM-DD" },
         ],
       },
       {
@@ -263,7 +423,7 @@ const CONFIG: Record<SectionView, Config> = {
           { k: "retailer", label: "Main retailer", type: "text", max: 60, hint: "e.g. Amazon" },
           {
             k: "affiliate_url",
-            label: "Main retailer link (required to publish)",
+            label: "Main retailer link",
             type: "url",
             max: 500,
           },
@@ -275,6 +435,164 @@ const CONFIG: Record<SectionView, Config> = {
       {
         title: "Review",
         fields: [{ k: "review_md", label: "Review", type: "markdown", max: 50_000 }],
+      },
+      seoGroup(),
+    ],
+  },
+  agents: {
+    title: "AI Agents",
+    noun: "agent",
+    description:
+      "The public AI Agents directory (/agents). Record only what the vendor's official pages state, list those pages as sources and set the date you checked them. Pages stay hidden from search until you write an overview and allow indexing.",
+    statuses: ["draft", "published", "archived"],
+    body: "review_md",
+    extra: {
+      head: "Category · verified",
+      cell: (i) => `${String(i["category"] ?? "")} · ${String(i["verified_at"] ?? "not verified")}`,
+    },
+    publishText:
+      "It appears in the public AI Agents directory, with its sources and verification date.",
+    groups: [
+      {
+        title: "Details",
+        fields: [
+          { k: "vendor", label: "Vendor", type: "text", max: 120 },
+          {
+            k: "agent_type",
+            label: "Agent type",
+            type: "select",
+            options: [
+              ["dedicated", "Dedicated agent"],
+              ["assistant", "Assistant with agent features"],
+              ["platform", "Agent building platform"],
+              ["workflow", "Workflow automation"],
+              ["framework", "Developer framework / SDK"],
+            ],
+          },
+          {
+            k: "category",
+            label: "Category",
+            type: "select",
+            options: [
+              ["coding", "Coding agents"],
+              ["general", "General & browser agents"],
+              ["research", "Research agents"],
+              ["productivity", "Personal & productivity"],
+              ["workflow", "Workflow automation"],
+              ["builders", "Agent builder platforms"],
+              ["support", "Customer support"],
+              ["sales-marketing", "Sales & marketing"],
+              ["frameworks", "Frameworks & SDKs"],
+            ],
+          },
+          { k: "subcategory", label: "Subcategory", type: "text", max: 60 },
+          {
+            k: "summary",
+            label: "Summary (required to publish)",
+            type: "textarea",
+            max: 300,
+            wide: true,
+          },
+          { k: "image_id", label: "Logo or screenshot", type: "image", wide: true },
+        ],
+      },
+      {
+        title: "What it does",
+        note: "One item per line. Plain facts from the official pages; no claims you could not check.",
+        fields: [
+          { k: "capabilities", label: "Capabilities", type: "lines", max: 10, hint: "Up to 10" },
+          { k: "use_cases", label: "Use cases", type: "lines", max: 8, hint: "Up to 8" },
+          { k: "audience", label: "Who it is for", type: "lines", max: 6, hint: "Up to 6" },
+          { k: "integrations", label: "Integrations", type: "lines", max: 16, hint: "Up to 16" },
+          {
+            k: "platforms",
+            label: "Platforms",
+            type: "lines",
+            max: 10,
+            hint: "e.g. Web, CLI, VS Code",
+          },
+          {
+            k: "languages",
+            label: "Languages (frameworks)",
+            type: "lines",
+            max: 8,
+            hint: "e.g. Python, TypeScript",
+          },
+          { k: "pros", label: "Strengths", type: "lines", max: 6, hint: "Up to 6" },
+          {
+            k: "limitations",
+            label: "Limitations",
+            type: "lines",
+            max: 6,
+            hint: "Only limits the official pages state",
+          },
+        ],
+      },
+      {
+        title: "Pricing",
+        fields: [
+          {
+            k: "pricing_model",
+            label: "Pricing model",
+            type: "select",
+            options: [
+              ["free", "Free"],
+              ["freemium", "Free plan + paid"],
+              ["open-source", "Open source"],
+              ["paid", "Paid"],
+              ["contact", "Contact sales"],
+            ],
+          },
+          {
+            k: "price_text",
+            label: "Price (as the pricing page states it)",
+            type: "textarea",
+            max: 240,
+            wide: true,
+            hint: 'Write "Not publicly specified" when the page gives no price',
+          },
+          { k: "has_free_plan", label: "Has a free plan", type: "checkbox" },
+          { k: "is_open_source", label: "Open source", type: "checkbox" },
+          { k: "is_no_code", label: "No-code (visual builder)", type: "checkbox" },
+          { k: "license", label: "License", type: "text", max: 80, hint: "e.g. MIT" },
+        ],
+      },
+      {
+        title: "Links & verification",
+        note: "https only. Sources: the official pages you checked, one per line (required to publish).",
+        fields: [
+          {
+            k: "official_url",
+            label: "Official site (required to publish)",
+            type: "url",
+            max: 500,
+          },
+          { k: "docs_url", label: "Documentation", type: "url", max: 500 },
+          { k: "pricing_url", label: "Pricing page", type: "url", max: 500 },
+          { k: "repo_url", label: "Source repository", type: "url", max: 500 },
+          {
+            k: "sources",
+            label: "Sources",
+            type: "lines",
+            max: 12,
+            wide: true,
+            hint: "One URL per line",
+          },
+          {
+            k: "verified_at",
+            label: "Verified on (required to publish)",
+            type: "text",
+            max: 10,
+            hint: "YYYY-MM-DD",
+          },
+          { k: "featured", label: "Featured", type: "checkbox" },
+          { k: "sort_order", label: "Sort order", type: "number", hint: "Lower shows first" },
+        ],
+      },
+      {
+        title: "Overview",
+        note: "Your own write-up. At least 300 characters before the page may be indexed.",
+        fields: [{ k: "review_md", label: "Overview", type: "markdown", max: 50_000 }],
       },
       seoGroup(),
     ],
@@ -355,6 +673,10 @@ const DEFAULTS: Partial<Record<string, string | boolean>> = {
   kind: "course",
   level: "all",
   gadget_type: "other",
+  availability: "available",
+  agent_type: "dedicated",
+  category: "general",
+  pricing_model: "paid",
   difficulty: "beginner",
   indexing: "noindex",
   sponsor_label: "Sponsored",
@@ -373,6 +695,8 @@ function emptyForm(c: Config, view: SectionView): Form {
     else f[s.k] = DEFAULTS[s.k] ?? "";
   }
   if (view === "guest-articles") f["indexing"] = "index";
+  // "general" is an AI Agents category; Learning Hub entries start unset ("Choose a category")
+  if (view === "courses" || view === "tutorials") f["category"] = "";
   return f;
 }
 
@@ -443,11 +767,13 @@ const ACTION_COPY = (
 
 export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
   const c = CONFIG[view];
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const dq = useDebounced(q);
-  useEffect(() => setPage(1), [dq, status]);
+  // Search, status and page live in the URL (list-state.tsx).
+  const ls = useListState();
+  const [q, setQ, clearQ] = useSearchText();
+  const dq = ls.get("q");
+  const status = ls.get("status");
+  const page = Math.max(1, Number(ls.get("page") || 1));
+  const setPage = (n: number) => ls.set({ page: n > 1 ? String(n) : "" });
   const list = useAsync(
     () =>
       api.get<{ items: Item[]; total: number; pageSize: number }>(
@@ -456,6 +782,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
     [view, dq, status, page],
   );
   const d = list.data;
+  useListScroll(view, !!d);
   const pages = d ? Math.max(1, Math.ceil(d.total / d.pageSize)) : 1;
   const filtered = !!(q || status);
   const add = (
@@ -482,7 +809,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
           Status
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => ls.set({ status: e.target.value })}
             className={`${inputCls} mt-1 font-normal capitalize`}
           >
             <option value="">All</option>
@@ -498,8 +825,8 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
             type="button"
             className={btnGhost}
             onClick={() => {
-              setQ("");
-              setStatus("");
+              clearQ();
+              ls.set({ q: "", status: "" });
             }}
           >
             Clear filters
@@ -585,7 +912,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
               type="button"
               className={btnGhost}
               disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
+              onClick={() => setPage(page - 1)}
             >
               Previous
             </button>
@@ -596,7 +923,7 @@ export function SectionList({ view, nav }: { view: SectionView; nav: Nav }) {
               type="button"
               className={btnGhost}
               disabled={page >= pages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => setPage(page + 1)}
             >
               Next
             </button>
@@ -917,7 +1244,15 @@ export function SectionEditor({
   }, [loaded.data]);
   const dirty = isDirty(form, base);
   const guard = useDirtyGuard(dirty);
-  const set = (k: string, v: Form[string]) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: string, v: Form[string]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    // an edited field drops its stale server error; others stay until the next save
+    setErrors((e) => {
+      if (!(k in e)) return e;
+      const { [k]: _gone, ...rest } = e;
+      return rest;
+    });
+  };
   const path = (s: string) => `${view}/${encodeURIComponent(s)}`;
 
   async function save(e: FormEvent) {

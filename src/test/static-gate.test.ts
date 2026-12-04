@@ -100,6 +100,9 @@ describe("page classification and decisions", () => {
     expect(decide(page("/tools/other"), f)).toBe("static");
     expect(decide(page("/"), f)).toBe("static");
     expect(decide(page("/tools/gone"), { ...f, unchanged: true })).toBe("static");
+    // Admin > Pages edits go live only with a static rebuild: a content change never makes these pages render live.
+    for (const p of ["/about", "/privacy", "/terms", "/how-we-review", "/affiliate-disclosure"])
+      expect(decide(page(p), { ...f, unchanged: true, contentUnchanged: false }), p).toBe("static");
   });
 });
 
@@ -237,7 +240,13 @@ describe("gate against D1 and the Admin API", () => {
     db.raw.exec(`UPDATE categories SET updated_at = '2026-01-01T00:00:00.000Z'`);
     assets = new Map(STATIC.map((p) => [p, `STATIC ${p}`]));
     assets.set("/404", "STATIC not found page");
-    assets.set(BUILD_INFO_PATH, JSON.stringify({ buildId: "b1", snapshotVersion, snapshotAt }));
+    // Like a real build: the content version the pages were rendered with (the content sections follow it).
+    const contentVersion =
+      db.raw.prepare("SELECT value FROM meta WHERE key = 'content_version'").get()?.value ?? "";
+    assets.set(
+      BUILD_INFO_PATH,
+      JSON.stringify({ buildId: "b1", snapshotVersion, snapshotAt, contentVersion }),
+    );
     // chatgpt is linked from the home page, /tools, the writing category and claude's page; semrush from the SEO category.
     assets.set(
       refsPath("tool", "chatgpt"),

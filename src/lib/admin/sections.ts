@@ -16,12 +16,12 @@ import {
   type Row,
 } from "./repo";
 
-type Table = "courses" | "gadgets" | "guest_articles" | "tutorials";
+type Table = "courses" | "gadgets" | "agents" | "guest_articles" | "tutorials";
 
 export type SectionConfig = {
   table: Table;
   /** audit entity_type and action prefix */
-  entity: "course" | "gadget" | "guest_article" | "tutorial";
+  entity: "course" | "gadget" | "agent" | "guest_article" | "tutorial";
   noun: string;
   /** editable columns, in insert/update order */
   cols: readonly string[];
@@ -37,6 +37,9 @@ export type SectionConfig = {
 };
 
 const filled = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+/** A directory entry shows where its facts came from and when: at least one source and the verification date. */
+const verifiedRow = (r: Row) =>
+  filled(r["verified_at"]) && Array.isArray(r["sources"]) && r["sources"].length > 0;
 
 export const SECTIONS = {
   courses: {
@@ -57,23 +60,36 @@ export const SECTIONS = {
       "affiliate_url",
       "affiliate_network",
       "image_id",
+      "image_url",
       "topics",
+      "category",
+      "subcategory",
+      "objectives",
+      "prerequisites",
+      "certificate",
+      "hands_on",
+      "sources",
+      "verified_at",
       "featured",
       "sort_order",
       "indexing",
       "seo_title",
       "seo_description",
     ],
-    json: ["topics"],
+    json: ["topics", "objectives", "prerequisites", "sources"],
     bools: ["is_free", "featured"],
     imageCol: "image_id",
     listCols: "id, slug, title, kind, status, indexing, featured, published_at, updated_at",
     statuses: ["draft", "published", "archived"],
     hasReview: false,
     publishBlocker: (r) =>
-      filled(r["title"]) && filled(r["summary"]) && filled(r["affiliate_url"])
+      filled(r["title"]) &&
+      filled(r["summary"]) &&
+      filled(r["affiliate_url"]) &&
+      filled(r["category"]) &&
+      verifiedRow(r)
         ? null
-        : "Title, summary and the course/book link are required before publishing.",
+        : "Title, summary, the course/book link, a category, at least one source and the verification date are required before publishing.",
   },
   gadgets: {
     table: "gadgets",
@@ -90,6 +106,67 @@ export const SECTIONS = {
       "retailer",
       "affiliate_url",
       "alt_retailers",
+      "official_url",
+      "availability",
+      "subcategory",
+      "region",
+      "capabilities",
+      "use_cases",
+      "sources",
+      "verified_at",
+      "image_id",
+      "image_url",
+      "image_source_url",
+      "specs",
+      "featured",
+      "sort_order",
+      "indexing",
+      "seo_title",
+      "seo_description",
+    ],
+    json: ["features", "alt_retailers", "capabilities", "use_cases", "sources", "specs"],
+    bools: ["featured"],
+    imageCol: "image_id",
+    listCols: "id, slug, title, gadget_type, status, indexing, featured, published_at, updated_at",
+    statuses: ["draft", "published", "archived"],
+    hasReview: false,
+    publishBlocker: (r) =>
+      filled(r["title"]) && filled(r["summary"]) && filled(r["official_url"]) && verifiedRow(r)
+        ? null
+        : "Title, summary, the official site, at least one source and the verification date are required before publishing.",
+  },
+  agents: {
+    table: "agents",
+    entity: "agent",
+    noun: "agent",
+    cols: [
+      "title",
+      "vendor",
+      "agent_type",
+      "category",
+      "subcategory",
+      "summary",
+      "review_md",
+      "capabilities",
+      "use_cases",
+      "audience",
+      "integrations",
+      "platforms",
+      "languages",
+      "pros",
+      "limitations",
+      "pricing_model",
+      "price_text",
+      "has_free_plan",
+      "is_open_source",
+      "is_no_code",
+      "license",
+      "official_url",
+      "docs_url",
+      "pricing_url",
+      "repo_url",
+      "sources",
+      "verified_at",
       "image_id",
       "featured",
       "sort_order",
@@ -97,16 +174,33 @@ export const SECTIONS = {
       "seo_title",
       "seo_description",
     ],
-    json: ["features", "alt_retailers"],
-    bools: ["featured"],
+    json: [
+      "capabilities",
+      "use_cases",
+      "audience",
+      "integrations",
+      "platforms",
+      "languages",
+      "pros",
+      "limitations",
+      "sources",
+    ],
+    bools: ["has_free_plan", "is_open_source", "is_no_code", "featured"],
     imageCol: "image_id",
-    listCols: "id, slug, title, gadget_type, status, indexing, featured, published_at, updated_at",
+    listCols:
+      "id, slug, title, vendor, category, verified_at, status, indexing, featured, published_at, updated_at",
     statuses: ["draft", "published", "archived"],
     hasReview: false,
+    // A directory entry must say what it is, link to it and show where its facts came from, and when.
     publishBlocker: (r) =>
-      filled(r["title"]) && filled(r["summary"]) && filled(r["affiliate_url"])
+      filled(r["title"]) &&
+      filled(r["summary"]) &&
+      filled(r["official_url"]) &&
+      filled(r["verified_at"]) &&
+      Array.isArray(r["sources"]) &&
+      r["sources"].length > 0
         ? null
-        : "Title, summary and the retailer link are required before publishing.",
+        : "Name, summary, official link, at least one source and the verification date are required before publishing.",
   },
   "guest-articles": {
     table: "guest_articles",
@@ -161,14 +255,25 @@ export const SECTIONS = {
       "is_affiliate",
       "is_free",
       "image_id",
+      "image_url",
+      "content_type",
+      "video_id",
       "topics",
+      "category",
+      "subcategory",
+      "objectives",
+      "prerequisites",
+      "certificate",
+      "hands_on",
+      "sources",
+      "verified_at",
       "featured",
       "sort_order",
       "indexing",
       "seo_title",
       "seo_description",
     ],
-    json: ["topics"],
+    json: ["topics", "objectives", "prerequisites", "sources"],
     bools: ["is_affiliate", "is_free", "featured"],
     imageCol: "image_id",
     listCols: "id, slug, title, difficulty, status, indexing, featured, published_at, updated_at",
@@ -178,9 +283,11 @@ export const SECTIONS = {
     publishBlocker: (r) =>
       !filled(r["title"]) || !filled(r["summary"])
         ? "Title and summary are required before publishing."
-        : filled(r["resource_url"]) || String(r["body_md"] ?? "").trim().length >= 300
-          ? null
-          : "Add the tutorial link, or write at least 300 characters of tutorial, before publishing.",
+        : !filled(r["category"]) || !verifiedRow(r)
+          ? "Choose a category, and add at least one source and the verification date, before publishing."
+          : filled(r["resource_url"]) || String(r["body_md"] ?? "").trim().length >= 300
+            ? null
+            : "Add the tutorial link, or write at least 300 characters of tutorial, before publishing.",
   },
 } as const satisfies Record<string, SectionConfig>;
 

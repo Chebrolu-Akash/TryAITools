@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GadgetsList } from "@/components/site/ContentViews";
-import { SectionLanding } from "@/components/site/SectionLanding";
+import { GadgetsLanding } from "@/components/site/DirectoryLandings";
 import { fetchContentList } from "@/lib/content/api";
 import type { GadgetCard } from "@/lib/content/model";
 import { pageHead } from "@/lib/seo";
@@ -13,7 +12,7 @@ export const Route = createFileRoute("/gadgets/")({
     pageHead({
       title: "AI Gadgets | TryAITools",
       description:
-        "Devices with AI built in: smart speakers, wearables, cameras, translators and home robots.",
+        "AI gadgets checked against makers' pages: robots, drones, wearables, smart glasses, pet tech and AI computers, with what the AI does and availability.",
       path: "/gadgets",
       noindex: !loaderData?.items.length,
     }),
@@ -21,17 +20,5 @@ export const Route = createFileRoute("/gadgets/")({
 });
 
 function GadgetsPage() {
-  const items = Route.useLoaderData().items as GadgetCard[];
-  return (
-    <SectionLanding
-      title="AI Gadgets"
-      intro="Devices with AI built in: smart speakers, wearables, cameras, translators and home robots, chosen for what the AI actually does."
-      empty={{
-        heading: "Gadget picks are coming soon",
-        text: "We are testing devices now. Until then, explore 2,000+ AI tools in the directory.",
-      }}
-    >
-      {items.length > 0 ? <GadgetsList items={items} /> : undefined}
-    </SectionLanding>
-  );
+  return <GadgetsLanding items={Route.useLoaderData().items as GadgetCard[]} />;
 }

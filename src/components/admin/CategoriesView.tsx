@@ -11,6 +11,7 @@ import {
   slugify,
   type CategoryForm,
 } from "./forms";
+import { useListScroll, useSearchText } from "./list-state";
 import type { CategoryRecord } from "./types";
 import {
   Banner,
@@ -36,7 +37,9 @@ type Cat = CategoryRecord;
 export function CategoriesView({ startNew = false }: { startNew?: boolean }) {
   const list = useAsync(() => api.get<{ items: Cat[] }>("categories"), []);
   const [editing, setEditing] = useState<Cat | "new" | null>(startNew ? "new" : null);
-  const [filter, setFilter] = useState("");
+  // The filter lives in the URL (list-state.tsx), so it survives editing a category, other sections and refresh.
+  const [filter, setFilter] = useSearchText();
+  useListScroll("categories", !!list.data);
   const toast = useToast();
   const items = (list.data?.items ?? []).filter((c) => {
     const f = filter.trim().toLowerCase();

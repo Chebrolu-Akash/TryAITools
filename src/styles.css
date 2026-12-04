@@ -59,12 +59,20 @@
   --border: oklch(0.92 0.015 285);
   --input: oklch(0.92 0.015 285);
   --ring: oklch(0.56 0.21 278);
-  --gradient-hero: linear-gradient(
-    180deg,
-    var(--background) 0%,
-    var(--lavender) 35%,
-    var(--primary-glow) 100%
-  );
+  /* Page-header band (`bg-hero`): the modern AI Agents look (white → soft lavender → white, two faint glows), so every
+     section's header matches the Agents hero instead of ending in a hard violet edge. */
+  --gradient-hero:
+    radial-gradient(
+      45% 55% at 22% 35%,
+      color-mix(in oklab, var(--primary) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 50% at 82% 60%,
+      color-mix(in oklab, var(--primary-glow) 18%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--background) 0%, var(--secondary) 60%, var(--background) 100%);
   --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
   --shadow-soft: 0 10px 30px -12px color-mix(in oklab, var(--primary) 25%, transparent);
   --shadow-card: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);
@@ -195,6 +203,51 @@
   }
   .footer-link {
     @apply text-sm text-muted-foreground hover:text-primary;
+  }
+  /* Tool page primary action: light glass on the hero's lavender→violet fade, dark indigo text (~10:1), a soft rim
+     and a barely-there shadow; hover brightens the glass and lifts 1px. Without backdrop-filter it is plain
+     translucent white, which still reads. */
+  .tool-cta {
+    /* arrow circle sits the same distance from top, bottom and right edge: 6px mobile, 7px from sm */
+    @apply inline-flex max-w-full items-center gap-2.5 rounded-full py-1.5 pl-[1.125rem] pr-1.5 text-sm font-semibold tracking-[0.005em] transition duration-200 ease-out sm:gap-3 sm:py-[7px] sm:pl-5 sm:pr-[7px] sm:text-[15px];
+    color: oklch(0.3 0.09 278);
+    background: oklch(1 0 0 / 0.6);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.5),
+      0 1px 2px oklch(0.3 0.08 278 / 0.06),
+      0 4px 12px -6px oklch(0.3 0.08 278 / 0.1);
+  }
+  .tool-cta:hover {
+    @apply -translate-y-px;
+    color: oklch(0.26 0.1 278);
+    background: oklch(1 0 0 / 0.78);
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.6),
+      0 1px 2px oklch(0.3 0.08 278 / 0.07),
+      0 6px 14px -8px oklch(0.3 0.08 278 / 0.14);
+  }
+  /* outline, not a ring: ring utilities are box-shadows and would be replaced by the shadow above */
+  .tool-cta:focus-visible {
+    outline: 2px solid var(--foreground); /* --ring is too close to the hero's violet end (< 3:1) */
+    outline-offset: 3px;
+  }
+  .tool-cta:active {
+    @apply translate-y-0;
+  }
+  .tool-cta-icon {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors duration-200 ease-out;
+    background: oklch(0.43 0.11 278 / 0.07);
+  }
+  .tool-cta:hover .tool-cta-icon {
+    background: oklch(0.43 0.11 278 / 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-cta {
+    transition: none;
+    translate: none !important; /* Tailwind v4 moves elements with `translate`, not `transform` */
   }
 }
 

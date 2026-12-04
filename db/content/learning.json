@@ -1,0 +1,1915 @@
+{
+  "_about": "AI Learning Hub seed: courses and books (courses table) and guides, documentation, video series and roadmaps (tutorials table). Every entry was read on its provider's own page on 2026-11-27; level, length and price follow that page's wording (\"not stated\" fields are left empty). topics are the hub's learning paths. Applied to the LOCAL database by scripts/db/content-seed.mjs. Drafts (\"status\": \"draft\") were researched but could not be verified well enough to publish; the site never shows them. Images (image_url) and tutorial formats (content_type, video_id) follow migrations/0017: images are the official sources' own (Open Library covers, course pages' preview images, YouTube thumbnails); video titles, channels and lengths come from YouTube (checked 2026-11-28).",
+  "courses": [
+    {
+      "slug": "ai-for-everyone-deeplearning-ai",
+      "kind": "course",
+      "title": "AI for Everyone",
+      "provider_or_author": "DeepLearning.AI (Andrew Ng)",
+      "summary": "A non-technical introduction to what AI can do, how AI projects work and how to build an AI strategy. No technical or business background needed.",
+      "level": "beginner",
+      "format": "Video course",
+      "duration": "About 7 hours (35 videos)",
+      "price_text": "$49 for 180 days with certificate",
+      "is_free": false,
+      "affiliate_url": "https://www.deeplearning.ai/courses/ai-for-everyone/",
+      "topics": [
+        "AI fundamentals",
+        "AI for business"
+      ],
+      "featured": true,
+      "sort_order": 10,
+      "category": "fundamentals",
+      "subcategory": "No-code introductions",
+      "sources": [
+        "https://www.deeplearning.ai/courses/ai-for-everyone/"
+      ],
+      "image_url": "https://home-wordpress.deeplearning.ai/wp-content/uploads/2020/12/1045_ai-for-everyone.webp"
+    },
+    {
+      "slug": "generative-ai-for-everyone",
+      "kind": "course",
+      "title": "Generative AI for Everyone",
+      "provider_or_author": "DeepLearning.AI (Andrew Ng)",
+      "summary": "How generative AI works, what it can and cannot do, and how to use it at work through prompting and beyond. No coding or prior AI knowledge required.",
+      "level": "beginner",
+      "format": "Video course",
+      "duration": "About 5 hours (32 videos)",
+      "price_text": null,
+      "is_free": false,
+      "affiliate_url": "https://www.deeplearning.ai/courses/generative-ai-for-everyone/",
+      "topics": [
+        "Generative AI",
+        "AI productivity",
+        "AI for business"
+      ],
+      "featured": true,
+      "sort_order": 20,
+      "category": "generative-ai",
+      "subcategory": "Concepts",
+      "sources": [
+        "https://www.deeplearning.ai/courses/generative-ai-for-everyone/"
+      ],
+      "image_url": "https://home-wordpress.deeplearning.ai/wp-content/uploads/2023/10/NoTagline2_Generative_AI_for_Everyone_Banner_2070x1080_F-1.png"
+    },
+    {
+      "slug": "machine-learning-specialization",
+      "kind": "course",
+      "title": "Machine Learning Specialization",
+      "provider_or_author": "DeepLearning.AI and Stanford Online (Andrew Ng)",
+      "summary": "Build and train machine-learning models in Python: regression, classification, neural networks, decision trees, clustering, recommenders and reinforcement learning.",
+      "level": "beginner",
+      "format": "Specialization (3 courses)",
+      "duration": "About 95 hours",
+      "price_text": "Free to audit; certificate with Pro",
+      "is_free": true,
+      "affiliate_url": "https://www.deeplearning.ai/courses/machine-learning-specialization/",
+      "topics": [
+        "Machine learning",
+        "AI fundamentals"
+      ],
+      "featured": true,
+      "sort_order": 30,
+      "category": "machine-learning",
+      "subcategory": "Foundations",
+      "sources": [
+        "https://www.deeplearning.ai/courses/machine-learning-specialization/"
+      ]
+    },
+    {
+      "slug": "deep-learning-specialization",
+      "kind": "course",
+      "title": "Deep Learning Specialization",
+      "provider_or_author": "DeepLearning.AI (Andrew Ng)",
+      "summary": "Neural networks from the ground up, then CNNs, RNNs, LSTMs and Transformers, with tuning and ML project strategy, in Python and TensorFlow.",
+      "level": "intermediate",
+      "format": "Specialization (5 courses)",
+      "duration": "About 127 hours",
+      "price_text": "From $25/month (Pro membership)",
+      "is_free": false,
+      "affiliate_url": "https://www.deeplearning.ai/courses/deep-learning-specialization/",
+      "topics": [
+        "Deep learning",
+        "Machine learning"
+      ],
+      "sort_order": 40,
+      "category": "deep-learning",
+      "subcategory": "Courses",
+      "sources": [
+        "https://www.deeplearning.ai/courses/deep-learning-specialization/"
+      ]
+    },
+    {
+      "slug": "chatgpt-prompt-engineering-for-developers",
+      "kind": "course",
+      "title": "ChatGPT Prompt Engineering for Developers",
+      "provider_or_author": "DeepLearning.AI with OpenAI",
+      "summary": "Prompting best practices and using an LLM API to summarise, infer, transform and expand text, ending with a custom chatbot. Basic Python is enough.",
+      "level": "beginner",
+      "format": "Short course with notebooks",
+      "duration": "About 1.5 hours",
+      "price_text": "Free (limited-time beta)",
+      "is_free": true,
+      "affiliate_url": "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",
+      "topics": [
+        "Prompt engineering",
+        "AI development"
+      ],
+      "featured": true,
+      "sort_order": 50,
+      "category": "prompting",
+      "subcategory": "Courses",
+      "sources": [
+        "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/"
+      ],
+      "image_url": "https://home-wordpress.deeplearning.ai/wp-content/uploads/2023/04/DLAI-OAI-Image-Preview.png"
+    },
+    {
+      "slug": "practical-deep-learning-for-coders",
+      "kind": "course",
+      "title": "Practical Deep Learning for Coders",
+      "provider_or_author": "fast.ai (Jeremy Howard)",
+      "summary": "A hands-on course for people with some coding experience: build and deploy models for vision, text, tabular data and recommendations with PyTorch and fastai.",
+      "level": "intermediate",
+      "format": "Video course",
+      "duration": "9 lessons of about 90 minutes",
+      "price_text": "Free",
+      "is_free": true,
+      "affiliate_url": "https://course.fast.ai/",
+      "topics": [
+        "Deep learning",
+        "AI development"
+      ],
+      "sort_order": 60,
+      "category": "deep-learning",
+      "subcategory": "Courses",
+      "sources": [
+        "https://course.fast.ai/"
+      ],
+      "image_url": "https://course.fast.ai/www/social.png"
+    },
+    {
+      "slug": "hugging-face-llm-course",
+      "kind": "course",
+      "title": "Hugging Face LLM Course",
+      "provider_or_author": "Hugging Face",
+      "summary": "Large language models and NLP with the Hugging Face ecosystem: Transformers, datasets, tokenizers, fine-tuning and building reasoning models. Needs good Python.",
+      "level": "intermediate",
+      "format": "Text course with notebooks",
+      "duration": "About a week per chapter",
+      "price_text": "Free",
+      "is_free": true,
+      "affiliate_url": "https://huggingface.co/learn/llm-course",
+      "topics": [
+        "Generative AI",
+        "AI development",
+        "Deep learning"
+      ],
+      "sort_order": 70,
+      "category": "llms",
+      "subcategory": "Building with LLMs",
+      "sources": [
+        "https://huggingface.co/learn/llm-course"
+      ],
+      "image_url": "https://cdn-thumbnails.huggingface.co/social-thumbnails/learn/llm-course/chapter1/1.png"
+    },
+    {
+      "slug": "hugging-face-ai-agents-course",
+      "kind": "course",
+      "title": "AI Agents Course",
+      "provider_or_author": "Hugging Face",
+      "summary": "AI agents in theory and practice with smolagents, LlamaIndex and LangGraph, with hands-on assignments and a free certificate. Needs basic Python and LLM knowledge.",
+      "level": "intermediate",
+      "format": "Self-paced course",
+      "duration": "About 3-4 hours a week per unit",
+      "price_text": "Free (free certificate)",
+      "is_free": true,
+      "affiliate_url": "https://huggingface.co/learn/agents-course",
+      "topics": [
+        "AI agents",
+        "AI development"
+      ],
+      "featured": true,
+      "sort_order": 80,
+      "category": "agents",
+      "subcategory": "Agent concepts",
+      "sources": [
+        "https://huggingface.co/learn/agents-course"
+      ],
+      "image_url": "https://cdn-thumbnails.huggingface.co/social-thumbnails/learn/agents-course/unit0/introduction.png"
+    },
+    {
+      "slug": "elements-of-ai",
+      "kind": "course",
+      "title": "Elements of AI",
+      "provider_or_author": "MinnaLearn and the University of Helsinki",
+      "summary": "What AI is, what it can and cannot do and how it affects daily life (Part 1, no maths or programming), then how AI methods are built (Part 2, basic Python).",
+      "level": "beginner",
+      "format": "Online course with exercises",
+      "duration": null,
+      "price_text": "Free",
+      "is_free": true,
+      "affiliate_url": "https://www.elementsofai.com/",
+      "topics": [
+        "AI fundamentals"
+      ],
+      "sort_order": 90,
+      "category": "fundamentals",
+      "subcategory": "No-code introductions",
+      "sources": [
+        "https://www.elementsofai.com/"
+      ]
+    },
+    {
+      "slug": "google-machine-learning-crash-course",
+      "kind": "course",
+      "title": "Machine Learning Crash Course",
+      "provider_or_author": "Google for Developers",
+      "summary": "Google's fast-paced, practical introduction to machine learning with videos, interactive visualisations and exercises, from regression to embeddings and LLMs.",
+      "level": "all",
+      "format": "Modular course",
+      "duration": null,
+      "price_text": null,
+      "is_free": false,
+      "affiliate_url": "https://developers.google.com/machine-learning/crash-course",
+      "topics": [
+        "Machine learning",
+        "AI fundamentals"
+      ],
+      "sort_order": 100,
+      "category": "machine-learning",
+      "subcategory": "Foundations",
+      "sources": [
+        "https://developers.google.com/machine-learning/crash-course"
+      ]
+    },
+    {
+      "slug": "cs50-introduction-to-ai-with-python",
+      "kind": "course",
+      "title": "CS50's Introduction to Artificial Intelligence with Python",
+      "provider_or_author": "Harvard University (CS50)",
+      "summary": "The ideas and algorithms behind modern AI, from search and optimisation to machine learning and language models, learned through weekly Python projects.",
+      "level": "intermediate",
+      "format": "Lectures and projects",
+      "duration": "7 weeks",
+      "price_text": "Free (paid certificates available)",
+      "is_free": true,
+      "affiliate_url": "https://cs50.harvard.edu/ai/",
+      "topics": [
+        "AI fundamentals",
+        "Machine learning",
+        "AI development"
+      ],
+      "sort_order": 110,
+      "category": "fundamentals",
+      "subcategory": "With Python",
+      "sources": [
+        "https://cs50.harvard.edu/ai/"
+      ],
+      "image_url": "https://i.ytimg.com/vi/qK46ET1xk2A/hqdefault.jpg"
+    },
+    {
+      "slug": "mit-6s191-introduction-to-deep-learning",
+      "kind": "course",
+      "title": "MIT 6.S191 Introduction to Deep Learning",
+      "provider_or_author": "MIT (Alexander Amini, Ava Amini)",
+      "summary": "A beginner-friendly tour of deep learning and its uses in language, vision, biology and generative AI, with lectures, slides and open software labs.",
+      "level": "beginner",
+      "format": "Video lectures and labs",
+      "duration": null,
+      "price_text": "Free",
+      "is_free": true,
+      "affiliate_url": "https://introtodeeplearning.com/",
+      "topics": [
+        "Deep learning",
+        "Generative AI"
+      ],
+      "sort_order": 120,
+      "category": "deep-learning",
+      "subcategory": "Courses",
+      "sources": [
+        "https://introtodeeplearning.com/"
+      ]
+    },
+    {
+      "slug": "microsoft-generative-ai-for-beginners",
+      "kind": "course",
+      "title": "Generative AI for Beginners",
+      "provider_or_author": "Microsoft Cloud Advocates",
+      "summary": "21 lessons on building generative AI apps, from prompt engineering and responsible AI to RAG, function calling, agents and fine-tuning, in Python and TypeScript.",
+      "level": "beginner",
+      "format": "Open-source lessons (GitHub)",
+      "duration": "21 lessons",
+      "price_text": "Free (MIT licence)",
+      "is_free": true,
+      "affiliate_url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "topics": [
+        "Generative AI",
+        "Prompt engineering",
+        "AI development"
+      ],
+      "sort_order": 130,
+      "category": "generative-ai",
+      "subcategory": "Building apps",
+      "sources": [
+        "https://github.com/microsoft/generative-ai-for-beginners"
+      ],
+      "image_url": "https://repository-images.githubusercontent.com/655806940/88f66022-a0f3-4ad7-b3c8-a0628db51c69"
+    },
+    {
+      "slug": "microsoft-ai-agents-for-beginners",
+      "kind": "course",
+      "title": "AI Agents for Beginners",
+      "provider_or_author": "Microsoft",
+      "summary": "18 lessons on building AI agents: design patterns, tool use, agentic RAG, multi-agent systems, MCP, memory, deployment and security. Some labs need an Azure account.",
+      "level": "beginner",
+      "format": "Open-source lessons (GitHub)",
+      "duration": "18 lessons",
+      "price_text": "Free (labs may need Azure)",
+      "is_free": true,
+      "affiliate_url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "topics": [
+        "AI agents",
+        "AI development"
+      ],
+      "sort_order": 140,
+      "category": "agents",
+      "subcategory": "Agent concepts",
+      "sources": [
+        "https://github.com/microsoft/ai-agents-for-beginners"
+      ]
+    },
+    {
+      "slug": "langchain-academy-intro-to-langgraph",
+      "kind": "course",
+      "title": "Introduction to LangGraph",
+      "provider_or_author": "LangChain Academy",
+      "summary": "The basics of LangGraph, LangChain's framework for building agentic and multi-agent applications in Python.",
+      "level": "all",
+      "format": "Video course",
+      "duration": "6 hours (55 lessons)",
+      "price_text": "Free",
+      "is_free": true,
+      "affiliate_url": "https://academy.langchain.com/courses/intro-to-langgraph",
+      "topics": [
+        "AI agents",
+        "AI automation",
+        "AI development"
+      ],
+      "sort_order": 150,
+      "category": "agents",
+      "subcategory": "Frameworks & SDKs",
+      "sources": [
+        "https://academy.langchain.com/courses/intro-to-langgraph"
+      ],
+      "image_url": "https://import.cdn.thinkific.com/967498/hvLkkmTDatFZeAQivQYw_LangGraph.png"
+    },
+    {
+      "slug": "deep-learning-goodfellow-bengio-courville",
+      "kind": "book",
+      "title": "Deep Learning",
+      "provider_or_author": "Ian Goodfellow, Yoshua Bengio and Aaron Courville (MIT Press)",
+      "summary": "The classic deep-learning textbook, from the maths and machine-learning basics to modern deep networks and research topics. Free to read online.",
+      "level": "advanced",
+      "format": "Book (free online)",
+      "duration": "20 chapters",
+      "price_text": "Free online",
+      "is_free": true,
+      "affiliate_url": "https://www.deeplearningbook.org/",
+      "topics": [
+        "Deep learning",
+        "Machine learning"
+      ],
+      "sort_order": 200,
+      "category": "deep-learning",
+      "subcategory": "Theory & textbooks",
+      "sources": [
+        "https://www.deeplearningbook.org/"
+      ],
+      "image_url": "https://covers.openlibrary.org/b/id/8086288-L.jpg"
+    },
+    {
+      "slug": "dive-into-deep-learning",
+      "kind": "book",
+      "title": "Dive into Deep Learning",
+      "provider_or_author": "Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola",
+      "summary": "An open textbook that pairs each idea with runnable code in PyTorch, JAX or TensorFlow, from neural-network basics to Transformers and diffusion models.",
+      "level": "all",
+      "format": "Book (free online, with notebooks)",
+      "duration": null,
+      "price_text": "Free online",
+      "is_free": true,
+      "affiliate_url": "https://d2l.ai/",
+      "topics": [
+        "Deep learning",
+        "AI development"
+      ],
+      "sort_order": 210,
+      "category": "deep-learning",
+      "subcategory": "Theory & textbooks",
+      "sources": [
+        "https://d2l.ai/"
+      ],
+      "image_url": "https://covers.openlibrary.org/b/id/14599340-L.jpg"
+    },
+    {
+      "slug": "build-a-large-language-model-from-scratch",
+      "kind": "book",
+      "title": "Build a Large Language Model (From Scratch)",
+      "provider_or_author": "Sebastian Raschka (Manning, 2024)",
+      "summary": "Build a GPT-style model step by step, from planning and coding to pretraining and fine-tuning, without LLM libraries. Needs intermediate Python and some ML.",
+      "level": "intermediate",
+      "format": "Book and eBook",
+      "duration": "368 pages",
+      "price_text": "From $54.99 (eBook)",
+      "is_free": false,
+      "affiliate_url": "https://www.manning.com/books/build-a-large-language-model-from-scratch",
+      "topics": [
+        "Generative AI",
+        "Deep learning",
+        "AI development"
+      ],
+      "featured": true,
+      "sort_order": 220,
+      "category": "llms",
+      "subcategory": "Training from scratch",
+      "sources": [
+        "https://www.manning.com/books/build-a-large-language-model-from-scratch"
+      ],
+      "image_url": "https://covers.openlibrary.org/b/isbn/9781633437166-L.jpg?default=false"
+    },
+    {
+      "slug": "co-intelligence-ethan-mollick",
+      "kind": "book",
+      "title": "Co-Intelligence: Living and Working with AI",
+      "provider_or_author": "Ethan Mollick (Portfolio, 2024)",
+      "summary": "How to work, learn and live with generative AI as a co-worker, co-teacher and coach, and what it means for business and education.",
+      "level": "all",
+      "format": "Book, eBook and audiobook",
+      "duration": "256 pages",
+      "price_text": "$30.00 (hardcover)",
+      "is_free": false,
+      "affiliate_url": "https://www.penguinrandomhouse.com/books/741805/co-intelligence-by-ethan-mollick/",
+      "topics": [
+        "AI productivity",
+        "AI for business",
+        "Generative AI"
+      ],
+      "featured": true,
+      "sort_order": 230,
+      "category": "business",
+      "subcategory": "Workplace AI",
+      "sources": [
+        "https://www.penguinrandomhouse.com/books/741805/co-intelligence-by-ethan-mollick/"
+      ],
+      "image_url": "https://covers.openlibrary.org/b/isbn/9780593716717-L.jpg?default=false"
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "price_text": null,
+      "duration": "19 lectures, 5 assignments",
+      "format": "University course",
+      "slug": "stanford-cs336-language-modeling-from-scratch",
+      "title": "CS336: Language Modeling from Scratch",
+      "provider_or_author": "Stanford University (Tatsunori Hashimoto, Percy Liang)",
+      "summary": "An implementation-heavy Stanford course in which students build every stage of a language model themselves: data, Transformer, training, GPU efficiency and alignment.",
+      "level": "advanced",
+      "affiliate_url": "https://cs336.stanford.edu/spring2025/",
+      "category": "llms",
+      "subcategory": "Training from scratch",
+      "topics": [
+        "LLMs",
+        "Deep learning"
+      ],
+      "objectives": [
+        "Build a language model end to end: data collection and cleaning, the Transformer, training and evaluation",
+        "Make models run efficiently on GPUs across multiple machines",
+        "Apply supervised fine-tuning and reinforcement learning to train models to reason on math problems"
+      ],
+      "prerequisites": [
+        "Proficient Python",
+        "Deep learning and systems optimisation (PyTorch, memory hierarchy)",
+        "College calculus, linear algebra, probability and statistics",
+        "A machine learning course"
+      ],
+      "hands_on": "Five implementation assignments: tokenizer and Transformer, GPU systems, scaling laws, data, alignment",
+      "sources": [
+        "https://cs336.stanford.edu/spring2025/"
+      ],
+      "image_url": "https://cs336.stanford.edu/assets/images/stanford-nlp-logo-new.jpg"
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "price_text": "Lecture videos free on YouTube",
+      "duration": "10 weeks",
+      "format": "University course",
+      "slug": "stanford-cs224n-nlp-with-deep-learning",
+      "title": "CS224N: Natural Language Processing with Deep Learning",
+      "provider_or_author": "Stanford University (Diyi Yang, Yejin Choi)",
+      "summary": "Stanford's introduction to deep learning for NLP, from word vectors and neural networks to Transformers and current large language model research.",
+      "level": "intermediate",
+      "affiliate_url": "https://web.stanford.edu/class/cs224n/",
+      "category": "nlp",
+      "subcategory": "University courses",
+      "topics": [
+        "NLP",
+        "Deep learning",
+        "LLMs"
+      ],
+      "objectives": [
+        "Design, implement and understand neural network models for NLP in PyTorch",
+        "Learn the basics of deep learning for NLP",
+        "Learn about current research on large language models"
+      ],
+      "prerequisites": [
+        "Proficiency in Python",
+        "College calculus and linear algebra",
+        "Basic probability and statistics",
+        "Foundations of machine learning (recommended)"
+      ],
+      "certificate": "Certificate via the paid XCS224N professional version",
+      "hands_on": "Four Python/PyTorch assignments and a final project (for example, implementing parts of GPT-2)",
+      "sources": [
+        "https://web.stanford.edu/class/cs224n/"
+      ]
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "price_text": null,
+      "duration": "10 weeks",
+      "format": "University course",
+      "slug": "stanford-cs231n-deep-learning-for-computer-vision",
+      "title": "CS231n: Deep Learning for Computer Vision",
+      "provider_or_author": "Stanford University (Fei-Fei Li, Ehsan Adeli, Justin Johnson and others)",
+      "summary": "Stanford's course on neural network architectures for visual recognition, with past lecture recordings on YouTube and Python assignments.",
+      "level": "intermediate",
+      "affiliate_url": "https://cs231n.stanford.edu/",
+      "category": "computer-vision",
+      "subcategory": "University courses",
+      "topics": [
+        "Computer vision",
+        "Deep learning"
+      ],
+      "objectives": [
+        "Implement and train your own neural networks",
+        "Understand current computer vision research",
+        "Apply deep networks to real-world vision problems, including training and fine-tuning"
+      ],
+      "prerequisites": [
+        "Proficiency in Python",
+        "College calculus and linear algebra",
+        "Basic probability and statistics"
+      ],
+      "hands_on": "Python and NumPy assignments plus a group course project",
+      "sources": [
+        "https://cs231n.stanford.edu/"
+      ]
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "price_text": null,
+      "duration": "13 units",
+      "format": "Online course",
+      "slug": "hugging-face-computer-vision-course",
+      "title": "Community Computer Vision Course",
+      "provider_or_author": "Hugging Face community",
+      "summary": "A community-built Hugging Face course covering computer vision from image basics through CNNs, vision transformers, generative and 3D vision models.",
+      "level": "intermediate",
+      "affiliate_url": "https://huggingface.co/learn/computer-vision-course",
+      "category": "computer-vision",
+      "subcategory": "Hands-on courses",
+      "topics": [
+        "Computer vision",
+        "Deep learning"
+      ],
+      "objectives": [
+        "Understand computer vision fundamentals and image processing",
+        "Train and fine-tune CNNs and vision transformers with transfer learning",
+        "Work with multimodal, generative and 3D vision models"
+      ],
+      "prerequisites": [
+        "Some Python experience",
+        "Familiarity with machine learning, neural networks and transformers"
+      ],
+      "certificate": "No certificate offered",
+      "hands_on": "Tutorials that train and apply models in Google Colab notebooks",
+      "sources": [
+        "https://huggingface.co/learn/computer-vision-course"
+      ],
+      "image_url": "https://cdn-thumbnails.huggingface.co/social-thumbnails/learn/computer-vision-course/unit0/welcome/welcome.png"
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free",
+      "duration": "4 units, about 6-8 hours each",
+      "format": "Online course",
+      "slug": "hugging-face-diffusion-models-course",
+      "title": "Hugging Face Diffusion Models Course",
+      "provider_or_author": "Hugging Face (Jonathan Whitaker, Lewis Tunstall)",
+      "summary": "A free course on the theory and practice of diffusion models, generating images and audio with the Diffusers library.",
+      "level": "intermediate",
+      "affiliate_url": "https://huggingface.co/learn/diffusion-course",
+      "category": "image-generation",
+      "subcategory": "Diffusion models",
+      "topics": [
+        "Image generation",
+        "Generative AI",
+        "Deep learning"
+      ],
+      "objectives": [
+        "Study the theory behind diffusion models",
+        "Generate images and audio with the Diffusers library",
+        "Fine-tune models and use conditional generation and guidance"
+      ],
+      "prerequisites": [
+        "Good Python",
+        "A grounding in deep learning and PyTorch"
+      ],
+      "certificate": "No certificate offered",
+      "hands_on": "Two notebooks per unit: train diffusion models from scratch, fine-tune, build pipelines",
+      "sources": [
+        "https://huggingface.co/learn/diffusion-course"
+      ],
+      "image_url": "https://cdn-thumbnails.huggingface.co/social-thumbnails/learn/diffusion-course/unit0/1.png"
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "price_text": null,
+      "duration": "30+ hours of video",
+      "format": "Video course",
+      "slug": "fast-ai-practical-deep-learning-part-2",
+      "title": "Practical Deep Learning for Coders, Part 2",
+      "provider_or_author": "fast.ai",
+      "summary": "An advanced fast.ai video course that implements Stable Diffusion-style models and the deep learning foundations behind them from scratch in Python and PyTorch.",
+      "level": "advanced",
+      "affiliate_url": "https://course.fast.ai/Lessons/part2.html",
+      "category": "image-generation",
+      "subcategory": "Diffusion models",
+      "topics": [
+        "Image generation",
+        "Deep learning"
+      ],
+      "objectives": [
+        "Implement diffusion methods such as DDPM and DDIM from scratch",
+        "Build MLPs, ResNets, U-Nets and autoencoders",
+        "Read and implement research papers"
+      ],
+      "prerequisites": [
+        "Part 1 of Practical Deep Learning, or comfort writing an SGD training loop in Python",
+        "Experience with PyTorch"
+      ],
+      "hands_on": "Implement each method from scratch in notebooks",
+      "sources": [
+        "https://course.fast.ai/Lessons/part2.html"
+      ]
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free to enrol",
+      "duration": "1-10 modules per course",
+      "format": "Video courses",
+      "slug": "runway-ai-academy",
+      "title": "Runway AI Academy",
+      "provider_or_author": "Runway",
+      "summary": "Runway's free video courses on AI video creation, from advertising and game assets to visual effects, character animation and custom workflows.",
+      "level": "all",
+      "affiliate_url": "https://academy.runwayml.com/",
+      "category": "video-generation",
+      "subcategory": "Creative tools",
+      "topics": [
+        "Video generation",
+        "Generative AI"
+      ],
+      "objectives": [
+        "Create advertisements with AI tools, from concept to delivery",
+        "Use generative tools in game asset and visual-effects pipelines",
+        "Build custom AI pipelines with Runway Workflows"
+      ],
+      "sources": [
+        "https://academy.runwayml.com/"
+      ]
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free",
+      "duration": "25-40 hours",
+      "format": "Cohort course",
+      "slug": "bluedot-agi-strategy",
+      "title": "AGI Strategy",
+      "provider_or_author": "BlueDot Impact",
+      "summary": "A free, cohort-based course for people who want to work on making advanced AI go well, with facilitated small-group discussions.",
+      "level": "all",
+      "affiliate_url": "https://bluedot.org/",
+      "category": "safety-ethics",
+      "subcategory": "AI safety",
+      "topics": [
+        "AI safety & ethics"
+      ],
+      "prerequisites": [
+        "New to AI safety: BlueDot suggests its free 90-minute Future of AI course first"
+      ],
+      "hands_on": "Facilitated small-group discussions",
+      "sources": [
+        "https://bluedot.org/"
+      ]
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free",
+      "duration": "Self-paced, 7 chapters",
+      "format": "Online course",
+      "slug": "ethics-of-ai-university-of-helsinki",
+      "title": "Ethics of AI",
+      "provider_or_author": "University of Helsinki",
+      "summary": "A free, self-paced University of Helsinki course on the ethical questions raised by AI, from fairness to putting ethics into practice.",
+      "level": "beginner",
+      "affiliate_url": "https://ethics-of-ai.mooc.fi/",
+      "category": "safety-ethics",
+      "subcategory": "AI ethics",
+      "topics": [
+        "AI safety & ethics",
+        "AI fundamentals"
+      ],
+      "objectives": [
+        "Why AI raises concerns about ethically acceptable use and development",
+        "The ethical questions and concepts behind contemporary AI",
+        "How ethical theories apply to AI in practice"
+      ],
+      "hands_on": "Practical exercises",
+      "sources": [
+        "https://ethics-of-ai.mooc.fi/"
+      ]
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "price_text": "$49/month on Coursera (US, CA)",
+      "duration": "Under 5 hours",
+      "format": "Online course",
+      "slug": "google-ai-essentials",
+      "title": "Google AI Essentials",
+      "provider_or_author": "Google (on Coursera)",
+      "summary": "A short Google course on using generative AI at work: tools, prompting and responsible use, with a certificate from Google.",
+      "level": "beginner",
+      "affiliate_url": "https://grow.google/ai-essentials/",
+      "category": "business",
+      "subcategory": "Workplace AI",
+      "topics": [
+        "AI for business",
+        "Prompt engineering"
+      ],
+      "objectives": [
+        "Use generative AI tools with natural-language prompts",
+        "Write effective prompts",
+        "Use AI responsibly and choose the right tools for work"
+      ],
+      "prerequisites": [
+        "No technical experience needed"
+      ],
+      "certificate": "Certificate from Google",
+      "hands_on": "Hands-on activities based on real-world scenarios",
+      "sources": [
+        "https://grow.google/ai-essentials/"
+      ],
+      "image_url": "https://www.gstatic.com/marketing-cms/assets/images/43/34/fe28988e44eb94673a5f4f6de68b/christian-ai-essentials-hero-image.webp=s1440-fcrop64=1,000041ddffffbe53-rw"
+    },
+    {
+      "kind": "course",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free",
+      "duration": null,
+      "format": "Online course (GitHub)",
+      "slug": "hugging-face-smol-course",
+      "title": "smol-course: aligning small language models",
+      "provider_or_author": "Hugging Face",
+      "summary": "A hands-on open course on instruction tuning, evaluation and preference alignment of small language models, with exercises and a leaderboard.",
+      "level": "intermediate",
+      "affiliate_url": "https://github.com/huggingface/smol-course",
+      "category": "llms",
+      "subcategory": "Fine-tuning & alignment",
+      "topics": [
+        "LLMs",
+        "NLP"
+      ],
+      "objectives": [
+        "Instruction tuning: supervised fine-tuning and chat templates",
+        "Evaluate models with benchmarks and custom domain evaluations",
+        "Preference alignment, for example with DPO"
+      ],
+      "prerequisites": [
+        "Basic machine learning and NLP",
+        "Python, PyTorch and the transformers library"
+      ],
+      "hands_on": "Notebook exercises per unit and a model leaderboard",
+      "sources": [
+        "https://github.com/huggingface/smol-course"
+      ]
+    },
+    {
+      "kind": "book",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free online draft",
+      "duration": null,
+      "format": "Online textbook",
+      "slug": "speech-and-language-processing-jurafsky-martin",
+      "title": "Speech and Language Processing (3rd ed. draft)",
+      "provider_or_author": "Dan Jurafsky and James H. Martin",
+      "summary": "The standard NLP and speech textbook, released online as a free draft covering language models, Transformers, retrieval, translation, speech and parsing.",
+      "level": "intermediate",
+      "affiliate_url": "https://web.stanford.edu/~jurafsky/slp3/",
+      "category": "nlp",
+      "subcategory": "Textbooks",
+      "topics": [
+        "NLP",
+        "LLMs"
+      ],
+      "sources": [
+        "https://web.stanford.edu/~jurafsky/slp3/",
+        "https://web.stanford.edu/class/cs224n/"
+      ]
+    },
+    {
+      "kind": "book",
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "price_text": "Free online",
+      "duration": "5 chapters",
+      "format": "Online book + notebooks",
+      "slug": "python-data-science-handbook",
+      "title": "Python Data Science Handbook",
+      "provider_or_author": "Jake VanderPlas",
+      "summary": "A free online book on the Python data stack: IPython and Jupyter, NumPy, Pandas, Matplotlib and machine learning with scikit-learn.",
+      "level": "beginner",
+      "affiliate_url": "https://jakevdp.github.io/PythonDataScienceHandbook/",
+      "category": "data-science",
+      "subcategory": "Python data stack",
+      "topics": [
+        "Data science",
+        "Machine learning"
+      ],
+      "objectives": [
+        "Use IPython and Jupyter for development",
+        "Work with NumPy arrays and Pandas data",
+        "Visualise data with Matplotlib and apply scikit-learn"
+      ],
+      "hands_on": "The whole book is available as Jupyter notebooks",
+      "sources": [
+        "https://jakevdp.github.io/PythonDataScienceHandbook/"
+      ],
+      "image_url": "https://covers.openlibrary.org/b/id/8512092-L.jpg"
+    },
+    {
+      "status": "draft",
+      "featured": false,
+      "sort_order": 900,
+      "slug": "make-academy",
+      "title": "Make Academy",
+      "provider_or_author": "Make",
+      "summary": "Draft: the official page refused automated access on 2026-11-27, so content, cost and format are unverified.",
+      "level": "all",
+      "is_free": false,
+      "affiliate_url": "https://academy.make.com/",
+      "category": "automation",
+      "topics": [
+        "AI automation"
+      ],
+      "sources": [],
+      "kind": "course"
+    },
+    {
+      "status": "draft",
+      "featured": false,
+      "sort_order": 900,
+      "slug": "cohere-llm-university",
+      "title": "LLM University (LLMU)",
+      "provider_or_author": "Cohere",
+      "summary": "Draft: the hub page loaded but listed no course modules on 2026-11-27, so its current curriculum is unverified.",
+      "level": "all",
+      "is_free": false,
+      "affiliate_url": "https://cohere.com/llmu",
+      "category": "llms",
+      "topics": [
+        "LLMs"
+      ],
+      "sources": [
+        "https://cohere.com/llmu"
+      ],
+      "kind": "course"
+    },
+    {
+      "status": "draft",
+      "featured": false,
+      "sort_order": 900,
+      "slug": "nvidia-deep-learning-institute",
+      "title": "NVIDIA Deep Learning Institute",
+      "provider_or_author": "NVIDIA",
+      "summary": "Draft: a training hub of self-paced courses, workshops and certifications; pick specific courses to list and verify each one's price and certificate.",
+      "level": "all",
+      "is_free": false,
+      "affiliate_url": "https://www.nvidia.com/en-us/training/",
+      "category": "deep-learning",
+      "topics": [
+        "Deep learning"
+      ],
+      "sources": [
+        "https://www.nvidia.com/en-us/training/"
+      ],
+      "kind": "course"
+    }
+  ],
+  "tutorials": [
+    {
+      "slug": "claude-prompt-engineering-overview",
+      "title": "Prompt engineering overview (Claude docs)",
+      "author_or_provider": "Anthropic",
+      "summary": "When prompt engineering is the right fix and where Claude's prompting techniques are covered. Start here once you have success criteria and a first draft prompt.",
+      "difficulty": "intermediate",
+      "format": "Documentation",
+      "duration": null,
+      "resource_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+      "is_free": true,
+      "topics": [
+        "Prompt engineering"
+      ],
+      "featured": true,
+      "sort_order": 10,
+      "category": "prompting",
+      "subcategory": "Vendor guides",
+      "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      ],
+      "content_type": "article"
+    },
+    {
+      "slug": "openai-prompt-engineering-guide",
+      "title": "Prompt engineering guide (OpenAI)",
+      "author_or_provider": "OpenAI",
+      "summary": "How to write instructions for OpenAI models through the API: message roles, few-shot examples, context and prompt structure. For API developers.",
+      "difficulty": "intermediate",
+      "format": "Guide",
+      "duration": null,
+      "resource_url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+      "is_free": true,
+      "topics": [
+        "Prompt engineering",
+        "AI development"
+      ],
+      "sort_order": 20,
+      "category": "prompting",
+      "subcategory": "Vendor guides",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/prompt-engineering"
+      ],
+      "content_type": "article",
+      "image_url": "https://developers.openai.com/og/api/docs/guides/prompt-engineering.png"
+    },
+    {
+      "slug": "gemini-prompt-design-strategies",
+      "title": "Prompt design strategies (Gemini)",
+      "author_or_provider": "Google",
+      "summary": "Prompt design for Gemini models: clear instructions, few-shot examples, context, splitting prompts into parts, iteration and agentic prompt templates.",
+      "difficulty": "beginner",
+      "format": "Guide",
+      "duration": null,
+      "resource_url": "https://aistudio.google.com/docs/prompting-strategies",
+      "is_free": true,
+      "topics": [
+        "Prompt engineering"
+      ],
+      "sort_order": 30,
+      "category": "prompting",
+      "subcategory": "Vendor guides",
+      "sources": [
+        "https://aistudio.google.com/docs/prompting-strategies"
+      ],
+      "content_type": "article"
+    },
+    {
+      "slug": "karpathy-neural-networks-zero-to-hero",
+      "title": "Neural Networks: Zero to Hero",
+      "author_or_provider": "Andrej Karpathy",
+      "summary": "Build neural networks from scratch in code, from backpropagation up to a GPT-style language model. Needs solid Python and intro-level maths.",
+      "difficulty": "intermediate",
+      "format": "Video series",
+      "duration": "About 13 hours (8 videos)",
+      "resource_url": "https://karpathy.ai/zero-to-hero.html",
+      "is_free": true,
+      "topics": [
+        "Deep learning",
+        "Generative AI",
+        "AI development"
+      ],
+      "featured": true,
+      "sort_order": 40,
+      "category": "llms",
+      "subcategory": "Training from scratch",
+      "sources": [
+        "https://karpathy.ai/zero-to-hero.html"
+      ],
+      "content_type": "video",
+      "image_url": "https://i.ytimg.com/vi/VMj-3S1tku0/hqdefault.jpg"
+    },
+    {
+      "slug": "roadmap-sh-ai-engineer",
+      "title": "AI Engineer Roadmap",
+      "author_or_provider": "roadmap.sh",
+      "summary": "A step-by-step path to becoming an AI engineer who builds with pre-trained models and AI tools, with linked projects for each stage.",
+      "difficulty": "beginner",
+      "format": "Roadmap",
+      "duration": null,
+      "resource_url": "https://roadmap.sh/ai-engineer",
+      "is_free": true,
+      "topics": [
+        "AI development",
+        "AI fundamentals"
+      ],
+      "sort_order": 50,
+      "category": "llms",
+      "subcategory": "Building with LLMs",
+      "sources": [
+        "https://roadmap.sh/ai-engineer"
+      ],
+      "content_type": "article",
+      "image_url": "https://roadmap.sh/og/roadmap/ai-engineer"
+    },
+    {
+      "slug": "openai-agents-sdk-docs",
+      "title": "OpenAI Agents SDK documentation",
+      "author_or_provider": "OpenAI",
+      "summary": "Build agent apps in Python with agents, tools, handoffs, guardrails, sessions and tracing, starting from a hello-world quickstart.",
+      "difficulty": "intermediate",
+      "format": "Documentation",
+      "duration": null,
+      "resource_url": "https://openai.github.io/openai-agents-python/",
+      "is_free": true,
+      "topics": [
+        "AI agents",
+        "AI automation",
+        "AI development"
+      ],
+      "sort_order": 60,
+      "category": "agents",
+      "subcategory": "Frameworks & SDKs",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "content_type": "article"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "github-copilot-documentation",
+      "title": "GitHub Copilot documentation",
+      "author_or_provider": "GitHub",
+      "summary": "GitHub's official Copilot docs: getting started in the IDE, on GitHub and in the CLI, agent mode, custom instructions and MCP, models and policies.",
+      "difficulty": "beginner",
+      "format": "Documentation",
+      "resource_url": "https://docs.github.com/en/copilot",
+      "category": "coding",
+      "subcategory": "Coding assistants",
+      "topics": [
+        "AI coding"
+      ],
+      "sources": [
+        "https://docs.github.com/en/copilot"
+      ],
+      "content_type": "article",
+      "image_url": "https://docs.github.com/assets/cb-345/images/social-cards/copilot.png"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "claude-code-documentation",
+      "title": "Claude Code overview",
+      "author_or_provider": "Anthropic",
+      "summary": "Anthropic's official guide to Claude Code, an agentic coding tool: installation in the terminal, IDEs, desktop and web, and the main ways to use it.",
+      "difficulty": "beginner",
+      "format": "Documentation",
+      "resource_url": "https://code.claude.com/docs/en/overview",
+      "category": "coding",
+      "subcategory": "Coding assistants",
+      "topics": [
+        "AI coding",
+        "AI agents"
+      ],
+      "objectives": [
+        "Install Claude Code in the terminal, VS Code, JetBrains, desktop or web",
+        "Use it to write tests, fix bugs and prepare commits and pull requests",
+        "Extend it with MCP tools, CLAUDE.md, skills, hooks and sub-agents"
+      ],
+      "sources": [
+        "https://code.claude.com/docs/en/overview"
+      ],
+      "content_type": "article",
+      "image_url": "https://claude-code.mintlify.site/docs/_mintlify/api/og/v2?division=Getting+started&title=Overview&description=Claude+Code+is+an+agentic+coding+tool+that+reads+your+codebase%2C+edits+files%2C+runs+commands%2C+and+integrates+with+your+development+tools.+Available+in+your+termin&theme=e2d30309a4005a9870b526a1&signature=9fc1f5490837ef57d6afa7ac8a2d34d3eab43a058bd46143c97c569c1e79c305"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "openai-cookbook",
+      "title": "OpenAI Cookbook",
+      "author_or_provider": "OpenAI",
+      "summary": "OpenAI's collection of code recipes: building and evaluating agents, using the Realtime API and running open-weight models, many with notebooks.",
+      "difficulty": "intermediate",
+      "format": "Code recipes",
+      "resource_url": "https://developers.openai.com/cookbook",
+      "category": "coding",
+      "subcategory": "Code recipes",
+      "topics": [
+        "AI coding",
+        "AI agents",
+        "LLMs"
+      ],
+      "hands_on": "Runnable code examples and notebooks",
+      "sources": [
+        "https://developers.openai.com/cookbook"
+      ],
+      "content_type": "hands-on"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "n8n-ai-workflows-documentation",
+      "title": "Integrate AI (n8n docs)",
+      "author_or_provider": "n8n",
+      "summary": "n8n's documentation for building AI workflows: connecting LLM providers, agents, chains, tools, memory and vector stores, and testing workflows with evaluations.",
+      "difficulty": "intermediate",
+      "format": "Documentation",
+      "resource_url": "https://docs.n8n.io/advanced-ai/",
+      "category": "automation",
+      "subcategory": "Workflow tools",
+      "topics": [
+        "AI automation",
+        "AI agents"
+      ],
+      "objectives": [
+        "Build AI workflows that call OpenAI, Anthropic, Google and other model providers",
+        "Use agents, chains, tools, memory and vector databases in n8n",
+        "Test and improve AI workflows with evaluations"
+      ],
+      "hands_on": "Example workflows and use cases",
+      "sources": [
+        "https://docs.n8n.io/advanced-ai/"
+      ],
+      "content_type": "article",
+      "image_url": "https://docs.n8n.io/~gitbook/image?url=https%3A%2F%2F2083420238-files.gitbook.io%2F%7E%2Ffiles%2Fv0%2Fb%2Fgitbook-x-prod.appspot.com%2Fo%2Forganizations%252FgkeAaBEvbwHB2NmepVHG%252Fsites%252Fsite_Qp7QM%252Fsocialpreview%252FBJYuJLS829e7wvgPdf5m%252FGitBook%25201280x630.png%3Falt%3Dmedia%26token%3D535a1998-3467-4390-aef9-2f68fdbe688f&width=1200&height=630&sign=66c16ad3aef77b2b228614fe76c6c3a3&sv=3"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "google-agent-development-kit-docs",
+      "title": "Agent Development Kit (ADK) documentation",
+      "author_or_provider": "Google",
+      "summary": "Documentation for Google's open-source Agent Development Kit for building, evaluating and deploying agents in Python, TypeScript, Go, Java or Kotlin.",
+      "difficulty": "intermediate",
+      "format": "Documentation",
+      "resource_url": "https://adk.dev/",
+      "category": "agents",
+      "subcategory": "Frameworks & SDKs",
+      "topics": [
+        "AI agents"
+      ],
+      "objectives": [
+        "Build agents in Python, TypeScript, Go, Java or Kotlin",
+        "Orchestrate workflows and multi-agent systems",
+        "Run, evaluate and deploy agents"
+      ],
+      "hands_on": "Get-started guides and multi-tool and agent-team tutorials",
+      "sources": [
+        "https://adk.dev/"
+      ],
+      "content_type": "article",
+      "image_url": "https://adk.dev/assets/adk-social-card.png"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "anthropic-building-effective-agents",
+      "title": "Building effective AI agents",
+      "author_or_provider": "Anthropic (Erik S. and Barry Zhang)",
+      "summary": "Anthropic's engineering guide to agentic systems: when a simple workflow beats an agent, and five proven patterns from prompt chaining to evaluator-optimizer loops.",
+      "difficulty": "intermediate",
+      "format": "Guide",
+      "resource_url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "category": "agents",
+      "subcategory": "Agent concepts",
+      "topics": [
+        "AI agents",
+        "LLMs"
+      ],
+      "objectives": [
+        "Tell workflows (fixed code paths) from agents (models directing their own tool use)",
+        "Start with the simplest solution and add agents only when needed",
+        "Apply prompt chaining, routing, parallelisation, orchestrator-workers and evaluator-optimizer"
+      ],
+      "sources": [
+        "https://www.anthropic.com/engineering/building-effective-agents"
+      ],
+      "content_type": "article",
+      "image_url": "https://assets.claude.com/62ee69f140ef8421d0390ef6f39e411d785b0be1.jpg"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "dair-ai-prompt-engineering-guide",
+      "title": "Prompt Engineering Guide",
+      "author_or_provider": "DAIR.AI",
+      "summary": "An open guide to prompting techniques from zero-shot and chain-of-thought to ReAct and RAG, plus context engineering for agents and prompt risks.",
+      "difficulty": "beginner",
+      "format": "Guide",
+      "resource_url": "https://www.promptingguide.ai/",
+      "category": "prompting",
+      "subcategory": "Guides & roadmaps",
+      "topics": [
+        "Prompt engineering",
+        "AI agents"
+      ],
+      "objectives": [
+        "Prompting techniques: zero-shot, few-shot, chain-of-thought, ReAct and RAG",
+        "Context engineering and function calling for agents",
+        "Risks such as adversarial prompting and bias"
+      ],
+      "sources": [
+        "https://www.promptingguide.ai/"
+      ],
+      "content_type": "article"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": "7 chapters + appendices",
+      "slug": "llms-from-scratch-code",
+      "title": "LLMs from scratch (code and exercises)",
+      "author_or_provider": "Sebastian Raschka",
+      "summary": "The free companion repository to Build a Large Language Model (From Scratch): chapter notebooks that code, pretrain and fine-tune a GPT-style model in PyTorch.",
+      "difficulty": "intermediate",
+      "format": "Hands-on project",
+      "resource_url": "https://github.com/rasbt/LLMs-from-scratch",
+      "category": "llms",
+      "subcategory": "Training from scratch",
+      "topics": [
+        "LLMs",
+        "Deep learning"
+      ],
+      "objectives": [
+        "Code, pretrain and fine-tune a GPT-like model in PyTorch without LLM libraries",
+        "Load pretrained weights for fine-tuning",
+        "Classification and instruction fine-tuning, including DPO and LoRA"
+      ],
+      "prerequisites": [
+        "A strong foundation in Python",
+        "Some deep learning and PyTorch experience helps"
+      ],
+      "hands_on": "Jupyter notebooks for every chapter, with exercise solutions",
+      "sources": [
+        "https://github.com/rasbt/LLMs-from-scratch"
+      ],
+      "content_type": "hands-on",
+      "image_url": "https://repository-images.githubusercontent.com/669879380/79da1d51-4ef9-4733-a61c-1d7851020d9a"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "attention-is-all-you-need",
+      "title": "Attention Is All You Need",
+      "author_or_provider": "Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin",
+      "summary": "The 2017 paper that introduced the Transformer, the attention-only architecture behind today's large language models.",
+      "difficulty": "advanced",
+      "format": "Research paper",
+      "resource_url": "https://arxiv.org/abs/1706.03762",
+      "category": "research",
+      "subcategory": "Landmark papers",
+      "topics": [
+        "AI research",
+        "LLMs",
+        "NLP"
+      ],
+      "objectives": [
+        "How the Transformer replaces recurrence and convolution with attention",
+        "Why it trains faster and parallelises better than earlier models",
+        "How it performs on translation and English parsing"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/1706.03762"
+      ],
+      "content_type": "article"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "roadmap-sh-prompt-engineering",
+      "title": "Prompt & Context Engineering Roadmap",
+      "author_or_provider": "roadmap.sh",
+      "summary": "A community-made, step-by-step roadmap for learning prompt and context engineering, with linked projects.",
+      "difficulty": "beginner",
+      "format": "Roadmap",
+      "resource_url": "https://roadmap.sh/prompt-engineering",
+      "category": "prompting",
+      "subcategory": "Guides & roadmaps",
+      "topics": [
+        "Prompt engineering"
+      ],
+      "sources": [
+        "https://roadmap.sh/prompt-engineering"
+      ],
+      "content_type": "article",
+      "image_url": "https://roadmap.sh/og/roadmap/prompt-engineering"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "roadmap-sh-machine-learning",
+      "title": "Machine Learning Roadmap",
+      "author_or_provider": "roadmap.sh",
+      "summary": "A community-made, step-by-step roadmap for becoming a machine learning engineer.",
+      "difficulty": "beginner",
+      "format": "Roadmap",
+      "resource_url": "https://roadmap.sh/machine-learning",
+      "category": "machine-learning",
+      "subcategory": "Roadmaps",
+      "topics": [
+        "Machine learning"
+      ],
+      "sources": [
+        "https://roadmap.sh/machine-learning"
+      ],
+      "content_type": "article",
+      "image_url": "https://roadmap.sh/og/roadmap/machine-learning"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "roadmap-sh-ai-agents",
+      "title": "AI Agents Roadmap",
+      "author_or_provider": "roadmap.sh",
+      "summary": "A community-made, step-by-step roadmap for designing, building and shipping AI agents.",
+      "difficulty": "intermediate",
+      "format": "Roadmap",
+      "resource_url": "https://roadmap.sh/ai-agents",
+      "category": "agents",
+      "subcategory": "Agent concepts",
+      "topics": [
+        "AI agents"
+      ],
+      "sources": [
+        "https://roadmap.sh/ai-agents"
+      ],
+      "content_type": "article",
+      "image_url": "https://roadmap.sh/og/roadmap/ai-agents"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "duration": null,
+      "slug": "microsoft-azure-ai-fundamentals-certification",
+      "title": "Microsoft Certified: Azure AI Fundamentals (AI-901)",
+      "author_or_provider": "Microsoft",
+      "summary": "Microsoft's entry-level AI certification, earned by passing exam AI-901 on AI workloads, machine learning, vision, language and generative AI on Azure.",
+      "difficulty": "beginner",
+      "format": "Certification",
+      "resource_url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/",
+      "category": "fundamentals",
+      "subcategory": "Certifications",
+      "topics": [
+        "AI fundamentals",
+        "Machine learning"
+      ],
+      "objectives": [
+        "AI workloads and considerations",
+        "Machine learning principles on Azure",
+        "Computer vision, NLP and generative AI workloads on Azure"
+      ],
+      "prerequisites": [
+        "Conceptual knowledge of AI solutions in Azure",
+        "Python syntax and familiarity with Azure resources"
+      ],
+      "certificate": "Microsoft Certified badge; exam price varies by country",
+      "sources": [
+        "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/"
+      ],
+      "content_type": "article"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": false,
+      "duration": "90-minute exam",
+      "slug": "aws-certified-ai-practitioner",
+      "title": "AWS Certified AI Practitioner",
+      "author_or_provider": "Amazon Web Services",
+      "summary": "A foundational AWS exam (65 questions, 90 minutes) on AI, machine learning and generative AI concepts and AWS AI services.",
+      "difficulty": "beginner",
+      "format": "Certification",
+      "resource_url": "https://aws.amazon.com/certification/certified-ai-practitioner/",
+      "category": "fundamentals",
+      "subcategory": "Certifications",
+      "topics": [
+        "AI fundamentals",
+        "Generative AI"
+      ],
+      "objectives": [
+        "Foundational AI, ML and generative AI concepts",
+        "Their use cases on AWS",
+        "AWS AI services"
+      ],
+      "certificate": "Credential valid 3 years; exam fee 100 USD",
+      "hands_on": "Optional prep labs (AWS Builder Labs, Cloud Quest, SimuLearn)",
+      "sources": [
+        "https://aws.amazon.com/certification/certified-ai-practitioner/"
+      ],
+      "content_type": "article"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "hugging-face-lerobot-docs",
+      "title": "LeRobot documentation",
+      "author_or_provider": "Hugging Face",
+      "summary": "Documentation for LeRobot, Hugging Face's Python library for real-world robot learning: datasets, imitation-learning policies, simulation and deployment.",
+      "difficulty": "intermediate",
+      "format": "Documentation",
+      "resource_url": "https://huggingface.co/docs/lerobot",
+      "category": "robotics",
+      "subcategory": "Robot learning",
+      "topics": [
+        "Robotics",
+        "Machine learning"
+      ],
+      "objectives": [
+        "Teleoperate, record, train and deploy robot policies",
+        "Load, stream and visualise robot datasets from the Hub",
+        "Choose a policy and hardware that fit your GPU"
+      ],
+      "hands_on": "Imitation-learning tutorial and free Colab notebooks; works without a robot in simulation",
+      "sources": [
+        "https://huggingface.co/docs/lerobot"
+      ],
+      "content_type": "article",
+      "image_url": "https://cdn-thumbnails.huggingface.co/social-thumbnails/docs/lerobot/index.png"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "is_free": true,
+      "duration": null,
+      "slug": "modern-robotics-video-lectures",
+      "title": "Modern Robotics video lectures",
+      "author_or_provider": "Northwestern University (Kevin M. Lynch, Frank C. Park)",
+      "summary": "Video supplements to the Modern Robotics textbook, covering robot motion from configuration space and rigid-body motion to kinematics, dynamics and control.",
+      "difficulty": "intermediate",
+      "format": "Video series",
+      "resource_url": "https://modernrobotics.northwestern.edu/",
+      "category": "robotics",
+      "subcategory": "Robot motion",
+      "topics": [
+        "Robotics"
+      ],
+      "objectives": [
+        "Represent positions, velocities and forces in 3D",
+        "Understand configuration space and rigid-body motion",
+        "Apply these ideas to kinematics, dynamics and control"
+      ],
+      "sources": [
+        "https://modernrobotics.northwestern.edu/"
+      ],
+      "content_type": "video"
+    },
+    {
+      "status": "draft",
+      "featured": false,
+      "sort_order": 900,
+      "slug": "karpathy-nanogpt",
+      "title": "nanoGPT",
+      "author_or_provider": "Andrej Karpathy",
+      "summary": "Draft: the README now marks this repository as deprecated in favour of nanochat. Review nanochat before publishing either.",
+      "difficulty": "intermediate",
+      "format": "Hands-on project",
+      "resource_url": "https://github.com/karpathy/nanoGPT",
+      "category": "llms",
+      "topics": [
+        "LLMs"
+      ],
+      "sources": [
+        "https://github.com/karpathy/nanoGPT"
+      ],
+      "is_free": true,
+      "content_type": "hands-on"
+    },
+    {
+      "status": "draft",
+      "featured": false,
+      "sort_order": 900,
+      "slug": "distill-pub",
+      "title": "Distill",
+      "author_or_provider": "Distill",
+      "summary": "Draft: a peer-reviewed journal of machine learning explainers; its own notice says it has been on hiatus since 2021 (latest articles September 2021).",
+      "difficulty": "intermediate",
+      "format": "Research journal",
+      "resource_url": "https://distill.pub/",
+      "category": "research",
+      "topics": [
+        "AI research"
+      ],
+      "sources": [
+        "https://distill.pub/"
+      ],
+      "is_free": true,
+      "content_type": "article"
+    },
+    {
+      "slug": "3blue1brown-what-is-a-neural-network",
+      "title": "But what is a neural network?",
+      "author_or_provider": "3Blue1Brown",
+      "summary": "What neurons are, why networks have layers, and the maths underneath, explained visually. Chapter 1 of 3Blue1Brown's deep learning series.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "19 min",
+      "resource_url": "https://www.youtube.com/watch?v=aircAruvnKk",
+      "is_free": true,
+      "topics": [
+        "Deep learning",
+        "AI fundamentals"
+      ],
+      "featured": true,
+      "sort_order": 910,
+      "category": "deep-learning",
+      "subcategory": "Video explainers",
+      "sources": [
+        "https://www.youtube.com/watch?v=aircAruvnKk"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "aircAruvnKk",
+      "image_url": "https://i.ytimg.com/vi/aircAruvnKk/hqdefault.jpg"
+    },
+    {
+      "slug": "3blue1brown-gradient-descent",
+      "title": "Gradient descent, how neural networks learn",
+      "author_or_provider": "3Blue1Brown",
+      "summary": "How a neural network learns: cost functions and gradient descent, explained visually. Chapter 2 of 3Blue1Brown's deep learning series.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "21 min",
+      "resource_url": "https://www.youtube.com/watch?v=IHZwWFHWa-w",
+      "is_free": true,
+      "topics": [
+        "Deep learning"
+      ],
+      "featured": false,
+      "sort_order": 920,
+      "category": "deep-learning",
+      "subcategory": "Video explainers",
+      "sources": [
+        "https://www.youtube.com/watch?v=IHZwWFHWa-w"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "IHZwWFHWa-w",
+      "image_url": "https://i.ytimg.com/vi/IHZwWFHWa-w/hqdefault.jpg"
+    },
+    {
+      "slug": "3blue1brown-backpropagation-intuitively",
+      "title": "Backpropagation, intuitively",
+      "author_or_provider": "3Blue1Brown",
+      "summary": "What actually happens inside a neural network as it learns: an intuitive, visual walk through backpropagation. Chapter 3 of 3Blue1Brown's deep learning series.",
+      "difficulty": "intermediate",
+      "format": "Video",
+      "duration": "13 min",
+      "resource_url": "https://www.youtube.com/watch?v=Ilg3gGewQ5U",
+      "is_free": true,
+      "topics": [
+        "Deep learning"
+      ],
+      "featured": false,
+      "sort_order": 930,
+      "category": "deep-learning",
+      "subcategory": "Video explainers",
+      "sources": [
+        "https://www.youtube.com/watch?v=Ilg3gGewQ5U"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "Ilg3gGewQ5U",
+      "image_url": "https://i.ytimg.com/vi/Ilg3gGewQ5U/hqdefault.jpg"
+    },
+    {
+      "slug": "3blue1brown-transformers-the-tech-behind-llms",
+      "title": "Transformers, the tech behind LLMs",
+      "author_or_provider": "3Blue1Brown",
+      "summary": "How large language models work, visualising how data flows through a transformer. Chapter 5 of 3Blue1Brown's deep learning series.",
+      "difficulty": "intermediate",
+      "format": "Video",
+      "duration": "27 min",
+      "resource_url": "https://www.youtube.com/watch?v=wjZofJX0v4M",
+      "is_free": true,
+      "topics": [
+        "LLMs",
+        "Deep learning"
+      ],
+      "featured": false,
+      "sort_order": 940,
+      "category": "llms",
+      "subcategory": "How LLMs work",
+      "sources": [
+        "https://www.youtube.com/watch?v=wjZofJX0v4M"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "wjZofJX0v4M",
+      "image_url": "https://i.ytimg.com/vi/wjZofJX0v4M/hqdefault.jpg"
+    },
+    {
+      "slug": "3blue1brown-attention-in-transformers",
+      "title": "Attention in transformers, step-by-step",
+      "author_or_provider": "3Blue1Brown",
+      "summary": "Attention, the key mechanism inside transformers and LLMs, explained step by step with visuals. Chapter 6 of 3Blue1Brown's deep learning series.",
+      "difficulty": "intermediate",
+      "format": "Video",
+      "duration": "26 min",
+      "resource_url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+      "is_free": true,
+      "topics": [
+        "LLMs",
+        "Deep learning"
+      ],
+      "featured": false,
+      "sort_order": 950,
+      "category": "llms",
+      "subcategory": "How LLMs work",
+      "sources": [
+        "https://www.youtube.com/watch?v=eMlx5fFNoYc"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "eMlx5fFNoYc",
+      "image_url": "https://i.ytimg.com/vi/eMlx5fFNoYc/hqdefault.jpg"
+    },
+    {
+      "slug": "karpathy-intro-to-large-language-models",
+      "title": "[1hr Talk] Intro to Large Language Models",
+      "author_or_provider": "Andrej Karpathy",
+      "summary": "Andrej Karpathy's one-hour, general-audience introduction to large language models: what they are, where they are heading, the operating-system analogy and their security challenges.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "60 min",
+      "resource_url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+      "is_free": true,
+      "topics": [
+        "LLMs",
+        "Generative AI"
+      ],
+      "featured": true,
+      "sort_order": 960,
+      "category": "llms",
+      "subcategory": "How LLMs work",
+      "sources": [
+        "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "zjkBMFhNj_g",
+      "image_url": "https://i.ytimg.com/vi/zjkBMFhNj_g/hqdefault.jpg"
+    },
+    {
+      "slug": "karpathy-deep-dive-into-llms-like-chatgpt",
+      "title": "Deep Dive into LLMs like ChatGPT",
+      "author_or_provider": "Andrej Karpathy",
+      "summary": "A general-audience deep dive into the technology behind ChatGPT: the full training stack, mental models for how LLMs behave, and how to use them well in practice.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "3 h 31 min",
+      "resource_url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+      "is_free": true,
+      "topics": [
+        "LLMs",
+        "Generative AI"
+      ],
+      "featured": false,
+      "sort_order": 970,
+      "category": "llms",
+      "subcategory": "How LLMs work",
+      "sources": [
+        "https://www.youtube.com/watch?v=7xTGNNLPyMI"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "7xTGNNLPyMI",
+      "image_url": "https://i.ytimg.com/vi/7xTGNNLPyMI/hqdefault.jpg"
+    },
+    {
+      "slug": "karpathy-how-i-use-llms",
+      "title": "How I use LLMs",
+      "author_or_provider": "Andrej Karpathy",
+      "summary": "A practical, example-driven walkthrough of the ways Andrej Karpathy uses LLMs and their growing list of features in his own work and life.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "2 h 11 min",
+      "resource_url": "https://www.youtube.com/watch?v=EWvNQjAaOHw",
+      "is_free": true,
+      "topics": [
+        "Generative AI",
+        "AI productivity"
+      ],
+      "featured": false,
+      "sort_order": 980,
+      "category": "generative-ai",
+      "subcategory": "Using AI assistants",
+      "sources": [
+        "https://www.youtube.com/watch?v=EWvNQjAaOHw"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "EWvNQjAaOHw",
+      "image_url": "https://i.ytimg.com/vi/EWvNQjAaOHw/hqdefault.jpg"
+    },
+    {
+      "slug": "statquest-essential-main-ideas-of-neural-networks",
+      "title": "The Essential Main Ideas of Neural Networks",
+      "author_or_provider": "StatQuest with Josh Starmer",
+      "summary": "StatQuest's step-by-step breakdown of how a neural network works, using simple maths that stays true to the real algorithm.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "19 min",
+      "resource_url": "https://www.youtube.com/watch?v=CqOfi41LfDw",
+      "is_free": true,
+      "topics": [
+        "Machine learning",
+        "Deep learning"
+      ],
+      "featured": false,
+      "sort_order": 990,
+      "category": "machine-learning",
+      "subcategory": "Foundations",
+      "sources": [
+        "https://www.youtube.com/watch?v=CqOfi41LfDw"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "CqOfi41LfDw",
+      "image_url": "https://i.ytimg.com/vi/CqOfi41LfDw/hqdefault.jpg"
+    },
+    {
+      "slug": "andrew-ng-opportunities-in-ai-2023",
+      "title": "Andrew Ng: Opportunities in AI - 2023",
+      "author_or_provider": "Stanford Online",
+      "summary": "Andrew Ng at Stanford (July 2023) on trends in AI tools, supervised learning and generative AI, AI adoption, building AI startups, and risks and social impact.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "37 min",
+      "resource_url": "https://www.youtube.com/watch?v=5p248yoa3oE",
+      "is_free": true,
+      "topics": [
+        "AI for business",
+        "Generative AI"
+      ],
+      "featured": false,
+      "sort_order": 1000,
+      "category": "business",
+      "subcategory": "AI strategy",
+      "sources": [
+        "https://www.youtube.com/watch?v=5p248yoa3oE"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "5p248yoa3oE",
+      "image_url": "https://i.ytimg.com/vi/5p248yoa3oE/hqdefault.jpg"
+    },
+    {
+      "slug": "anthropic-tips-for-building-ai-agents",
+      "title": "Tips for building AI agents",
+      "author_or_provider": "Anthropic",
+      "summary": "Anthropic's Barry Zhang, Erik and Alex Albert discuss what AI agents can do, common pitfalls to avoid, and how to prepare for what comes next.",
+      "difficulty": "intermediate",
+      "format": "Video",
+      "duration": "18 min",
+      "resource_url": "https://www.youtube.com/watch?v=LP5OCa20Zpg",
+      "is_free": true,
+      "topics": [
+        "AI agents"
+      ],
+      "featured": false,
+      "sort_order": 1010,
+      "category": "agents",
+      "subcategory": "Agent concepts",
+      "sources": [
+        "https://www.youtube.com/watch?v=LP5OCa20Zpg"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "LP5OCa20Zpg",
+      "image_url": "https://i.ytimg.com/vi/LP5OCa20Zpg/hqdefault.jpg"
+    },
+    {
+      "slug": "ibm-what-are-ai-agents",
+      "title": "What are AI Agents?",
+      "author_or_provider": "IBM Technology",
+      "summary": "IBM's Maya Murad on how AI agents evolved from standalone models and the role they now play in AI systems.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "12 min",
+      "resource_url": "https://www.youtube.com/watch?v=F8NKVhkZZWI",
+      "is_free": true,
+      "topics": [
+        "AI agents",
+        "AI fundamentals"
+      ],
+      "featured": false,
+      "sort_order": 1020,
+      "category": "agents",
+      "subcategory": "Agent concepts",
+      "sources": [
+        "https://www.youtube.com/watch?v=F8NKVhkZZWI"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "F8NKVhkZZWI",
+      "image_url": "https://i.ytimg.com/vi/F8NKVhkZZWI/hqdefault.jpg"
+    },
+    {
+      "slug": "google-cloud-introduction-to-large-language-models",
+      "title": "Introduction to large language models",
+      "author_or_provider": "Google Cloud Tech",
+      "summary": "Google Cloud's introduction to large language models: what they are, their use cases, prompt tuning, and Google's tools for building with generative AI.",
+      "difficulty": "beginner",
+      "format": "Video",
+      "duration": "16 min",
+      "resource_url": "https://www.youtube.com/watch?v=zizonToFXDs",
+      "is_free": true,
+      "topics": [
+        "LLMs",
+        "Generative AI"
+      ],
+      "featured": false,
+      "sort_order": 1030,
+      "category": "llms",
+      "subcategory": "How LLMs work",
+      "sources": [
+        "https://www.youtube.com/watch?v=zizonToFXDs"
+      ],
+      "verified_at": "2026-11-28",
+      "content_type": "video",
+      "video_id": "zizonToFXDs",
+      "image_url": "https://i.ytimg.com/vi/zizonToFXDs/hqdefault.jpg"
+    }
+  ]
+}

@@ -13,9 +13,9 @@ import {
   PageHeader,
   StatusBadge,
   useAsync,
-  useDebounced,
 } from "./ui";
 import type { Nav } from "./AdminApp";
+import { useListScroll, useListState, useSearchText } from "./list-state";
 import { BulkEditor, BulkHistory, type Cat } from "./BulkTools";
 
 const SELECTION_KEY = "tryaitools-admin-tool-selection";
@@ -38,20 +38,19 @@ type Row = {
 type List = { items: Row[]; total: number; page: number; pageSize: number };
 type Cats = { items: Cat[] };
 
-export function ToolsList({
-  nav,
-  initial,
-}: {
-  nav: Nav;
-  initial: { status?: string | undefined; review?: string | undefined };
-}) {
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState(initial.status ?? "");
-  const [review, setReview] = useState(initial.review === "1");
-  const [category, setCategory] = useState("");
-  const [indexing, setIndexing] = useState("");
-  const [reviewStatus, setReviewStatus] = useState("");
-  const [subcategory, setSubcategory] = useState("");
+export function ToolsList({ nav }: { nav: Nav }) {
+  // Search, filters and page live in the URL (list-state.tsx): they survive opening a tool, Back/Forward and refresh.
+  const ls = useListState();
+  const [q, setQ, clearQ] = useSearchText();
+  const dq = ls.get("q");
+  const status = ls.get("status");
+  const review = ls.get("review") === "1";
+  const category = ls.get("category");
+  const indexing = ls.get("indexing");
+  const reviewStatus = ls.get("review_status");
+  const subcategory = ls.get("subcategory");
+  const page = Math.max(1, Number(ls.get("page") || 1));
+  const setPage = (n: number) => ls.set({ page: n > 1 ? String(n) : "" });
   // the selection survives paging and filter changes; "select all matching" loads every matching slug from the server
   // Kept for this browser tab (sessionStorage), so a refresh does not lose a large selection. Storage may be blocked
   // (private mode, policies): then the selection simply lives in memory.
@@ -103,10 +102,6 @@ export function ToolsList({
     stopped: string | null;
     errors: { slug: string; message: string }[];
   } | null>(null);
-  const [page, setPage] = useState(1);
-  const dq = useDebounced(q);
-  useEffect(() => setPage(1), [dq, status, review, category, indexing, reviewStatus, subcategory]);
-  useEffect(() => setSubcategory(""), [category]);
   const cats = useAsync(() => api.get<Cats>("categories"), []);
   const filters = {
     q: dq,
@@ -122,16 +117,20 @@ export function ToolsList({
     [dq, status, review, category, indexing, reviewStatus, subcategory, page],
   );
   const d = list.data;
+  useListScroll("tools", !!d);
   const pages = d ? Math.max(1, Math.ceil(d.total / d.pageSize)) : 1;
   const filtered = !!(q || status || review || category || indexing || reviewStatus || subcategory);
   const clear = () => {
-    setQ("");
-    setStatus("");
-    setReview(false);
-    setCategory("");
-    setIndexing("");
-    setReviewStatus("");
-    setSubcategory("");
+    clearQ();
+    ls.set({
+      q: "",
+      status: "",
+      review: "",
+      category: "",
+      indexing: "",
+      review_status: "",
+      subcategory: "",
+    });
   };
   const pageSlugs = d?.items.map((r) => r.slug) ?? [];
   const allOnPage = pageSlugs.length > 0 && pageSlugs.every((s) => selected.has(s));
@@ -232,7 +231,7 @@ export function ToolsList({
           Status
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => ls.set({ status: e.target.value })}
             className={`${inputCls} mt-1 font-normal`}
           >
             <option value="">All</option>
@@ -246,7 +245,7 @@ export function ToolsList({
           Category
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => ls.set({ category: e.target.value, subcategory: "" })}
             className={`${inputCls} mt-1 font-normal`}
           >
             <option value="">All</option>
@@ -261,7 +260,7 @@ export function ToolsList({
           Indexing
           <select
             value={indexing}
-            onChange={(e) => setIndexing(e.target.value)}
+            onChange={(e) => ls.set({ indexing: e.target.value })}
             className={`${inputCls} mt-1 font-normal`}
           >
             <option value="">All</option>
@@ -273,7 +272,7 @@ export function ToolsList({
           Review
           <select
             value={reviewStatus}
-            onChange={(e) => setReviewStatus(e.target.value)}
+            onChange={(e) => ls.set({ review_status: e.target.value })}
             className={`${inputCls} mt-1 font-normal`}
           >
             <option value="">All</option>
@@ -288,7 +287,7 @@ export function ToolsList({
             Subcategory
             <select
               value={subcategory}
-              onChange={(e) => setSubcategory(e.target.value)}
+              onChange={(e) => ls.set({ subcategory: e.target.value })}
               className={`${inputCls} mt-1 font-normal`}
             >
               <option value="">All</option>
@@ -301,7 +300,11 @@ export function ToolsList({
           </label>
         )}
         <label className="flex items-center gap-2 pb-2 text-sm font-semibold">
-          <input type="checkbox" checked={review} onChange={(e) => setReview(e.target.checked)} />{" "}
+          <input
+            type="checkbox"
+            checked={review}
+            onChange={(e) => ls.set({ review: e.target.checked ? "1" : "" })}
+          />{" "}
           Flagged only
         </label>
         {filtered && (
@@ -525,7 +528,7 @@ export function ToolsList({
               type="button"
               className={btnGhost}
               disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
+              onClick={() => setPage(page - 1)}
             >
               Previous
             </button>
@@ -536,7 +539,7 @@ export function ToolsList({
               type="button"
               className={btnGhost}
               disabled={page >= pages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => setPage(page + 1)}
             >
               Next
             </button>

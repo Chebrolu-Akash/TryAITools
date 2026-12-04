@@ -3,6 +3,12 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/site/CategoryIcon";
+import { CategoryPicksStrip } from "@/components/site/CategoryPicksStrip";
+import {
+  DirectoryNavMobile,
+  DirectorySidebar,
+  toolCategoryNav,
+} from "@/components/site/DirectoryNav";
 import { Page } from "@/components/site/Layout";
 import { ToolCard } from "@/components/site/ToolCard";
 import { ToolSearchInput } from "@/components/site/ToolSearchInput";
@@ -19,6 +25,7 @@ import {
   type PricingFilter,
 } from "@/lib/pricing";
 import { dropAI, shortName } from "@/lib/tool-utils";
+import { SectionAtmosphere } from "@/components/site/HeroDecor";
 
 /** JSON for a <script type="application/ld+json">: "<" escaped so no value can close the script element. */
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
@@ -167,56 +174,23 @@ function CategoryPage() {
   const scope = shortName(sub || category.name);
   // distinct tools (a tool listed on several category pages counts once)
   const total = totalTools ?? categories.reduce((s, c) => s + c.toolCount, 0);
+  const nav = toolCategoryNav(categories, total);
   return (
     <Page>
       {/* Phones and tablets keep the full-width header band; from lg the page gets the category sidebar and the
           heading becomes a box beside it. One heading block either way (one h1). */}
       <div className="page-container lg:flex lg:items-start lg:gap-8 lg:pt-6">
-        <aside
-          aria-label="Categories"
-          className="hidden lg:sticky lg:top-24 lg:block lg:w-64 lg:shrink-0 lg:rounded-3xl lg:border lg:border-border lg:bg-secondary lg:p-3"
-        >
-          <p className="px-3 pb-2 pt-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Categories
-          </p>
-          <nav className="flex flex-col gap-0.5">
-            {[{ name: "All Categories", slug: "", toolCount: total }, ...categories].map((c) => {
-              const current = c.slug === category.slug;
-              return (
-                <a
-                  key={c.slug || "all"}
-                  href={c.slug ? `/categories/${c.slug}` : "/categories"}
-                  aria-current={current ? "page" : undefined}
-                  className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                    current
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground/80 hover:bg-accent hover:text-primary"
-                  }`}
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    {c.slug && <CategoryIcon slug={c.slug} className="h-4 w-4 opacity-80" />}
-                    <span className="truncate">{c.slug ? dropAI(c.name) : c.name}</span>
-                  </span>
-                  <span
-                    className={`text-xs ${current ? "text-primary-foreground/85" : "text-muted-foreground"}`}
-                  >
-                    {c.toolCount.toLocaleString()}
-                  </span>
-                </a>
-              );
-            })}
-          </nav>
-        </aside>
+        <DirectorySidebar title="Categories" items={nav} current={category.slug} />
 
         <div className="min-w-0 flex-1">
-          <section className="-mx-4 bg-hero px-4 pb-12 pt-14 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:border lg:border-primary/10 lg:bg-gradient-to-b lg:from-[#F6F5FF] lg:to-[#ECEAFF] lg:p-7">
-            <a href="/categories" className="text-sm font-medium text-primary lg:hidden">
-              ← All categories
-            </a>
+          <section className="relative isolate -mx-4 overflow-hidden bg-hero px-4 pb-12 pt-14 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:border lg:border-white/90 lg:p-7 lg:shadow-[0_24px_50px_-36px_rgb(60_50_190/0.45)]">
+            <div className="absolute inset-0 -z-10">
+              <SectionAtmosphere theme="tools" fade={false} />
+            </div>
             <nav aria-label="Breadcrumb" className="hidden lg:block">
               <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
                 <li>
-                  <a href="/" className="hover:text-primary">
+                  <a href="/tools" className="hover:text-primary">
                     AI Tools
                   </a>
                 </li>
@@ -276,23 +250,14 @@ function CategoryPage() {
               placeholder={`Search ${scope} tools…`}
             />
           </section>
+          <DirectoryNavMobile
+            title="Category"
+            items={nav}
+            current={category.slug}
+            className="mt-4"
+          />
           {!filtering && topPicks && topPicks.length > 0 && (
-            <section className="pt-8" aria-labelledby="top-picks">
-              <h2 id="top-picks" className="text-2xl font-bold">
-                Top picks
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Reviewed against each tool&apos;s official website.{" "}
-                <a href="/how-we-review" className="font-semibold text-primary hover:underline">
-                  How we review
-                </a>
-              </p>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {topPicks.map((t) => (
-                  <ToolCard key={t.slug} tool={t} />
-                ))}
-              </div>
-            </section>
+            <CategoryPicksStrip picks={topPicks} label={dropAI(category.name)} />
           )}
           <div className="pt-8">
             <h2 className="filter-heading">Subcategories</h2>
@@ -305,7 +270,7 @@ function CategoryPage() {
                   onClick={() =>
                     navigate({ search: (p: CategorySearch) => ({ ...p, sub: s || undefined }) })
                   }
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                  className={`h-10 rounded-full border px-3.5 py-1.5 text-sm xl:h-9 font-medium transition ${
                     sub === s
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card hover:border-primary/40"
@@ -336,7 +301,7 @@ function CategoryPage() {
                           replace: true,
                         })
                       }
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full xl:min-h-0 border px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         on
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-foreground/80 hover:border-primary/40"
@@ -359,7 +324,7 @@ function CategoryPage() {
             <p className="sr-only" aria-live="polite">
               {filtering ? `${list.length} matching tools` : ""}
             </p>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3 2xl:grid-cols-4">
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3 2xl:grid-cols-4">
               {list.map((t) => (
                 <ToolCard key={t.slug} tool={t} showCategory={false} />
               ))}

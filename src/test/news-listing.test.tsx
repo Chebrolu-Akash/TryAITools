@@ -50,31 +50,34 @@ const articleLinks = (el: Element) =>
     .filter((h) => /^\/news\/story-/.test(h));
 
 describe("AI News listing", () => {
-  it("first page: hero with a Read article link, then top stories, the grid and the river; every story once", () => {
-    const c = listing();
+  it("first page: top stories from Trending, then Latest with the whole page in order", () => {
+    const trending = stories(5).map((n) => ({
+      ...n,
+      slug: `hot-${n.slug}`,
+      title: `Hot ${n.title}`,
+    }));
+    const c = listing({ trending });
     const hero = c.querySelector('[aria-labelledby="top-story"]')!;
-    expect(hero.textContent).toContain("Story number 0");
+    expect(hero.textContent).toContain("Hot Story number 0");
     expect(hero.textContent).toContain("Read article");
-    expect(hero.querySelector('a[href="/news/story-0"]')).not.toBeNull();
-    expect(c.querySelector("#top-stories")).not.toBeNull();
-    expect(c.querySelector("#latest-heading")).not.toBeNull();
-    const shown = new Set(
-      [...c.querySelectorAll("article")]
-        .filter((a) => !a.closest("aside"))
-        .map((a) => a.querySelector("h2 a, h3 a")!.getAttribute("href")),
-    );
-    expect([...shown].sort()).toEqual(
-      Array.from({ length: 12 }, (_, i) => `/news/story-${i}`).sort(),
-    );
+    expect(hero.querySelector('a[href="/news/hot-story-0"]')).not.toBeNull();
+    const latest = c.querySelector("#latest-heading")!.closest("section")!;
+    // All 12 stories of the page, newest first, none taken away by the carousel.
+    expect(articleLinks(latest)).toEqual(Array.from({ length: 12 }, (_, i) => `/news/story-${i}`));
+    expect(c.querySelector("#trending-heading")).toBeNull();
     // Pagination keeps rel=next
     expect(c.querySelector('a[rel="next"]')!.getAttribute("href")).toBe("/news?page=2");
   });
 
-  it("an editor's pick becomes the hero", () => {
+  it("an editor's pick becomes the featured story and is not repeated in Latest", () => {
     const items = stories(12);
     items[5] = { ...items[5]!, featured: true };
-    const hero = listing({ items }).querySelector('[aria-labelledby="top-story"]')!;
+    const c = listing({ items, trending: [] });
+    const hero = c.querySelector('[aria-labelledby="top-story"]')!;
     expect(hero.textContent).toContain("Story number 5");
+    const latest = articleLinks(c.querySelector("#latest-heading")!.closest("section")!);
+    expect(latest).toHaveLength(11);
+    expect(latest).not.toContain("/news/story-5");
   });
 
   it("search results: no hero, a result count, a compact list and the query kept in the box", () => {
@@ -87,21 +90,32 @@ describe("AI News listing", () => {
     expect(clear.getAttribute("href")).toBe("/news");
   });
 
-  it("category page: active tab and sidebar entry, search scoped to the category", () => {
+  it("category page: one active category in the rail, search scoped to the category", () => {
     const c = listing({ category: "research" });
-    const active = [...c.querySelectorAll('a[aria-current="page"]')].map((a) =>
-      a.getAttribute("href"),
-    );
-    expect(active).toEqual(["/news/category/research", "/news/category/research"]);
+    // the rail (from lg) and the picker (below lg) each mark the same one category
+    for (const nav of [
+      c.querySelector('nav[aria-label="News categories"]'),
+      c.querySelector("details"),
+    ]) {
+      const active = [...nav!.querySelectorAll('a[aria-current="page"]')].map((a) =>
+        a.getAttribute("href"),
+      );
+      expect(active).toEqual(["/news/category/research"]);
+    }
     expect(c.querySelector('form[role="search"]')!.getAttribute("action")).toBe(
       "/news/category/research",
     );
     expect(c.querySelector("h1")!.textContent).toBe("Research — AI News");
+    // the shared centred section hero, like the Learning Hub's (search and newest-story line inside it)
+    const section = c.querySelector("section")!;
+    expect(c.querySelector("h1")!.parentElement!.className).toContain("text-center");
+    expect(section.querySelector('form[role="search"]')).not.toBeNull();
+    expect(section.textContent).toContain("Newest story");
   });
 
-  it("all seven category chips are present (original masthead)", () => {
+  it("all seven categories are in the rail", () => {
     const tabs = listing().querySelector('nav[aria-label="News categories"]')!;
-    expect([...tabs.querySelectorAll("a")].map((a) => a.textContent)).toEqual([
+    expect([...tabs.querySelectorAll("a span.break-words")].map((a) => a.textContent)).toEqual([
       "All news",
       "Model Releases",
       "Tool Launches",
@@ -127,10 +141,9 @@ describe("AI News listing", () => {
     ).toHaveLength(4);
   });
 
-  it("the sidebar lists trending, categories with real counts and latest updates not already on the page", () => {
+  it("categories with real counts in the rail; latest updates not already on the page after the stories", () => {
     const c = listing();
-    expect(c.querySelector("#trending-heading")).not.toBeNull();
-    const cats = c.querySelector('[aria-labelledby="categories-heading"]')!;
+    const cats = c.querySelector('nav[aria-label="News categories"]')!;
     expect(cats.textContent).toContain("Research18");
     const latest = c.querySelector('[aria-labelledby="latest-updates-heading"]')!;
     expect(latest.textContent).toContain("Earlier updates");

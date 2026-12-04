@@ -11,6 +11,8 @@ import {
   type PostForm,
 } from "./forms";
 import { MarkdownView } from "./MarkdownView";
+import { AutoReviewPanel, BlogAutomationPanel } from "./BlogAutomation";
+import { BLOG_CATEGORIES, SEARCH_INTENTS } from "@/lib/blog-auto/settings";
 import { ImageField } from "./SectionsView";
 import {
   Banner,
@@ -29,11 +31,11 @@ import {
   PageHeader,
   StatusBadge,
   useAsync,
-  useDebounced,
   useDirtyGuard,
   useToast,
 } from "./ui";
 import type { Nav } from "./AdminApp";
+import { useListScroll, useListState, useSearchText } from "./list-state";
 import type { PostRecord } from "./types";
 
 type Post = PostRecord;
@@ -73,21 +75,57 @@ const actionsFor = (s: string): PostAction[] =>
       : ["restore"];
 
 export function BlogList({ nav }: { nav: Nav }) {
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const dq = useDebounced(q);
-  useEffect(() => setPage(1), [dq, status]);
+  // Search, status and page live in the URL (list-state.tsx).
+  const ls = useListState();
+  const [q, setQ, clearQ] = useSearchText();
+  const dq = ls.get("q");
+  const status = ls.get("status");
+  const review = ls.get("review");
+  const tab = ls.get("tab") === "automation" ? "automation" : "posts";
+  const page = Math.max(1, Number(ls.get("page") || 1));
+  const setPage = (n: number) => ls.set({ page: n > 1 ? String(n) : "" });
   const list = useAsync(
     () =>
       api.get<{ items: Post[]; total: number; pageSize: number }>(
-        `blog${qs({ q: dq, status, page, pageSize: 25 })}`,
+        `blog${qs({ q: dq, status, review, page, pageSize: 25 })}`,
       ),
-    [dq, status, page],
+    [dq, status, review, page],
   );
   const d = list.data;
+  useListScroll("blog", !!d);
   const pages = d ? Math.max(1, Math.ceil(d.total / d.pageSize)) : 1;
-  const filtered = !!(q || status);
+  const filtered = !!(q || status || review);
+  const tabs = (
+    <div
+      role="tablist"
+      aria-label="Blog"
+      className="flex w-fit rounded-full border border-primary/20 p-0.5 text-sm"
+    >
+      {(["posts", "automation"] as const).map((t) => (
+        <button
+          key={t}
+          type="button"
+          role="tab"
+          aria-selected={tab === t}
+          onClick={() => ls.set({ tab: t === "posts" ? "" : t })}
+          className={`rounded-full px-3 py-1 font-semibold capitalize ${tab === t ? "bg-primary text-primary-foreground" : ""}`}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+  if (tab === "automation")
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title="Blog"
+          description="Automated research and drafting. Every draft waits for your review."
+        />
+        {tabs}
+        <BlogAutomationPanel />
+      </div>
+    );
   const newPost = (
     <button type="button" className={btnPrimary} onClick={() => nav({ view: "blog", new: "1" })}>
       <Plus className="h-4 w-4" /> New post
@@ -100,6 +138,7 @@ export function BlogList({ nav }: { nav: Nav }) {
         description="Markdown posts. New posts start as drafts and appear on the public Blog page once published."
         actions={newPost}
       />
+      {tabs}
       <div className="flex flex-wrap items-end gap-3 rounded-3xl border border-primary/10 bg-card p-4 shadow-card">
         <label className="min-w-[14rem] flex-1 text-sm font-semibold">
           Search
@@ -116,7 +155,7 @@ export function BlogList({ nav }: { nav: Nav }) {
           Status
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => ls.set({ status: e.target.value })}
             className={`${inputCls} mt-1 font-normal`}
           >
             <option value="">All</option>
@@ -125,13 +164,30 @@ export function BlogList({ nav }: { nav: Nav }) {
             <option value="archived">Archived</option>
           </select>
         </label>
+        <label className="text-sm font-semibold">
+          Review
+          <select
+            value={review}
+            onChange={(e) => ls.set({ review: e.target.value })}
+            className={`${inputCls} mt-1 font-normal`}
+          >
+            <option value="">All</option>
+            <option value="pending_review">Pending review</option>
+            <option value="needs_research">Needs research</option>
+            <option value="approved">Approved</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="rejected">Rejected</option>
+            <option value="auto">Automated</option>
+            <option value="manual">Written by hand</option>
+          </select>
+        </label>
         {filtered && (
           <button
             type="button"
             className={btnGhost}
             onClick={() => {
-              setQ("");
-              setStatus("");
+              clearQ();
+              ls.set({ q: "", status: "", review: "" });
             }}
           >
             Clear filters
@@ -188,7 +244,12 @@ export function BlogList({ nav }: { nav: Nav }) {
                   <tr key={p.id}>
                     <td className="px-4 py-3">
                       <div className="font-bold">{p.title}</div>
-                      <div className="text-xs text-muted-foreground">/{p.slug}</div>
+                      <div className="text-xs text-muted-foreground">
+                        /{p.slug}
+                        {p["origin"] === "auto" &&
+                          ` · automated · ${String(p["review_state"] ?? "").replace(/_/g, " ")}`}
+                        {p["scheduled_for"] ? ` · scheduled ${fmtDate(p["scheduled_for"])}` : ""}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={p.status} />
@@ -219,7 +280,7 @@ export function BlogList({ nav }: { nav: Nav }) {
               type="button"
               className={btnGhost}
               disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
+              onClick={() => setPage(page - 1)}
             >
               Previous
             </button>
@@ -230,7 +291,7 @@ export function BlogList({ nav }: { nav: Nav }) {
               type="button"
               className={btnGhost}
               disabled={page >= pages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => setPage(page + 1)}
             >
               Next
             </button>
@@ -504,7 +565,26 @@ export function PostEditor({ slug, nav }: { slug?: string | undefined; nav: Nav 
               To delete a published post, unpublish it first.
             </p>
           )}
+          {post["origin"] === "auto" && post.status === "draft" && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Automated draft: Publish works only after it is approved in the review panel below.
+            </p>
+          )}
         </section>
+      )}
+
+      {post && post["origin"] === "auto" && (
+        <AutoReviewPanel
+          post={post}
+          dirty={dirty}
+          onChange={(p) => {
+            setPost(p);
+            const f = postFormFromApi(p);
+            setForm(f);
+            setBase(f);
+            if (p.slug !== slug) nav({ view: "blog", slug: p.slug });
+          }}
+        />
       )}
 
       <section className={`${card} grid gap-4 sm:grid-cols-2`} aria-labelledby="pb-h">
@@ -687,6 +767,42 @@ export function PostEditor({ slug, nav }: { slug?: string | undefined; nav: Nav 
             />
           </Field>
         </div>
+        <Field label="Category" error={errors["category"]}>
+          <select
+            className={inputCls}
+            value={form.category}
+            onChange={(e) => set("category", e.target.value)}
+          >
+            <option value="">None</option>
+            {BLOG_CATEGORIES.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Main keyword" error={errors["main_keyword"]}>
+          <input
+            className={inputCls}
+            maxLength={120}
+            value={form.main_keyword}
+            onChange={(e) => set("main_keyword", e.target.value)}
+          />
+        </Field>
+        <Field label="Search intent" error={errors["search_intent"]}>
+          <select
+            className={inputCls}
+            value={form.search_intent}
+            onChange={(e) => set("search_intent", e.target.value)}
+          >
+            <option value="">None</option>
+            {SEARCH_INTENTS.map((s) => (
+              <option key={s} value={s} className="capitalize">
+                {s}
+              </option>
+            ))}
+          </select>
+        </Field>
         <div className="rounded-2xl border border-primary/10 bg-background p-4 text-sm sm:col-span-2">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
             Search result preview

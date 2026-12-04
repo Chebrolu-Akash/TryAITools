@@ -71,6 +71,9 @@ const course = (o: Record<string, unknown> = {}) => ({
   is_free: false,
   affiliate_url: "https://academy.example.com/p101?ref=tai",
   topics: ["Prompts"],
+  category: "prompting",
+  sources: ["https://academy.example.com/p101"],
+  verified_at: "2026-11-27",
   featured: true,
   sort_order: 0,
   indexing: "noindex",
@@ -169,10 +172,24 @@ describe("content sections", () => {
       });
       expect(blocked.status).toBe(422);
 
+      // an unverified entry (no sources or verification date) cannot be published either
+      const unverified = await call(
+        "PUT",
+        "courses/prompting-101",
+        updateOf(course({ sources: [], verified_at: "" }), noLink.json.item.updated_at),
+      );
+      expect(unverified.status).toBe(200);
+      const blocked2 = await call("POST", "courses/prompting-101/action", {
+        action: "publish",
+        updated_at: unverified.json.item.updated_at,
+      });
+      expect(blocked2.status).toBe(422);
+      expect(blocked2.json.error.message ?? JSON.stringify(blocked2.json)).toMatch(/source/);
+
       const fixed = await call(
         "PUT",
         "courses/prompting-101",
-        updateOf(course(), noLink.json.item.updated_at),
+        updateOf(course(), unverified.json.item.updated_at),
       );
       const pub = await call("POST", "courses/prompting-101/action", {
         action: "publish",

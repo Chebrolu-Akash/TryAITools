@@ -92,7 +92,11 @@ const previewCron = read("wrangler.news-cron.jsonc");
 if (previewCron)
   show(
     "AI News cron Worker, preview (wrangler.news-cron.jsonc)",
-    cronRows(previewCron, { name: "tryaitools-news-cron-preview", db: previewDb, label: "preview" }),
+    cronRows(previewCron, {
+      name: "tryaitools-news-cron-preview",
+      db: previewDb,
+      label: "preview",
+    }),
   );
 const prodCron = read("wrangler.news-cron.production.jsonc");
 if (prodCron)
@@ -103,6 +107,12 @@ if (prodCron)
       ok:
         prodDb?.database_name === PRODUCTION_DB_NAME &&
         (prodCron.d1_databases ?? []).every((d) => d.database_id !== previewDb?.database_id),
+    },
+    {
+      // Article-page fetching is approved for preview only (docs/ai-news.md, "Article pages").
+      name: "article-page fetching is off in production",
+      ok: prodCron.vars?.NEWS_ARTICLE_FETCH === undefined,
+      detail: prodCron.vars?.NEWS_ARTICLE_FETCH ?? "off",
     },
   ]);
 console.log(ok ? "\nALL CHECKS PASSED" : "\nSOME CHECKS FAILED");

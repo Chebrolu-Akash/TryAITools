@@ -112,6 +112,27 @@ if (cmd === "setup") {
       wrangler(["d1", "execute", "DB", "--file", resolve("db/import/out", f)], { capture: true });
     }
   }
+  // AI Agents directory seed (db/content/agents.json), only into an empty agents table.
+  const agents = JSON.parse(
+    wrangler(["d1", "execute", "DB", "--json", "--command", "SELECT count(*) AS n FROM agents"], {
+      capture: true,
+    }),
+  )[0].results[0].n;
+  if (agents === 0) {
+    const sql = resolve(".wrangler/agents-seed.sql"); // inside .wrangler, which is git-ignored
+    const g = spawnSync(process.execPath, ["scripts/db/agents-seed.mjs", "--out", sql], {
+      stdio: "inherit",
+    });
+    if (g.status !== 0) die("agents-seed failed", g.status ?? 1);
+    wrangler(["d1", "execute", "DB", "--file", sql], { capture: true });
+  } else console.log(`The local database already has ${agents} agents; agents seed skipped.`);
+  // AI Gadgets and Learning Hub content (db/content/gadgets.json, learning.json). Existing slugs are left untouched.
+  const content = resolve(".wrangler/content-seed.sql");
+  const c = spawnSync(process.execPath, ["scripts/db/content-seed.mjs", "--out", content], {
+    stdio: "inherit",
+  });
+  if (c.status !== 0) die("content-seed failed", c.status ?? 1);
+  wrangler(["d1", "execute", "DB", "--file", content], { capture: true });
   console.log("Local database ready. Next: bun scripts/db/local-admin.mjs start");
 } else if (cmd === "start") {
   // Miniflare directly (the local runtime Wrangler itself uses), because `wrangler dev` cannot proxy requests when
@@ -150,6 +171,11 @@ if (cmd === "setup") {
     "NEWS_MODEL",
     "NEWS_MAX_SOURCES_PER_RUN",
     "NEWS_MAX_SUMMARIES_PER_RUN",
+    // Blog automation (optional): Admin "Generate now" / "Run test" use the blog's own key; never the news key.
+    "BLOG_GEMINI_API_KEY",
+    "BLOG_MODEL",
+    "BLOG_WRITE_MODEL",
+    "BLOG_WRITE_FALLBACK_MODEL",
   ])
     if (vars[k]) env[k] = { type: "text", value: vars[k] };
   const mf = new Miniflare({

@@ -1,0 +1,2311 @@
+{
+  "_about": "AI Gadgets directory seed (migrations/0015). Every fact below was read on the maker's own page on verified_at; capabilities are the page's own feature names or close paraphrases; prices are the page's wording on that date (sale prices are labelled) and change often. No images: product photos need licensed uploads in Admin. Entries with \"status\": \"draft\" were researched but not verified well enough to publish (page unreadable, no AI wording or unclear status); the site never shows drafts. Applied to the LOCAL database by scripts/db/content-seed.mjs. Re-verified 2026-11-28: product-page URLs, regular/list prices only (null = see official site), key specs as the maker states them, and self-hosted copies of the makers' own product images (image_source_url records where each came from; migrations/0018). Retired (status archived): humane-ai-pin (discontinued), meta-ai-glasses (replaced by the three specific Meta glasses), enabot-ebo-max (no longer listed on the maker's site).",
+  "gadgets": [
+    {
+      "slug": "even-realities-g2",
+      "title": "Even G2",
+      "brand": "Even Realities",
+      "gadget_type": "smart-glasses",
+      "summary": "Everyday smart glasses with a discreet in-lens display for conversation help, live translation and a teleprompter.",
+      "capabilities": [
+        "Conversate: conversation assistance",
+        "Translate: real-time translation",
+        "Teleprompt",
+        "Even AI assistant"
+      ],
+      "use_cases": [
+        "Following conversations in another language",
+        "Presenting without notes",
+        "Hands-free information during the day"
+      ],
+      "price_text": "$599",
+      "official_url": "https://www.evenrealities.com/smart-glasses",
+      "availability": "available",
+      "sources": [
+        "https://www.evenrealities.com/smart-glasses",
+        "https://www.evenrealities.com/"
+      ],
+      "featured": true,
+      "sort_order": 10,
+      "subcategory": "Display glasses",
+      "specs": [
+        "Weight: 36 g",
+        "Water resistance: IP65",
+        "Charging case: Holds seven full charges",
+        "Camera: None (privacy by design)"
+      ],
+      "image_url": "/gadget-images/even-realities-g2.webp",
+      "image_source_url": "https://cdn.sanity.io/images/wfyhg2qw/production/fa29f360026bf5c4e080b217180e646d580402f3-1200x630.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "brilliant-labs-halo",
+      "title": "Halo",
+      "brand": "Brilliant Labs",
+      "gadget_type": "smart-glasses",
+      "summary": "Lightweight display glasses with Noa, an AI assistant you talk to in real time that can remember what it saw and heard.",
+      "capabilities": [
+        "Real-time conversations with the Noa assistant",
+        "Memory of what it saw, heard and said",
+        "On-device AI",
+        "AI models that run on your phone",
+        "Cloud-based AI agent"
+      ],
+      "use_cases": [
+        "Asking about what you are looking at",
+        "Recalling earlier conversations and moments",
+        "Hands-free AI help"
+      ],
+      "price_text": "$399",
+      "official_url": "https://brilliant.xyz/products/halo",
+      "availability": "available",
+      "sources": [
+        "https://brilliant.xyz/products/halo",
+        "https://brilliant.xyz/"
+      ],
+      "sort_order": 20,
+      "subcategory": "Display glasses",
+      "specs": [
+        "Weight: 40 g",
+        "Battery: Up to 14 hours"
+      ],
+      "image_url": "/gadget-images/brilliant-labs-halo.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0722/5190/0215/files/Halo_1.png?v=1753738731",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "rokid-ai-glasses-style",
+      "title": "Rokid AI Glasses Style",
+      "brand": "Rokid",
+      "gadget_type": "smart-glasses",
+      "summary": "Camera-equipped AI glasses without a display that answer questions, caption conversations and take photos without your phone.",
+      "capabilities": [
+        "AI assistant powered by GPT and Gemini",
+        "Live captions for work",
+        "Everyday AI help",
+        "Photos and questions without reaching for your phone"
+      ],
+      "use_cases": [
+        "Captioning meetings",
+        "Quick questions on the go",
+        "Hands-free photos"
+      ],
+      "price_text": "$399",
+      "official_url": "https://global.rokid.com/products/rokid-ai-glasses-style",
+      "availability": "available",
+      "sources": [
+        "https://global.rokid.com/products/rokid-ai-glasses-style",
+        "https://global.rokid.com/"
+      ],
+      "sort_order": 30,
+      "subcategory": "AI camera glasses",
+      "specs": [
+        "Camera: 12 MP Sony IMX681, video up to 3K at 30 fps",
+        "Chip: Snapdragon AR1, 2 GB RAM, 32 GB storage",
+        "Weight: 38.5 g without prescription lenses",
+        "Battery: Up to 12 hours typical use"
+      ],
+      "image_url": "/gadget-images/rokid-ai-glasses-style.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0628/5636/4211/files/002_bec55c7c-a573-496d-8894-64dfd966cede.jpg?v=1788761083",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "bee-frontier",
+      "title": "Bee Frontier",
+      "brand": "Bee",
+      "gadget_type": "wearables",
+      "summary": "A wearable AI that listens to your day and turns conversations into summaries, takeaways and suggested to-dos.",
+      "capabilities": [
+        "Advanced speech recognition",
+        "Search your conversations",
+        "Suggested to-dos from daily conversations",
+        "Personal patterns and insights",
+        "Drafts emails and events"
+      ],
+      "use_cases": [
+        "Remembering what was agreed in conversations",
+        "Capturing to-dos without typing",
+        "Reviewing your day"
+      ],
+      "price_text": null,
+      "official_url": "https://www.bee.computer/",
+      "availability": "available",
+      "sources": [
+        "https://www.bee.computer/"
+      ],
+      "featured": true,
+      "sort_order": 40,
+      "subcategory": "AI pendants & recorders",
+      "specs": [
+        "Battery: 7 days"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "plaud-note-pro",
+      "title": "Plaud Note Pro",
+      "brand": "Plaud",
+      "gadget_type": "productivity",
+      "summary": "A pocket AI voice recorder that captures meetings and calls and turns them into transcripts and summarised notes.",
+      "capabilities": [
+        "AI note taker",
+        "Captures and summarizes conversations",
+        "Automated AI notes",
+        "Plaud Agent"
+      ],
+      "use_cases": [
+        "Meeting and call notes",
+        "Interviews and lectures",
+        "Turning conversations into action items"
+      ],
+      "price_text": "$189",
+      "official_url": "https://www.plaud.ai/products/plaud-note-pro",
+      "availability": "available",
+      "sources": [
+        "https://www.plaud.ai/products/plaud-note-pro",
+        "https://www.plaud.ai/"
+      ],
+      "featured": true,
+      "sort_order": 50,
+      "subcategory": "AI voice recorders",
+      "specs": [
+        "Free plan: 300 transcription minutes a month",
+        "Pro plan: 1,200 transcription minutes a month"
+      ],
+      "image_url": "/gadget-images/plaud-note-pro.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0918/0171/5051/files/NotePro-_-2_fdc31980-a483-420d-b385-3723c698c9b7.png?v=1779783768",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "loona-deskmate",
+      "title": "Loona Petbot",
+      "brand": "KEYi Tech",
+      "gadget_type": "companion-robots",
+      "summary": "A desk companion that pairs with your iPhone and acts as an AI assistant that sees your context and works with your apps.",
+      "capabilities": [
+        "iPhone-powered AI",
+        "Understands your context",
+        "Works with your apps",
+        "No prompts needed"
+      ],
+      "use_cases": [
+        "A desk assistant during the workday",
+        "Hands-free help with phone apps"
+      ],
+      "price_text": null,
+      "official_url": "https://keyirobot.com/products/loona",
+      "availability": "available",
+      "sources": [
+        "https://keyirobot.com/products/loona",
+        "https://keyirobot.com/"
+      ],
+      "sort_order": 60,
+      "subcategory": "Home companions",
+      "specs": [
+        "Battery: About 2 hours of play, returns to its dock to recharge",
+        "Sensors: 3D ToF, RGB camera, accelerometer, gyroscope",
+        "Size: 8.3 × 6.8 × 6.8 in"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "enabot-ebo-max",
+      "title": "EBO Max",
+      "brand": "Enabot",
+      "gadget_type": "companion-robots",
+      "summary": "A home robot for family and pet monitoring that patrols the house, streams 4K video and acts as an AI companion.",
+      "capabilities": [
+        "Embodied AI",
+        "Adaptive AI companion",
+        "AI-powered security monitoring (Home Patrol)",
+        "4K vision"
+      ],
+      "use_cases": [
+        "Checking on pets and family remotely",
+        "Home security patrols",
+        "Companionship at home"
+      ],
+      "price_text": null,
+      "official_url": "https://www.enabot.com/",
+      "availability": "available",
+      "sources": [
+        "https://www.enabot.com/"
+      ],
+      "sort_order": 70,
+      "subcategory": "Home companion robots",
+      "status": "archived"
+    },
+    {
+      "slug": "elliq",
+      "title": "ElliQ",
+      "brand": "Intuition Robotics",
+      "gadget_type": "companion-robots",
+      "summary": "A voice-activated companion robot for older adults, with reminders, health tracking and insights for caregivers.",
+      "capabilities": [
+        "Voice-activated AI companion",
+        "Medication reminders",
+        "Health tracking",
+        "Actionable AI insights for caregivers"
+      ],
+      "use_cases": [
+        "Companionship for older adults living alone",
+        "Medication and wellness reminders",
+        "Keeping family caregivers informed"
+      ],
+      "price_text": "Subscription (see official site)",
+      "official_url": "https://elliq.com/",
+      "availability": "available",
+      "sources": [
+        "https://elliq.com/"
+      ],
+      "sort_order": 80,
+      "subcategory": "Companions for older adults",
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "eilik",
+      "title": "Eilik",
+      "brand": "Energize Lab",
+      "gadget_type": "companion-robots",
+      "summary": "A small desktop companion robot that reacts to touch, plays games and can hold generative-AI conversations.",
+      "capabilities": [
+        "Generative AI conversations",
+        "Emotional reactions to touch",
+        "AI Station"
+      ],
+      "use_cases": [
+        "A playful desk companion",
+        "Gifts for robot fans"
+      ],
+      "price_text": "$149.99",
+      "official_url": "https://store.energizelab.com/products/eilik",
+      "availability": "available",
+      "sources": [
+        "https://store.energizelab.com/products/eilik",
+        "https://energizelab.com/"
+      ],
+      "sort_order": 90,
+      "subcategory": "Desk robots",
+      "specs": [
+        "Size: 108 × 105 × 133 mm",
+        "Battery: 450 mAh, about 1.5 hours"
+      ],
+      "image_url": "/gadget-images/eilik.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0601/5349/5720/files/eilik_blue_new_first.png?v=1793693504",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "looi-robot",
+      "title": "LOOI Robot",
+      "brand": "TangibleFuture",
+      "gadget_type": "companion-robots",
+      "summary": "A desktop robot body that uses your smartphone as its face and brain, turning the phone into an AI companion.",
+      "capabilities": [
+        "AI companion that remembers shared moments",
+        "Voice, gesture and touch interaction",
+        "Reminders and games"
+      ],
+      "use_cases": [
+        "Giving an old phone a second life as a desk companion",
+        "Reminders and light entertainment"
+      ],
+      "price_text": "$259",
+      "official_url": "https://looirobot.com/products/looi-robot",
+      "availability": "available",
+      "sources": [
+        "https://looirobot.com/products/looi-robot",
+        "https://looirobot.com/"
+      ],
+      "sort_order": 100,
+      "subcategory": "Desk robots",
+      "specs": [
+        "Size: 110 × 98 × 110 mm",
+        "Weight: 400 g (0.88 lb)",
+        "Battery: 6000 mAh",
+        "Phone: Uses your smartphone as its face and brain"
+      ],
+      "image_url": "/gadget-images/looi-robot.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0704/8809/6981/files/ab359f7eac19567c73d9b58b6715be31.png?v=1773643379",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "miko-3",
+      "title": "Miko 3",
+      "brand": "Miko",
+      "gadget_type": "educational-robots",
+      "summary": "A learning and play robot for children with kid-safe AI conversations, educational content and parental controls.",
+      "capabilities": [
+        "Kid-safe AI",
+        "Responsible AI design",
+        "Learning and play content",
+        "Parental controls"
+      ],
+      "use_cases": [
+        "Screen-light learning for children",
+        "Interactive storytelling and games"
+      ],
+      "price_text": "$299",
+      "official_url": "https://miko.ai/products/miko-3",
+      "availability": "available",
+      "sources": [
+        "https://miko.ai/products/miko-3",
+        "https://miko.ai/"
+      ],
+      "featured": true,
+      "sort_order": 110,
+      "subcategory": "Kids' learning robots",
+      "image_url": "/gadget-images/miko-3.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0685/0383/0762/files/miko-red_1_88c13e0f-d894-4ab1-a7a9-d85d83f6ddad.png?v=1763631213",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "petoi-bittle-x-v2",
+      "title": "Bittle X V2",
+      "brand": "Petoi",
+      "gadget_type": "educational-robots",
+      "summary": "An open-source, programmable robot dog kit for learning coding, robotics and physical AI.",
+      "capabilities": [
+        "Physical AI platform",
+        "Robotics, IoT and AI research platform",
+        "Voice control"
+      ],
+      "use_cases": [
+        "STEM and robotics classes",
+        "Hobby AI and robotics projects",
+        "Research prototypes"
+      ],
+      "price_text": "From $319",
+      "official_url": "https://www.petoi.com/products/petoi-robot-dog-bittle-x-voice-controlled",
+      "availability": "available",
+      "sources": [
+        "https://www.petoi.com/products/petoi-robot-dog-bittle-x-voice-controlled",
+        "https://www.petoi.com/"
+      ],
+      "sort_order": 120,
+      "subcategory": "Coding robots",
+      "specs": [
+        "Assembly: About 60 minutes, no soldering",
+        "Voice: 35+ built-in voice commands, up to 10 custom",
+        "Ages: 10+"
+      ],
+      "image_url": "/gadget-images/petoi-bittle-x-v2.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0550/2015/9160/files/BittleBlackYellowcleanbg.jpg?v=1782525667",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "makeblock-mbot2",
+      "title": "mBot2",
+      "brand": "Makeblock",
+      "gadget_type": "educational-robots",
+      "summary": "A buildable coding robot for STEM education whose mBlock software adds image, pose and video recognition projects.",
+      "capabilities": [
+        "Machine-learning image, pose and video recognition (mBlock)",
+        "AI and IoT projects",
+        "AI interaction tutorials"
+      ],
+      "use_cases": [
+        "Classroom coding and robotics",
+        "First AI projects for students"
+      ],
+      "price_text": "$177.99",
+      "official_url": "https://www.makeblock.com/products/buy-mbot2",
+      "availability": "available",
+      "sources": [
+        "https://www.makeblock.com/products/buy-mbot2",
+        "https://www.makeblock.com/pages/mbot2-coding-robot"
+      ],
+      "sort_order": 130,
+      "subcategory": "Coding robots",
+      "image_url": "/gadget-images/makeblock-mbot2.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0070/5901/3716/files/mBot2_625x_progressive_webp_7ebf294e-d819-437c-b986-b8f81caa3023.webp?v=1766999460",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "curio-gabbo",
+      "title": "Gabbo (Gen 2)",
+      "brand": "Curio",
+      "gadget_type": "toys",
+      "summary": "An interactive AI plush toy for kids that talks and learns with them.",
+      "capabilities": [
+        "AI conversation for kids",
+        "Talks and learns"
+      ],
+      "use_cases": [
+        "Screen-free play and conversation for children"
+      ],
+      "price_text": "$150",
+      "official_url": "https://heycurio.com/products/v2/gabbo-gen-2",
+      "availability": "available",
+      "sources": [
+        "https://heycurio.com/products/v2/gabbo-gen-2",
+        "https://heycurio.com/"
+      ],
+      "sort_order": 140,
+      "subcategory": "AI plush toys",
+      "image_url": "/gadget-images/curio-gabbo.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0836/7934/7004/files/Conroy-Curio11-17-25-30.png?v=1763533003",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "unitree-go2",
+      "title": "Unitree Go2",
+      "brand": "Unitree Robotics",
+      "gadget_type": "robots",
+      "summary": "A quadruped robot dog with 3D LiDAR mapping and an advanced AI mode for intelligent detection, avoidance and interaction.",
+      "capabilities": [
+        "Advanced AI mode",
+        "Embodied intelligence",
+        "3D LiDAR mapping",
+        "Intelligent detection and avoidance",
+        "Intelligent interaction"
+      ],
+      "use_cases": [
+        "Robotics research and education",
+        "Following and patrolling",
+        "Developer projects (EDU version)"
+      ],
+      "price_text": "From $1,600",
+      "official_url": "https://www.unitree.com/go2",
+      "availability": "available",
+      "sources": [
+        "https://www.unitree.com/go2"
+      ],
+      "featured": true,
+      "sort_order": 150,
+      "subcategory": "Quadruped robots",
+      "specs": [
+        "Size (standing): 70 × 31 × 40 cm",
+        "Weight: About 15 kg",
+        "Connectivity: Wi-Fi 6, Bluetooth, 4G"
+      ],
+      "image_url": "/gadget-images/unitree-go2.webp",
+      "image_source_url": "https://www.unitree.com/images/e41651fe455e463bb25f1ef33ece3809_1920x1370.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "hoverair-x1-pro",
+      "title": "HOVERAir X1 PRO",
+      "brand": "HOVERAir",
+      "gadget_type": "drones",
+      "summary": "A palm-sized flying camera that follows you on its own, with AI-powered tracking and automated flight modes.",
+      "capabilities": [
+        "Auto Follow",
+        "AI-powered tracking (CoPilot Mode)",
+        "Predictive AI for precision tracking",
+        "Automated flight modes"
+      ],
+      "use_cases": [
+        "Hands-free vlogging and sports footage",
+        "Travel videos without a pilot"
+      ],
+      "price_text": null,
+      "official_url": "https://hoverair.com/pages/x1-pro-and-promax",
+      "availability": "available",
+      "sources": [
+        "https://hoverair.com/pages/x1-pro-and-promax",
+        "https://hoverair.com/"
+      ],
+      "sort_order": 160,
+      "subcategory": "Self-flying cameras",
+      "specs": [
+        "Video: 4K at up to 120 fps (PROMAX: 8K)",
+        "Photos: Up to 48 MP JPG/DNG",
+        "Top speed: 42 km/h (26 mph)",
+        "Field of view: 107°"
+      ],
+      "image_url": "/gadget-images/hoverair-x1-pro.webp",
+      "image_source_url": "https://hoverair.com/cdn/shop/files/hoverair_aqua_1.png?v=1754391991",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "skydio-x10",
+      "title": "Skydio X10",
+      "brand": "Skydio",
+      "gadget_type": "drones",
+      "summary": "An enterprise and public-safety drone piloted by onboard AI for data collection, including autonomous flight in the dark.",
+      "capabilities": [
+        "Onboard AI and Spatial AI Engine",
+        "AI flight assistance and obstacle avoidance",
+        "Subject tracking (Skydio Shadow)",
+        "NightSense autonomous flight in the dark"
+      ],
+      "use_cases": [
+        "Infrastructure inspection",
+        "Public-safety response",
+        "Data collection for enterprises"
+      ],
+      "price_text": "Contact sales",
+      "official_url": "https://www.skydio.com/x10",
+      "availability": "available",
+      "sources": [
+        "https://www.skydio.com/x10"
+      ],
+      "sort_order": 170,
+      "subcategory": "Enterprise drones",
+      "specs": [
+        "Narrow camera: 64 MP, f/1.8, 50° FOV",
+        "Telephoto: 48 MP, f/2.8, 13° FOV",
+        "Thermal: Radiometric 640 × 512",
+        "Wide camera: 1-inch 50 MP, 93° FOV"
+      ],
+      "image_url": "/gadget-images/skydio-x10.webp",
+      "image_source_url": "https://cdn.sanity.io/images/mgxz50fq/production-v3-red/6a6fef86c5dad572083363430f9a27971cc62a1a-2400x1300.png?w=1600&fit=max&auto=format",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "timekettle-w4-pro",
+      "title": "W4 Pro AI Interpreter Earbuds",
+      "brand": "Timekettle",
+      "gadget_type": "translators",
+      "summary": "Translation earbuds that interpret conversations in real time and can summarise notes after a meeting.",
+      "capabilities": [
+        "AI interpreter earbuds",
+        "Real-time translation",
+        "Post-meeting note summaries"
+      ],
+      "use_cases": [
+        "Conversations across languages",
+        "International meetings",
+        "Travel"
+      ],
+      "price_text": "$449",
+      "official_url": "https://www.timekettle.co/products/w4-pro-ai-interpreter-earbuds",
+      "availability": "available",
+      "sources": [
+        "https://www.timekettle.co/products/w4-pro-ai-interpreter-earbuds",
+        "https://www.timekettle.co/"
+      ],
+      "sort_order": 180,
+      "subcategory": "Translator earbuds",
+      "image_url": "/gadget-images/timekettle-w4-pro.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0090/3797/1519/files/W4_Pro_c5cb7474-d0f4-40cc-9108-f9a0afabaec5.jpg?v=1793764079",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "apple-airpods-pro-3",
+      "title": "AirPods Pro 3",
+      "brand": "Apple",
+      "gadget_type": "audio",
+      "summary": "Noise-cancelling earbuds with Live Translation and other features powered by Apple Intelligence.",
+      "capabilities": [
+        "Live Translation (Apple Intelligence)",
+        "Siri",
+        "Apple Intelligence Workout Buddy",
+        "Active Noise Cancellation"
+      ],
+      "use_cases": [
+        "Translating face-to-face conversations",
+        "Hands-free assistant",
+        "Workouts"
+      ],
+      "price_text": null,
+      "official_url": "https://www.apple.com/airpods-pro/",
+      "availability": "available",
+      "sources": [
+        "https://www.apple.com/airpods-pro/"
+      ],
+      "sort_order": 190,
+      "subcategory": "AI earbuds",
+      "specs": [
+        "Battery: Up to 8 hours listening with ANC",
+        "Water resistance: IP57",
+        "Health: Heart-rate sensing",
+        "Translation: Live Translation (select languages and regions)"
+      ],
+      "image_url": "/gadget-images/apple-airpods-pro-3.webp",
+      "image_source_url": "https://www.apple.com/v/airpods-pro/t/images/meta/og__c0ceegchesom_overview.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "roborock-saros-20",
+      "title": "Saros 20",
+      "brand": "Roborock",
+      "gadget_type": "home-robots",
+      "summary": "A robot vacuum and mop whose StarSight system recognises obstacles such as cables and pet waste.",
+      "capabilities": [
+        "Enhanced obstacle recognition (StarSight Autonomous System 2.0)",
+        "Recognises cables and pets",
+        "Autonomous navigation"
+      ],
+      "use_cases": [
+        "Hands-free floor cleaning",
+        "Homes with pets and cables on the floor"
+      ],
+      "price_text": null,
+      "official_url": "https://us.roborock.com/pages/roborock-saros-20",
+      "availability": "available",
+      "sources": [
+        "https://us.roborock.com/pages/roborock-saros-20",
+        "https://us.roborock.com/"
+      ],
+      "sort_order": 200,
+      "subcategory": "Robot vacuums",
+      "specs": [
+        "Thresholds: Crosses double-layer thresholds up to 3.46 in",
+        "Mop washing: 212 °F hot-water mop washing",
+        "Low clearance: Navigates under furniture down to 3.13 in"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "nvidia-dgx-spark",
+      "title": "NVIDIA DGX Spark",
+      "brand": "NVIDIA",
+      "gadget_type": "ai-pcs",
+      "summary": "A desktop personal AI supercomputer built on the Grace Blackwell GB10 Superchip for running and fine-tuning AI models locally.",
+      "capabilities": [
+        "Local agentic AI",
+        "Fine-tune models up to 70 billion parameters",
+        "Inference with models up to 200 billion parameters",
+        "NVIDIA NIM microservices"
+      ],
+      "use_cases": [
+        "Developing AI applications locally",
+        "Fine-tuning and testing models",
+        "Running private AI agents"
+      ],
+      "price_text": null,
+      "official_url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+      "availability": "available",
+      "sources": [
+        "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+      ],
+      "featured": true,
+      "sort_order": 210,
+      "subcategory": "AI workstations",
+      "specs": [
+        "Chip: NVIDIA GB10 Grace Blackwell Superchip",
+        "Memory: 128 GB (64 GB version through OEM partners)"
+      ],
+      "image_url": "/gadget-images/nvidia-dgx-spark.webp",
+      "image_source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-dgx-spark-family-og.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "nvidia-jetson-orin-nano-super",
+      "title": "Jetson Orin Nano Super Developer Kit",
+      "brand": "NVIDIA",
+      "gadget_type": "ai-pcs",
+      "summary": "A compact developer computer delivering up to 67 TOPS for generative and vision AI on small edge devices and robots.",
+      "capabilities": [
+        "Generative AI at the edge (LLMs, vision-language models)",
+        "Vision AI",
+        "Robotics AI",
+        "Up to 67 TOPS"
+      ],
+      "use_cases": [
+        "Robotics and maker projects",
+        "Edge AI prototypes",
+        "Learning embedded AI"
+      ],
+      "price_text": null,
+      "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/",
+      "availability": "available",
+      "sources": [
+        "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/"
+      ],
+      "sort_order": 220,
+      "subcategory": "Developer kits",
+      "specs": [
+        "AI performance: 67 INT8 TOPS",
+        "GPU: NVIDIA Ampere, 1024 CUDA cores, 32 tensor cores",
+        "Memory: 8 GB 128-bit LPDDR5, 102 GB/s"
+      ],
+      "image_url": "/gadget-images/nvidia-jetson-orin-nano-super.webp",
+      "image_source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/autonomous-machines/embedded-systems/nano-super-developer-kit/jetson-orin-nano-super-developer-kit-og.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "microsoft-surface-laptop-15-copilot-plus",
+      "title": "Surface Laptop (8th Edition)",
+      "brand": "Microsoft",
+      "gadget_type": "ai-pcs",
+      "summary": "A Copilot+ PC laptop with a neural processor of over 40 TOPS for on-device AI features in Windows.",
+      "capabilities": [
+        "Copilot+ PC AI features",
+        "Click to Do",
+        "Improved Windows search",
+        "Real-time captions",
+        "40+ TOPS NPU"
+      ],
+      "use_cases": [
+        "Everyday work with on-device AI",
+        "Captioning calls and videos"
+      ],
+      "price_text": "From $1,199.99",
+      "official_url": "https://www.microsoft.com/en-us/surface/devices/surface-laptop-7th-edition",
+      "availability": "available",
+      "sources": [
+        "https://www.microsoft.com/en-us/surface/devices/surface-laptop-7th-edition",
+        "https://www.microsoft.com/en-us/windows/copilot-plus-pcs"
+      ],
+      "sort_order": 230,
+      "subcategory": "AI laptops",
+      "specs": [
+        "Sizes: 13, 13.8 and 15 inch touchscreens",
+        "Battery: Up to 22.5 hours"
+      ],
+      "image_url": "/gadget-images/microsoft-surface-laptop-15-copilot-plus.webp",
+      "image_source_url": "https://images.ctfassets.net/jy9s7k22hbg4/7efhLVQFNO0tYDhYyTV4KN/61a09c8a92bf1efc856d265b29aeba62/SLU_C802_Laptop_Violet.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "$199",
+      "region": null,
+      "slug": "rabbit-r1",
+      "title": "rabbit r1",
+      "brand": "rabbit inc.",
+      "gadget_type": "productivity",
+      "subcategory": "Pocket AI devices",
+      "summary": "A pocket AI device running rabbit OS3 for quick answers, translations, recordings with AI summaries and vibe-coded custom tools, with no subscription.",
+      "capabilities": [
+        "Runs rabbit OS3",
+        "Unlimited AI at no extra cost",
+        "Magic recorder: transcripts and AI summaries",
+        "Vibe-coded creations"
+      ],
+      "use_cases": [
+        "Quick answers and translations on the go",
+        "Recording and summarising conversations",
+        "Creating custom tools and games"
+      ],
+      "official_url": "https://www.rabbit.tech/rabbit-r1",
+      "availability": "available",
+      "sources": [
+        "https://www.rabbit.tech/rabbit-r1"
+      ],
+      "specs": [
+        "Software: rabbit OS 3"
+      ],
+      "image_url": "/gadget-images/rabbit-r1.webp",
+      "image_source_url": "https://www.rabbit.tech/og/magicrecorder_og_1200x630.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": null,
+      "region": null,
+      "slug": "omi-ai-wearable",
+      "title": "Omi",
+      "brand": "Based Hardware",
+      "gadget_type": "wearables",
+      "subcategory": "AI pendants & recorders",
+      "summary": "An open-source wearable AI notetaker that records conversations and turns them into summaries, to-dos and mind maps in 25+ languages; free plan plus optional Pro.",
+      "capabilities": [
+        "AI summaries, to-dos and mind maps in 25+ languages",
+        "Ask Omi about what it heard",
+        "Use your Omi memory in ChatGPT and AI agents",
+        "Records offline and syncs later"
+      ],
+      "use_cases": [
+        "Client meetings",
+        "Lectures",
+        "Capturing ideas on the go"
+      ],
+      "official_url": "https://www.omi.me/",
+      "availability": "available",
+      "sources": [
+        "https://www.omi.me/"
+      ],
+      "specs": [
+        "Battery: 2 to 3 days",
+        "Languages: Summaries, to-dos and mind maps in 25+ languages",
+        "Free plan: 5 hours of recording a month"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": null,
+      "region": "US store; Bedtime Guidance needs an Android 11+ phone",
+      "slug": "samsung-galaxy-watch8",
+      "title": "Galaxy Watch8",
+      "brand": "Samsung",
+      "gadget_type": "wearables",
+      "subcategory": "Smartwatches",
+      "summary": "Samsung's health and fitness smartwatch with Galaxy AI features such as an Energy Score, Bedtime Guidance and a Running Coach.",
+      "capabilities": [
+        "Energy Score with Galaxy AI",
+        "Bedtime Guidance",
+        "Running Coach"
+      ],
+      "use_cases": [
+        "Sleep coaching",
+        "Running training",
+        "Health monitoring"
+      ],
+      "official_url": "https://www.samsung.com/us/watches/galaxy-watch8/",
+      "availability": "available",
+      "sources": [
+        "https://www.samsung.com/us/watches/galaxy-watch8/"
+      ],
+      "specs": [
+        "Sizes: 40 mm and 44 mm",
+        "Assistant: Gemini",
+        "Health: Irregular heart rhythm notifications, bedtime guidance"
+      ],
+      "image_url": "/gadget-images/samsung-galaxy-watch8.webp",
+      "image_source_url": "https://image-us.samsung.com/us/watches/galaxy-watch8/images/galaxy-watch8-kv.jpg?imbypass=true",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "From $70",
+      "region": null,
+      "slug": "raspberry-pi-ai-hat-plus",
+      "title": "Raspberry Pi AI HAT+",
+      "brand": "Raspberry Pi",
+      "gadget_type": "ai-pcs",
+      "subcategory": "Add-on accelerators",
+      "summary": "An add-on board for Raspberry Pi 5 with a Hailo neural network accelerator (13 or 26 TOPS) for on-device vision AI.",
+      "capabilities": [
+        "Built-in neural network accelerator (13 or 26 TOPS)",
+        "Object detection, segmentation and pose estimation",
+        "Integrated with Raspberry Pi's camera software",
+        "Supports TensorFlow and PyTorch models"
+      ],
+      "use_cases": [
+        "Process control",
+        "Home automation",
+        "Research"
+      ],
+      "official_url": "https://www.raspberrypi.com/products/ai-hat/",
+      "availability": "available",
+      "sources": [
+        "https://www.raspberrypi.com/products/ai-hat/"
+      ],
+      "specs": [
+        "Accelerator: Hailo-8L (13 TOPS) or Hailo-8 (26 TOPS)",
+        "Works with: Raspberry Pi 5",
+        "Operating temperature: 0–50 °C"
+      ],
+      "image_url": "/gadget-images/raspberry-pi-ai-hat-plus.webp",
+      "image_source_url": "https://assets.raspberrypi.com/static/opengraph-2fcfe64b696e2413e90e76955f8777c9.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "$70",
+      "region": null,
+      "slug": "raspberry-pi-ai-camera",
+      "title": "Raspberry Pi AI Camera",
+      "brand": "Raspberry Pi",
+      "gadget_type": "cameras",
+      "subcategory": "Vision modules",
+      "summary": "A Raspberry Pi camera module built on Sony's IMX500 intelligent vision sensor, which runs neural network models on the camera itself.",
+      "capabilities": [
+        "Sony IMX500 Intelligent Vision Sensor",
+        "On-sensor neural network accelerator",
+        "Runs your own or pre-packaged vision models"
+      ],
+      "use_cases": [
+        "Vision AI projects on any Raspberry Pi",
+        "Scaling to enterprise deployments with AITRIOS"
+      ],
+      "official_url": "https://www.raspberrypi.com/products/ai-camera/",
+      "availability": "available",
+      "sources": [
+        "https://www.raspberrypi.com/products/ai-camera/"
+      ],
+      "specs": [
+        "Sensor: 12.3 MP Sony IMX500 with on-sensor neural network accelerator",
+        "Video: 2028 × 1520 at 30 fps (2×2 binned)",
+        "Module size: 25 × 24 × 11.9 mm"
+      ],
+      "image_url": "/gadget-images/raspberry-pi-ai-camera.webp",
+      "image_source_url": "https://assets.raspberrypi.com/static/opengraph-eaa2fae5c4a457267dc374b13518c643.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "From $13.5K",
+      "region": null,
+      "slug": "unitree-g1",
+      "title": "Unitree G1",
+      "brand": "Unitree",
+      "gadget_type": "robots",
+      "subcategory": "Humanoid robots",
+      "summary": "A humanoid robot with 23 to 43 joints whose motion control is trained with imitation and reinforcement learning; the EDU version supports development. Some features are still in development.",
+      "capabilities": [
+        "Imitation and reinforcement learning driven control",
+        "Force-control dexterous hands (EDU)",
+        "Continuous OTA software upgrades"
+      ],
+      "use_cases": [
+        "Secondary development (G1 EDU)"
+      ],
+      "official_url": "https://www.unitree.com/g1",
+      "availability": "available",
+      "sources": [
+        "https://www.unitree.com/g1"
+      ],
+      "specs": [
+        "Size (standing): 1320 × 450 × 200 mm",
+        "Weight: About 35 kg",
+        "Hands: Optional Dex3-1 dexterous hands"
+      ],
+      "image_url": "/gadget-images/unitree-g1.webp",
+      "image_source_url": "https://www.unitree.com/images/39d02ea5ef314413855ae4790812e9ff_1920x1080.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "Contact sales",
+      "region": null,
+      "slug": "boston-dynamics-spot",
+      "title": "Spot",
+      "brand": "Boston Dynamics",
+      "gadget_type": "robots",
+      "subcategory": "Quadruped robots",
+      "summary": "A quadruped robot for industrial inspection that runs autonomous missions, recharges itself and replans around obstacles; sold through Boston Dynamics sales.",
+      "capabilities": [
+        "Autonomous missions",
+        "Autonomous charging and dynamic replanning",
+        "360° perception"
+      ],
+      "use_cases": [
+        "Manufacturing inspections",
+        "Construction progress monitoring",
+        "Remote investigation of hazardous situations"
+      ],
+      "official_url": "https://bostondynamics.com/products/spot/",
+      "availability": "available",
+      "sources": [
+        "https://bostondynamics.com/products/spot/"
+      ],
+      "specs": [
+        "Length: 1100 mm (43.3 in)",
+        "Width: 500 mm (19.7 in)",
+        "Weight: 33.8 kg (74.5 lb)",
+        "Wi-Fi: 2.4 GHz / 5 GHz b/g/n"
+      ],
+      "image_url": "/gadget-images/boston-dynamics-spot.webp",
+      "image_source_url": "https://bostondynamics.com/wp-content/uploads/2024/02/spot-stairs-safety-lights.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "$200 deposit to pre-order",
+      "region": null,
+      "slug": "1x-neo",
+      "title": "NEO",
+      "brand": "1X",
+      "gadget_type": "robots",
+      "subcategory": "Humanoid robots",
+      "summary": "A soft-bodied humanoid home robot that does household chores autonomously using 1X's Redwood AI model; open for pre-order with a deposit.",
+      "capabilities": [
+        "Redwood AI vision-language model",
+        "Built-in LLM",
+        "Works autonomously by default",
+        "Self-charging"
+      ],
+      "use_cases": [
+        "Laundry",
+        "Putting away dishes",
+        "Getting the door"
+      ],
+      "official_url": "https://www.1x.tech/neo",
+      "availability": "preorder",
+      "sources": [
+        "https://www.1x.tech/neo"
+      ],
+      "specs": [
+        "Cameras: Dual 8.85 MP 90 Hz stereo fisheye",
+        "Connectivity: Wi-Fi, Bluetooth, 5G"
+      ],
+      "image_url": "/gadget-images/1x-neo.webp",
+      "image_source_url": "https://cdn.sanity.io/images/qka6yvsc/production/fdda789a2e7c6caa9a798dd920b8a0acb254ea9d-1200x630.jpg?fit=max&auto=format",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": null,
+      "region": "Japan; separate stores for Mainland China and other regions",
+      "slug": "groove-x-lovot",
+      "title": "LOVOT",
+      "brand": "GROOVE X",
+      "gadget_type": "companion-robots",
+      "subcategory": "Home companions",
+      "summary": "A home companion robot designed around emotional well-being; it recognises family members' faces and reacts to moods, running on an NVIDIA Jetson Orin NX.",
+      "capabilities": [
+        "Recognises and remembers family members' faces",
+        "Responds to gestures in real time",
+        "NVIDIA Jetson Orin NX, up to 100 TOPS"
+      ],
+      "use_cases": [
+        "Companionship at home",
+        "Workplace well-being programmes"
+      ],
+      "official_url": "https://lovot.life/en/",
+      "availability": "limited",
+      "sources": [
+        "https://lovot.life/en/"
+      ],
+      "image_url": "/gadget-images/groove-x-lovot.webp",
+      "image_source_url": "https://lovot.life/img/ogp/top_ogp.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": "$199",
+      "region": null,
+      "slug": "miko-mini",
+      "title": "Miko Mini",
+      "brand": "Miko",
+      "gadget_type": "educational-robots",
+      "subcategory": "Kids' learning robots",
+      "summary": "A smaller kid-safe AI learning robot from Miko for children aged 5–10, with parental controls.",
+      "capabilities": [
+        "Kid-safe AI, trained and moderated for children",
+        "Parental controls"
+      ],
+      "use_cases": [
+        "Learning and play for ages 5–10"
+      ],
+      "official_url": "https://miko.ai/products/miko-mini",
+      "availability": "available",
+      "sources": [
+        "https://miko.ai/products/miko-mini",
+        "https://miko.ai/"
+      ],
+      "image_url": "/gadget-images/miko-mini.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0685/0383/0762/files/Mask_group_e66c502c-d0d1-4ac7-8ed7-9107d2a80f7f.jpg?v=1777283983",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": null,
+      "region": "USA & Canada; separate European store",
+      "slug": "birdbuddy-nook-solar",
+      "title": "Birdbuddy Nook Solar",
+      "brand": "Bird Buddy",
+      "gadget_type": "pets",
+      "subcategory": "Smart bird feeders",
+      "summary": "A solar-powered smart bird feeder with a 4K camera that identifies visiting species with AI and alerts you about sick birds or cats nearby.",
+      "capabilities": [
+        "Bird species recognition by Birdbuddy AI",
+        "Pet alert when a cat is near",
+        "Bird care alerts"
+      ],
+      "use_cases": [
+        "Identifying garden birds",
+        "Tracking repeat visitors",
+        "Protecting birds from cats"
+      ],
+      "official_url": "https://www.mybirdbuddy.com/product/birdbuddy-nook-solar-b/",
+      "availability": "available",
+      "sources": [
+        "https://www.mybirdbuddy.com/product/birdbuddy-nook-solar-b/",
+        "https://mybirdbuddy.com/"
+      ],
+      "specs": [
+        "Video: 4K HDR",
+        "AI: Built-in bird species identification"
+      ],
+      "image_url": "/gadget-images/birdbuddy-nook-solar.webp",
+      "image_source_url": "https://www.mybirdbuddy.com/media/2026/10/nook-solar-hero.avif",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": null,
+      "region": "US, UK, Germany and France stores",
+      "slug": "petcube-cam",
+      "title": "Petcube Cam",
+      "brand": "Petcube",
+      "gadget_type": "pets",
+      "subcategory": "Pet cameras",
+      "summary": "An interactive pet camera with AI insights and alerts, two-way talk and optional Petcube Care for video history.",
+      "capabilities": [
+        "AI insights and alerts",
+        "Pet and human alerts (Petcube Care)"
+      ],
+      "use_cases": [
+        "Watching and talking to pets while away",
+        "Emergency sound alerts"
+      ],
+      "official_url": "https://petcube.com/cam/",
+      "availability": "available",
+      "sources": [
+        "https://petcube.com/cam/",
+        "https://www.petcube.com/"
+      ],
+      "specs": [
+        "Video: 1080p HD, 110° wide angle",
+        "Night vision: Up to 30 ft",
+        "Audio: Two-way"
+      ],
+      "image_url": "/gadget-images/petcube-cam.webp",
+      "image_source_url": "https://petcube.com/images/sections/product-cameras-tech-specs/cam-gallery/main@2x.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 200,
+      "price_text": null,
+      "region": "175+ countries with 2G or LTE-M coverage",
+      "slug": "tractive-dog-6",
+      "title": "Tractive DOG 6",
+      "brand": "Tractive",
+      "gadget_type": "pets",
+      "subcategory": "Pet trackers",
+      "summary": "A GPS tracker for dogs with live location, virtual fences, bark monitoring and AI-powered health insights; a subscription is required.",
+      "capabilities": [
+        "AI-powered health features",
+        "Health monitoring: vitals, activity and sleep",
+        "Bark monitoring"
+      ],
+      "use_cases": [
+        "Live location tracking",
+        "Escape alerts with virtual fences",
+        "Health monitoring"
+      ],
+      "official_url": "https://tractive.com/en/pd/gps-tracker-dog",
+      "sources": [
+        "https://tractive.com/en/pd/gps-tracker-dog",
+        "https://tractive.com/"
+      ],
+      "availability": "available",
+      "specs": [
+        "Fits: Dogs above 4 kg (XL: above 20 kg)",
+        "Battery: Up to 2 weeks (XL: up to 6 weeks)"
+      ],
+      "image_url": "/gadget-images/tractive-dog-6.webp",
+      "image_source_url": "https://assets.tractive.com/assets/image/shop-frontend/product/trdog6bk/tractive-dog-6-black.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "sources": [
+        "https://www.dji.com/neo"
+      ],
+      "slug": "dji-neo",
+      "title": "DJI Neo",
+      "brand": "DJI",
+      "gadget_type": "drones",
+      "summary": "Draft: the official page lists subject tracking and QuickShots but no AI wording; confirm the AI features before publishing.",
+      "official_url": "https://www.dji.com/neo",
+      "availability": "available",
+      "subcategory": "Self-flying cameras",
+      "specs": [
+        "Weight: 135 g",
+        "Video: 4K ultra-stabilized"
+      ],
+      "image_url": "/gadget-images/dji-neo.webp",
+      "image_source_url": "https://www-cdn.djiits.com/cms/uploads/a2d5733d4fe4b62050a3a1ea1109612d@374*374.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "draft",
+      "sources": [],
+      "slug": "samsung-ballie",
+      "title": "Ballie",
+      "brand": "Samsung",
+      "gadget_type": "companion-robots",
+      "summary": "Draft: the official US page returned 404 on 2026-11-27, so release status and price are unverified.",
+      "official_url": "https://www.samsung.com/",
+      "availability": "announced"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "archived",
+      "sources": [],
+      "slug": "humane-ai-pin",
+      "title": "AI Pin",
+      "brand": "Humane",
+      "gadget_type": "productivity",
+      "summary": "Draft: humane.com no longer resolves (2026-11-27). Treat as discontinued; publish only with a source confirming its status.",
+      "official_url": null,
+      "availability": "discontinued"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "draft",
+      "sources": [],
+      "slug": "bambu-lab-x1",
+      "title": "Bambu Lab X1",
+      "brand": "Bambu Lab",
+      "gadget_type": "creative",
+      "summary": "Draft: the official page refused automated access on 2026-11-27; AI print-monitoring features unverified.",
+      "official_url": "https://bambulab.com/en/x1",
+      "availability": "available"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "sources": [
+        "https://bambulab.com/en/h2d"
+      ],
+      "slug": "bambu-lab-h2d",
+      "title": "Bambu Lab H2D",
+      "brand": "Bambu Lab",
+      "gadget_type": "creative",
+      "summary": "Draft: the official page refused automated access on 2026-11-27; AI features unverified.",
+      "official_url": "https://bambulab.com/en/h2d",
+      "availability": "available",
+      "subcategory": "3D printers",
+      "specs": [
+        "Print volume: 350 × 320 × 320 mm (both nozzles, identical filament)",
+        "Speed: Up to 600 mm/s",
+        "Laser: Optional 10 W or 40 W laser module",
+        "AI: 4 computer-vision cameras and 36 sensors"
+      ],
+      "image_url": "/gadget-images/bambu-lab-h2d.webp",
+      "image_source_url": "https://portal.bblmw.com/nav/product/H2D-d64281665b97b.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "draft",
+      "sources": [],
+      "slug": "casio-moflin",
+      "title": "Moflin",
+      "brand": "Casio",
+      "gadget_type": "companion-robots",
+      "summary": "Draft: the official page could not be read on 2026-11-27 (certificate error).",
+      "official_url": null,
+      "availability": "available"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": "$249.99",
+      "region": null,
+      "sources": [
+        "https://www.digitaldreamlabs.com/products/vector-robot"
+      ],
+      "slug": "vector-robot",
+      "title": "Vector 2.0",
+      "brand": "ANKI",
+      "gadget_type": "companion-robots",
+      "summary": "Draft: the official page rate-limited automated access on 2026-11-27; availability unverified.",
+      "official_url": "https://www.digitaldreamlabs.com/products/vector-robot",
+      "availability": "available",
+      "subcategory": "Desk robots",
+      "specs": [
+        "Assistant: Alexa built-in, ChatGPT connected",
+        "Subscription: $11.99/month or $99.99/year after 28 free days"
+      ],
+      "image_url": "/gadget-images/vector-robot.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0040/9806/4499/files/Vector_Product_ArmsUp_swap_1000px_d2c99795-151d-4095-8534-804920b159ed.jpg?v=1788848061",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": "$259.99",
+      "region": null,
+      "sources": [
+        "https://www.switch-bot.com/products/switchbot-ai-hub"
+      ],
+      "slug": "switchbot-ai-hub",
+      "title": "SwitchBot AI Hub",
+      "brand": "SwitchBot",
+      "gadget_type": "smart-speakers",
+      "summary": "Draft: the official page rate-limited automated access on 2026-11-27.",
+      "official_url": "https://www.switch-bot.com/products/switchbot-ai-hub",
+      "availability": "available",
+      "subcategory": "Hubs",
+      "specs": [
+        "AI: On-device Vision Language Model (VLM) that understands camera scenes",
+        "Standards: Matter compatible",
+        "AI subscription: 1 month free, then $4.99/month"
+      ],
+      "image_url": "/gadget-images/switchbot-ai-hub.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0335/7333/9269/files/AI_Hub_Global_Amazon_Images_2000x2000_01_1.5x.webp?v=1772089255",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": "$159",
+      "region": null,
+      "sources": [
+        "https://www.plaud.ai/products/notepin"
+      ],
+      "slug": "plaud-notepin",
+      "title": "Plaud NotePin",
+      "brand": "Plaud",
+      "gadget_type": "productivity",
+      "summary": "Draft: the official page rate-limited automated access on 2026-11-27.",
+      "official_url": "https://www.plaud.ai/products/notepin",
+      "availability": "available",
+      "subcategory": "AI voice recorders",
+      "specs": [
+        "Free plan: 300 transcription minutes a month"
+      ],
+      "image_url": "/gadget-images/plaud-notepin.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0918/0171/5051/files/plaud-notepin-gray-0225.webp?v=1774430287",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "sources": [
+        "https://www.wyze.com/products/wyze-cam-v4"
+      ],
+      "slug": "wyze-cam-v4",
+      "title": "Wyze Cam v4",
+      "brand": "Wyze",
+      "gadget_type": "cameras",
+      "summary": "Draft: the official page rate-limited automated access on 2026-11-27; AI features and plan requirements unverified.",
+      "official_url": "https://www.wyze.com/products/wyze-cam-v4",
+      "availability": "available",
+      "subcategory": "Security cameras",
+      "specs": [
+        "Video: 2.5K with night vision and spotlight",
+        "Use: Wired, indoor or outdoor"
+      ],
+      "image_url": "/gadget-images/wyze-cam-v4.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0580/0450/4738/files/wyze-cam-v4-wyze-labs-inc-5186547.png?v=1762447655",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": "$499.95",
+      "region": null,
+      "sources": [
+        "https://www.withings.com/us/en/body-scan"
+      ],
+      "slug": "withings-body-scan",
+      "title": "Body Scan",
+      "brand": "Withings",
+      "gadget_type": "health-fitness",
+      "summary": "Draft: the official page refused automated access on 2026-11-27.",
+      "official_url": "https://www.withings.com/us/en/body-scan",
+      "availability": "available",
+      "subcategory": "Smart scales",
+      "specs": [],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "archived",
+      "sources": [],
+      "slug": "meta-ai-glasses",
+      "title": "Meta AI glasses (Ray-Ban, Oakley)",
+      "brand": "Meta",
+      "gadget_type": "smart-glasses",
+      "summary": "Draft: the official store page needs JavaScript and returned no readable details on 2026-11-27.",
+      "official_url": "https://www.meta.com/ai-glasses/",
+      "availability": "available"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "draft",
+      "sources": [
+        "https://www.ubtrobot.com/en/consumer/humanoid-robots/alpha-series/alpha-mini"
+      ],
+      "slug": "ubtech-alpha-mini",
+      "title": "Alpha Mini",
+      "brand": "UBTECH",
+      "gadget_type": "companion-robots",
+      "summary": "Draft: the official page describes face and object recognition but shows no way to buy; availability unclear.",
+      "official_url": "https://www.ubtrobot.com/en/consumer/humanoid-robots/alpha-series/alpha-mini",
+      "availability": "available"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "draft",
+      "sources": [
+        "https://reolink.com/"
+      ],
+      "slug": "reolink-reoneura",
+      "title": "Reolink ReoNeura cameras",
+      "brand": "Reolink",
+      "gadget_type": "cameras",
+      "summary": "Draft: the homepage names ReoNeura AI security but no product page was checked; pick a model and verify it.",
+      "official_url": "https://reolink.com/",
+      "availability": "available"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "sources": [
+        "https://www.eufy.com/products/t81703w1"
+      ],
+      "slug": "eufy-solocam-s340",
+      "title": "eufy SoloCam S340",
+      "brand": "eufy (Anker)",
+      "gadget_type": "cameras",
+      "summary": "Draft: the AI claims and price were only in a truncated summary of the homepage; verify on the product page.",
+      "official_url": "https://www.eufy.com/products/t81703w1",
+      "availability": "available",
+      "subcategory": "Security cameras",
+      "specs": [],
+      "image_url": "/gadget-images/eufy-solocam-s340.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0504/7094/4954/files/1500_1500.png?v=1764640751",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "status": "draft",
+      "sources": [
+        "https://www.amazfit.com/"
+      ],
+      "slug": "amazfit-cheetah-pro",
+      "title": "Amazfit Cheetah Pro",
+      "brand": "Amazfit",
+      "gadget_type": "health-fitness",
+      "summary": "Draft: the store homepage tags it with Chat AI Coaching but shows no price or availability; verify on the product page.",
+      "official_url": "https://www.amazfit.com/",
+      "availability": "available"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": "$999",
+      "region": null,
+      "sources": [
+        "https://comma.ai/shop/comma-four",
+        "https://comma.ai/shop/comma-3x"
+      ],
+      "slug": "comma-four",
+      "title": "comma four",
+      "brand": "comma.ai",
+      "gadget_type": "automotive",
+      "summary": "Draft: a windshield-mounted device that runs openpilot driver assistance; the page does not describe it in AI terms, so confirm before publishing.",
+      "official_url": "https://comma.ai/shop/comma-four",
+      "availability": "available",
+      "subcategory": "Driver assistance",
+      "specs": [
+        "Software: openpilot driver assistance"
+      ],
+      "image_url": "/gadget-images/comma-four.webp",
+      "image_source_url": "https://comma.ai/og-comma-four.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": "$4,295",
+      "region": null,
+      "sources": [
+        "https://www.tonal.com/tonal-2/",
+        "https://www.tonal.com/"
+      ],
+      "slug": "tonal-2",
+      "title": "Tonal 2",
+      "brand": "Tonal",
+      "gadget_type": "health-fitness",
+      "summary": "Draft: a smart home gym with digital resistance; the page uses 'intelligent' but no AI wording, so it may not qualify.",
+      "official_url": "https://www.tonal.com/tonal-2/",
+      "availability": "available",
+      "subcategory": "Home gyms",
+      "specs": [
+        "Resistance: Up to 250 lb of digital weight",
+        "Coaching: Smart View form feedback"
+      ],
+      "image_url": "/gadget-images/tonal-2.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0879/3767/9642/files/PDP-Tonal2-1.webp?v=1793627816",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "featured": false,
+      "sort_order": 900,
+      "price_text": null,
+      "region": null,
+      "sources": [
+        "https://furbo.com/us/products/furbo-360-dog-camera",
+        "https://furbo.com/us/"
+      ],
+      "slug": "furbo-dog-camera",
+      "title": "Furbo 360° Dog Camera",
+      "brand": "Furbo",
+      "gadget_type": "pets",
+      "summary": "Draft: the page read on 2026-11-27 was a promotion with no AI feature claims; check the product page.",
+      "official_url": "https://furbo.com/us/products/furbo-360-dog-camera",
+      "availability": "available",
+      "subcategory": "Pet cameras",
+      "specs": [
+        "Treats: Treat tossing"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "unitree-r1",
+      "sort_order": 910,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Robotics research and education",
+        "Humanoid development"
+      ],
+      "title": "Unitree R1",
+      "brand": "Unitree",
+      "gadget_type": "robots",
+      "subcategory": "Humanoid robots",
+      "official_url": "https://www.unitree.com/R1",
+      "price_text": "From $4,900",
+      "summary": "A lightweight humanoid robot from Unitree, about 123 cm tall and ready to use out of the box, for developers and research.",
+      "capabilities": [
+        "Humanoid motion",
+        "Programmable"
+      ],
+      "sources": [
+        "https://www.unitree.com/R1"
+      ],
+      "specs": [
+        "Size: 1230 × 357 × 190 mm",
+        "Weight: About 29 kg",
+        "Joints: 20–26 degrees of freedom, 2-DOF head",
+        "Connectivity: Wi-Fi 6, Bluetooth 5.2"
+      ],
+      "image_url": "/gadget-images/unitree-r1.webp",
+      "image_source_url": "https://www.unitree.com/images/2f7d65a5229f40a5b9ba3ce7328f3c8d_3840x2160.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "pudu-bellabot",
+      "sort_order": 920,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Restaurant food delivery",
+        "Retail customer engagement"
+      ],
+      "title": "BellaBot",
+      "brand": "Pudu Robotics",
+      "gadget_type": "robots",
+      "subcategory": "Service robots",
+      "official_url": "https://www.pudurobotics.com/en/products/bellabot",
+      "price_text": "Contact sales",
+      "summary": "A delivery and engagement robot for restaurants and retail with a cat-like face, multiple trays and swappable batteries.",
+      "capabilities": [
+        "Autonomous delivery",
+        "Expressive interaction"
+      ],
+      "sources": [
+        "https://www.pudurobotics.com/en/products/bellabot"
+      ],
+      "specs": [
+        "Size: 56.5 × 53.7 × 129 cm",
+        "Payload: Up to 40 kg, 10 kg per tray",
+        "Battery: Quick battery swap for 24/7 service"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "living-ai-emo",
+      "sort_order": 930,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "A desk companion",
+        "Gift for tech fans"
+      ],
+      "title": "EMO",
+      "brand": "Living AI",
+      "gadget_type": "companion-robots",
+      "subcategory": "Desk robots",
+      "official_url": "https://living.ai/emo/",
+      "price_text": null,
+      "summary": "A small desktop pet robot with its own personality, expressive animations and voice interaction.",
+      "capabilities": [
+        "Personality and emotions",
+        "Voice interaction"
+      ],
+      "sources": [
+        "https://living.ai/emo/"
+      ],
+      "specs": [],
+      "image_url": "/gadget-images/living-ai-emo.webp",
+      "image_source_url": "https://living.ai/wp-content/uploads/2020/12/product2-1024x1024.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "dreame-x50-ultra",
+      "sort_order": 940,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Hands-off floor cleaning"
+      ],
+      "title": "Dreame X50 Ultra",
+      "brand": "Dreame",
+      "gadget_type": "home-robots",
+      "subcategory": "Robot vacuums",
+      "official_url": "https://www.dreametech.com/products/x50-ultra",
+      "price_text": "$1,599.99",
+      "summary": "A robot vacuum and mop with AI obstacle recognition and a self-cleaning base station.",
+      "capabilities": [
+        "Obstacle recognition",
+        "Self-emptying and mop washing"
+      ],
+      "sources": [
+        "https://www.dreametech.com/products/x50-ultra"
+      ],
+      "specs": [],
+      "image_url": "/gadget-images/dreame-x50-ultra.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0553/1320/3405/files/X50-W_1.webp?v=1767170718",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "ecovacs-deebot-x8-pro-omni",
+      "sort_order": 950,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Vacuuming and mopping",
+        "Homes with pets and cables"
+      ],
+      "title": "DEEBOT X8 PRO OMNI",
+      "brand": "ECOVACS",
+      "gadget_type": "home-robots",
+      "subcategory": "Robot vacuums",
+      "official_url": "https://www.ecovacs.com/us/deebot-robotic-vacuum-cleaner/deebot-x8-pro-omni",
+      "price_text": null,
+      "summary": "A self-emptying robot vacuum and mop with dToF navigation and RGBD obstacle avoidance.",
+      "capabilities": [
+        "RGBD obstacle avoidance",
+        "dToF navigation"
+      ],
+      "sources": [
+        "https://www.ecovacs.com/us/deebot-robotic-vacuum-cleaner/deebot-x8-pro-omni"
+      ],
+      "specs": [
+        "Navigation: dToF",
+        "Obstacle avoidance: RGBD",
+        "Mop washing: 40–75 °C temperature-controlled",
+        "Edge sensor: TruEdge 3D"
+      ],
+      "image_url": "/gadget-images/ecovacs-deebot-x8-pro-omni.webp",
+      "image_source_url": "https://site-static.ecovacs.com/upload/us/image/product/2025/02/26/014042_3646$GLOBAL-DEEBOT-X8-PRO-OMNI-awards-1280x1280.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "curio-grem",
+      "sort_order": 960,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Imaginative play",
+        "Screen-free conversation for kids"
+      ],
+      "title": "Grem (Gen 2)",
+      "brand": "Curio",
+      "gadget_type": "toys",
+      "subcategory": "AI plush toys",
+      "official_url": "https://heycurio.com/products/v2/grem-2",
+      "price_text": "$150",
+      "summary": "A talking alien plush toy from Curio, designed by Grimes, that chats and plays with kids using AI.",
+      "capabilities": [
+        "Conversational AI",
+        "Screen-free play"
+      ],
+      "sources": [
+        "https://heycurio.com/products/v2/grem-2"
+      ],
+      "specs": [],
+      "image_url": "/gadget-images/curio-grem.webp",
+      "image_source_url": "https://cdn.shopify.com/s/files/1/0836/7934/7004/files/Conroy-Curio11-17-25-33-2.png?v=1763703812",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "snap-specs",
+      "sort_order": 970,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "AR experiences",
+        "Building AR apps"
+      ],
+      "title": "Specs",
+      "brand": "Snap",
+      "gadget_type": "smart-glasses",
+      "subcategory": "AR glasses",
+      "official_url": "https://www.spectacles.com/",
+      "price_text": null,
+      "summary": "Snap's Specs AR glasses with AI-powered Lenses, made with a lightweight Swiss TR90 frame.",
+      "capabilities": [
+        "AR Lenses",
+        "AI features"
+      ],
+      "sources": [
+        "https://www.spectacles.com/"
+      ],
+      "specs": [
+        "Weight: 134 g (47 mm fit)",
+        "Sizes: Narrow fit (47 mm) and wide fit (52 mm)"
+      ],
+      "image_url": "/gadget-images/snap-specs.webp",
+      "image_source_url": "https://images.ctfassets.net/fdtlyqzgdb9e/6eKSpNhKY8i9F9DoKvo3gG/cb29de53cdad37d171735e143438518b/Frame_6.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "envision-glasses",
+      "sort_order": 980,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Reading documents and signs",
+        "Independent daily living"
+      ],
+      "title": "Envision Glasses",
+      "brand": "Envision",
+      "gadget_type": "smart-glasses",
+      "subcategory": "Accessibility glasses",
+      "official_url": "https://www.letsenvision.com/glasses",
+      "price_text": null,
+      "summary": "Smart glasses for people who are blind or have low vision: they read text, describe scenes and recognise people out loud.",
+      "capabilities": [
+        "Reads text aloud",
+        "Describes scenes"
+      ],
+      "sources": [
+        "https://www.letsenvision.com/glasses"
+      ],
+      "specs": [
+        "Camera: 8 MP wide field of view",
+        "Weight: Under 50 g",
+        "Battery: 5–6 hours, USB-C fast charging"
+      ],
+      "image_url": "/gadget-images/envision-glasses.webp",
+      "image_source_url": "https://cdn.prod.website-files.com/5ac150ab7e9bbe927474fbde/63ea34bf26113a22fb8221be_Joy%20-%20Envision%20Glasses.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "ray-ban-meta-gen-2",
+      "sort_order": 990,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Hands-free help from Meta AI"
+      ],
+      "title": "Ray-Ban Meta (Gen 2)",
+      "brand": "Meta × Ray-Ban",
+      "gadget_type": "smart-glasses",
+      "subcategory": "AI camera glasses",
+      "official_url": "https://www.meta.com/ai-glasses/ray-ban-meta-gen-2/",
+      "price_text": null,
+      "summary": "Ray-Ban glasses with Meta AI built in, in several styles and colours.",
+      "capabilities": [
+        "Meta AI assistant"
+      ],
+      "sources": [
+        "https://www.meta.com/ai-glasses/ray-ban-meta-gen-2/"
+      ],
+      "specs": [
+        "Battery: Up to 8 hours (some styles up to 9)"
+      ],
+      "image_url": "/gadget-images/ray-ban-meta-gen-2.webp",
+      "image_source_url": "https://lookaside.fbsbx.com/elementpath/media/?media_id=1755810021969652&version=1794614975&transcode_extension=webp",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "oakley-meta-hstn",
+      "sort_order": 1000,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Sport and outdoor use"
+      ],
+      "title": "Oakley Meta HSTN",
+      "brand": "Meta × Oakley",
+      "gadget_type": "smart-glasses",
+      "subcategory": "AI camera glasses",
+      "official_url": "https://www.meta.com/ai-glasses/oakley-meta-hstn/",
+      "price_text": null,
+      "summary": "Oakley's sports AI glasses with Meta AI built in.",
+      "capabilities": [
+        "Meta AI assistant"
+      ],
+      "sources": [
+        "https://www.meta.com/ai-glasses/oakley-meta-hstn/"
+      ],
+      "specs": [],
+      "image_url": "/gadget-images/oakley-meta-hstn.webp",
+      "image_source_url": "https://lookaside.fbsbx.com/elementpath/media/?media_id=1975560469645369&version=1794339582&transcode_extension=webp",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "meta-ray-ban-display",
+      "sort_order": 1010,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Information at a glance",
+        "Photos with an in-lens viewfinder"
+      ],
+      "title": "Meta Ray-Ban Display",
+      "brand": "Meta × Ray-Ban",
+      "gadget_type": "smart-glasses",
+      "subcategory": "Display glasses",
+      "official_url": "https://www.meta.com/ai-glasses/meta-ray-ban-display/",
+      "price_text": null,
+      "summary": "Meta's AI-powered display glasses, sold with the Meta Neural Band.",
+      "capabilities": [
+        "In-lens display",
+        "Meta AI",
+        "Meta Neural Band"
+      ],
+      "sources": [
+        "https://www.meta.com/ai-glasses/meta-ray-ban-display/"
+      ],
+      "specs": [
+        "Camera: 12 MP with 3× zoom and in-lens viewfinder"
+      ],
+      "image_url": "/gadget-images/meta-ray-ban-display.webp",
+      "image_source_url": "https://lookaside.fbsbx.com/elementpath/media/?media_id=2061368471315981&version=1794964461&transcode_extension=webp",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "google-pixel-watch-4",
+      "sort_order": 1020,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Fitness and sleep tracking",
+        "Hands-free help on the wrist"
+      ],
+      "title": "Pixel Watch 4",
+      "brand": "Google",
+      "gadget_type": "wearables",
+      "subcategory": "Smartwatches",
+      "official_url": "https://store.google.com/us/product/pixel_watch_4?hl=en-US",
+      "price_text": "From $349.99",
+      "summary": "Google's smartwatch with Gemini, Fitbit health and fitness tracking, and a durable aluminium case.",
+      "capabilities": [
+        "Gemini assistant",
+        "Fitbit health insights"
+      ],
+      "sources": [
+        "https://store.google.com/us/product/pixel_watch_4?hl=en-US"
+      ],
+      "specs": [
+        "Battery: Up to 30 hours (41 mm) or 40 hours (45 mm)",
+        "Water: Down to 50 m"
+      ],
+      "image_url": "/gadget-images/google-pixel-watch-4.webp",
+      "image_source_url": "https://lh3.googleusercontent.com/w9Cg4SUSgG06-xVxxeAEdCpym4mnMf9kGv4X0hsKCY7KnDMwc4CFqdDqBn1rEPUtxgR_uMtnyT-AW7aLDbZ9o7Qgl11GlRhsDw=rj-sc0xffffffff",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "orcam-myeye-3-pro",
+      "sort_order": 1030,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Everyday independence for people with vision loss"
+      ],
+      "title": "OrCam MyEye 3 Pro",
+      "brand": "OrCam",
+      "gadget_type": "wearables",
+      "subcategory": "Accessibility devices",
+      "official_url": "https://www.orcam.com/en-us/orcam-myeye-3-pro",
+      "price_text": null,
+      "summary": "OrCam's compact AI assistive-vision device for people who are blind or have low vision.",
+      "capabilities": [
+        "AI assistive vision"
+      ],
+      "sources": [
+        "https://www.orcam.com/en-us/orcam-myeye-3-pro"
+      ],
+      "specs": [
+        "Size: 76 × 21 × 14.9 mm"
+      ],
+      "image_url": null,
+      "image_source_url": null,
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "oura-ring-4",
+      "sort_order": 1040,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Sleep tracking",
+        "Everyday health insights"
+      ],
+      "title": "Oura Ring 4",
+      "brand": "Oura",
+      "gadget_type": "health-fitness",
+      "subcategory": "Smart rings",
+      "official_url": "https://ouraring.com/store/rings/oura-ring-4",
+      "price_text": null,
+      "summary": "A smart ring that tracks sleep, activity and heart rate, with an Oura membership for insights.",
+      "capabilities": [
+        "Sleep and readiness insights",
+        "Automatic activity detection"
+      ],
+      "sources": [
+        "https://ouraring.com/store/rings/oura-ring-4"
+      ],
+      "specs": [
+        "Width: 7.90 mm",
+        "Thickness: 2.88 mm",
+        "Weight: 3.3–5.2 g depending on size",
+        "Battery: 5–8 days",
+        "Membership: $5.99/month or $69.99/year"
+      ],
+      "image_url": "/gadget-images/oura-ring-4.webp",
+      "image_source_url": "https://ourahealth.imgix.net/lineItem/or4-silver.png?s=0328b44245d42e02f75296a981eed5a0",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "samsung-galaxy-ring",
+      "sort_order": 1050,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Sleep and activity tracking"
+      ],
+      "title": "Galaxy Ring",
+      "brand": "Samsung",
+      "gadget_type": "health-fitness",
+      "subcategory": "Smart rings",
+      "official_url": "https://www.samsung.com/us/rings/galaxy-ring/",
+      "price_text": null,
+      "summary": "Samsung's smart ring for sleep, activity and health tracking with Galaxy AI insights.",
+      "capabilities": [
+        "Galaxy AI health insights",
+        "Sleep tracking"
+      ],
+      "sources": [
+        "https://www.samsung.com/us/rings/galaxy-ring/"
+      ],
+      "specs": [
+        "Battery: Up to 7 days",
+        "Sizes: 5 to 13 (sizing kit available)"
+      ],
+      "image_url": "/gadget-images/samsung-galaxy-ring.webp",
+      "image_source_url": "https://image-us.samsung.com/us/galaxy-ring/images/RingMLP-Hero-KV-Static-D-1008x800.jpg?imbypass=true",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "eight-sleep-pod-6",
+      "sort_order": 1060,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Better sleep temperature",
+        "Couples with different preferences"
+      ],
+      "title": "Pod 6",
+      "brand": "Eight Sleep",
+      "gadget_type": "health-fitness",
+      "subcategory": "Sleep tech",
+      "official_url": "https://www.eightsleep.com/product/pod-cover/",
+      "price_text": null,
+      "summary": "A smart bed cover that cools and heats each side of the bed and adjusts automatically through the night.",
+      "capabilities": [
+        "Automatic temperature adjustment",
+        "Cools and heats each side"
+      ],
+      "sources": [
+        "https://www.eightsleep.com/product/pod-cover/"
+      ],
+      "specs": [
+        "Cover: 1 inch thick, fits any mattress"
+      ],
+      "image_url": "/gadget-images/eight-sleep-pod-6.webp",
+      "image_source_url": "https://res.cloudinary.com/eightsleep/image/upload/c_crop,w_2975,h_1983,x_12,y_700/f_auto,q_auto,c_limit,w_1200/v1790086327/pod6-shop-dual-cover-lead-plate-white-pillows.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "google-pixel-buds-pro-2",
+      "sort_order": 1070,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Talking to Gemini on the go",
+        "Music and calls"
+      ],
+      "title": "Pixel Buds Pro 2",
+      "brand": "Google",
+      "gadget_type": "audio",
+      "subcategory": "AI earbuds",
+      "official_url": "https://store.google.com/us/product/pixel_buds_pro_2?hl=en-US",
+      "price_text": "$229",
+      "summary": "Google's noise-cancelling earbuds built for Gemini, with the Tensor A1 chip.",
+      "capabilities": [
+        "Gemini hands-free",
+        "Active noise cancellation"
+      ],
+      "sources": [
+        "https://store.google.com/us/product/pixel_buds_pro_2?hl=en-US"
+      ],
+      "specs": [
+        "Chip: Tensor A1",
+        "Battery: Up to 30 hours with the case",
+        "Drivers: 11 mm"
+      ],
+      "image_url": "/gadget-images/google-pixel-buds-pro-2.webp",
+      "image_source_url": "https://lh3.googleusercontent.com/MP4ymmRItYWpJsY0cjGQfkR38WYCvrqGWv8PF-sOJQwK0A9oM2u0sr-BKD2kq_SxImwincyudgTwJRiNF5UofQwXT0IljAXKq-Zm=rw-e365-w1200-rj-sc0xffffffff",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "google-home-speaker",
+      "sort_order": 1080,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Voice control of the home",
+        "Music and questions"
+      ],
+      "title": "Google Home Speaker",
+      "brand": "Google",
+      "gadget_type": "smart-speakers",
+      "subcategory": "Smart speakers & displays",
+      "official_url": "https://store.google.com/us/product/google_home_speaker?hl=en-US",
+      "price_text": "$99.99",
+      "summary": "Google's smart speaker built for Gemini for Home, controlling smart-home devices and answering questions by voice.",
+      "capabilities": [
+        "Gemini for Home",
+        "Smart-home control"
+      ],
+      "sources": [
+        "https://store.google.com/us/product/google_home_speaker?hl=en-US"
+      ],
+      "specs": [
+        "Subscription: Google Home Premium optional, $10/month or $100/year"
+      ],
+      "image_url": "/gadget-images/google-home-speaker.webp",
+      "image_source_url": "https://lh3.googleusercontent.com/CkegE5yZ7JLFwjWCjPKsv27pgoT-q9Xy7AaigbpesZEonEUwei2rcJRDdq8z_Bt6n9XV1tTh9DBJzkTkcEr804LBiRCLFMeEQ8o=rj-sc0xffffffff",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "obsbot-tiny-2",
+      "sort_order": 1090,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Video calls",
+        "Streaming and teaching"
+      ],
+      "title": "OBSBOT Tiny 2",
+      "brand": "OBSBOT",
+      "gadget_type": "cameras",
+      "subcategory": "AI webcams",
+      "official_url": "https://www.obsbot.com/obsbot-tiny-2-4k-webcam",
+      "price_text": null,
+      "summary": "A 4K PTZ webcam with AI tracking, controlled by gestures or voice.",
+      "capabilities": [
+        "AI tracking",
+        "Gesture and voice control"
+      ],
+      "sources": [
+        "https://www.obsbot.com/obsbot-tiny-2-4k-webcam"
+      ],
+      "specs": [
+        "Sensor: 1/1.5-inch CMOS",
+        "Video: 4K"
+      ],
+      "image_url": "/gadget-images/obsbot-tiny-2.webp",
+      "image_source_url": "https://resource-media.obsbothk.com/image/default/3B841A94203644E8BE6EB7E99672CDC6-6-2.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "insta360-link-2",
+      "sort_order": 1100,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Video meetings",
+        "Live streams"
+      ],
+      "title": "Insta360 Link 2",
+      "brand": "Insta360",
+      "gadget_type": "cameras",
+      "subcategory": "AI webcams",
+      "official_url": "https://www.insta360.com/product/insta360-link2",
+      "price_text": null,
+      "summary": "Insta360's AI webcam with 4K video and pro audio, for meetings and streaming.",
+      "capabilities": [
+        "AI webcam features",
+        "Pro audio"
+      ],
+      "sources": [
+        "https://www.insta360.com/product/insta360-link2"
+      ],
+      "specs": [
+        "Sensor: 1/2-inch",
+        "Video: 4K at 30/25/24 fps, 1080p at up to 60 fps"
+      ],
+      "image_url": "/gadget-images/insta360-link-2.webp",
+      "image_source_url": "https://res.insta360.com/static/dddd8a37240101bc565af9ff599d7674/KV_@1920.jpg",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "dji-flip",
+      "sort_order": 1110,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Vlogging",
+        "Travel video"
+      ],
+      "title": "DJI Flip",
+      "brand": "DJI",
+      "gadget_type": "drones",
+      "subcategory": "Self-flying cameras",
+      "official_url": "https://www.dji.com/flip",
+      "price_text": null,
+      "summary": "A foldable camera drone with palm take-off and subject tracking, built for vlogging.",
+      "capabilities": [
+        "Subject tracking",
+        "Palm take-off"
+      ],
+      "sources": [
+        "https://www.dji.com/flip"
+      ],
+      "specs": [
+        "Weight: Under 249 g",
+        "Sensor: 1/1.3-inch CMOS",
+        "Video: 4K/60fps HDR"
+      ],
+      "image_url": "/gadget-images/dji-flip.webp",
+      "image_source_url": "https://www-cdn.djiits.com/cms/uploads/32a4df4ce9e014fa44a38e24cc7fa97e@374*374.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "dji-mini-5-pro",
+      "sort_order": 1120,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Aerial photography",
+        "Travel"
+      ],
+      "title": "DJI Mini 5 Pro",
+      "brand": "DJI",
+      "gadget_type": "drones",
+      "subcategory": "Consumer drones",
+      "official_url": "https://www.dji.com/mini-5-pro",
+      "price_text": null,
+      "summary": "A mini camera drone with a 1-inch sensor and intelligent flight and tracking modes.",
+      "capabilities": [
+        "Intelligent tracking",
+        "Obstacle sensing"
+      ],
+      "sources": [
+        "https://www.dji.com/mini-5-pro"
+      ],
+      "specs": [
+        "Sensor: 50 MP 1-inch CMOS, f/1.8"
+      ],
+      "image_url": "/gadget-images/dji-mini-5-pro.webp",
+      "image_source_url": "https://www-cdn.djiits.com/cms/uploads/3462d29fa23cf5d29fce9171fb2b6b9d@374*374.png",
+      "verified_at": "2026-11-28"
+    },
+    {
+      "slug": "nvidia-jetson-agx-thor",
+      "sort_order": 1130,
+      "availability": "available",
+      "region": null,
+      "featured": false,
+      "use_cases": [
+        "Humanoid and robot development",
+        "Multi-camera edge AI"
+      ],
+      "title": "Jetson AGX Thor Developer Kit",
+      "brand": "NVIDIA",
+      "gadget_type": "ai-pcs",
+      "subcategory": "Developer kits",
+      "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
+      "price_text": null,
+      "summary": "NVIDIA's developer kit for physical AI and humanoid robots, running large generative models at the edge.",
+      "capabilities": [
+        "Edge generative AI",
+        "Robot perception"
+      ],
+      "sources": [
+        "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/"
+      ],
+      "specs": [
+        "Memory: 128 GB 256-bit LPDDR5X, 273 GB/s",
+        "Networking: 4× 25 GbE",
+        "Storage: 1 TB NVMe M.2"
+      ],
+      "image_url": "/gadget-images/nvidia-jetson-agx-thor.webp",
+      "image_source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/autonomous-machines/embedded-systems/jetson-thor/jetson-agx-thor-devkit-og.jpg",
+      "verified_at": "2026-11-28"
+    }
+  ]
+}

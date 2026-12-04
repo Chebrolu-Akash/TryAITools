@@ -1,11 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 import {
   AffiliateButton,
   ContentDetailPage,
   ContentNotFound,
 } from "@/components/site/ContentViews";
+import { AVAILABILITY_CLS, GadgetDetailBlocks } from "@/components/site/GadgetCards";
 import { fetchContentItem } from "@/lib/content/api";
-import { GADGET_TYPES, type GadgetDetail } from "@/lib/content/model";
+import {
+  GADGET_AVAILABILITY,
+  GADGET_TYPES,
+  type GadgetCard,
+  type GadgetDetail,
+} from "@/lib/content/model";
 import { detailHead, notFoundHead } from "@/lib/content/seo";
 
 const SECTION = { label: "AI Gadgets", path: "/gadgets" };
@@ -27,7 +34,17 @@ export const Route = createFileRoute("/gadgets/$slug")({
         g.seoDescription ?? g.summary ?? `${g.title}: what its AI does and where to buy it.`,
       indexable: g.indexable,
       canonical: null,
-      image: g.image,
+      // an uploaded image, else the site's own copy of the maker's product photo
+      image:
+        g.image ??
+        (g.imageUrl
+          ? {
+              url: g.imageUrl,
+              alt: `${g.title}${g.brand ? ` by ${g.brand}` : ""}`,
+              width: 800,
+              height: null,
+            }
+          : null),
     });
   },
   notFoundComponent: () => (
@@ -37,61 +54,54 @@ export const Route = createFileRoute("/gadgets/$slug")({
 });
 
 function GadgetPage() {
-  const g = Route.useLoaderData().item as GadgetDetail;
+  const { item, related } = Route.useLoaderData();
+  const g = item as GadgetDetail;
   return (
     <ContentDetailPage
       section={{ label: SECTION.label, href: SECTION.path }}
       title={g.title}
       badges={
-        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">
-          {GADGET_TYPES[g.type] ?? g.type}
-        </span>
+        <>
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">
+            {GADGET_TYPES[g.type] ?? g.type}
+          </span>
+          {g.subcategory && (
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">
+              {g.subcategory}
+            </span>
+          )}
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-bold ${AVAILABILITY_CLS[g.availability] ?? ""}`}
+          >
+            {GADGET_AVAILABILITY[g.availability]}
+          </span>
+        </>
       }
-      meta={g.brand}
+      meta={[g.brand ? `by ${g.brand}` : null, g.region].filter(Boolean).join(" · ") || null}
       lead={g.summary}
       actions={
         <>
+          {g.officialUrl && (
+            <a
+              href={g.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90"
+            >
+              Visit official site <ArrowUpRight aria-hidden className="h-4 w-4" />
+            </a>
+          )}
           {g.url && (
             <AffiliateButton href={g.url}>
               {g.retailer ? `Check price on ${g.retailer}` : "Check price"}
             </AffiliateButton>
           )}
-          {g.price && <span className="text-xl font-bold">{g.price}</span>}
         </>
       }
-      image={g.image}
-      aside={
-        (g.features.length > 0 || g.otherRetailers.length > 0) && (
-          <div className="mb-8 grid gap-5 sm:grid-cols-2">
-            {g.features.length > 0 && (
-              <section className="rounded-2xl border border-border bg-card p-5">
-                <h2 className="text-lg font-bold">Key features</h2>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-foreground/80">
-                  {g.features.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {g.otherRetailers.length > 0 && (
-              <section className="rounded-2xl border border-border bg-card p-5">
-                <h2 className="text-lg font-bold">Also available at</h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {g.otherRetailers.map((r) => (
-                    <li key={r.url}>
-                      <AffiliateButton href={r.url} subtle>
-                        {r.name}
-                      </AffiliateButton>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        )
-      }
+      image={null}
+      aside={<GadgetDetailBlocks g={g} related={related as GadgetCard[]} />}
       body={g.body}
-      sponsored
+      sponsored={!!g.url || g.otherRetailers.length > 0}
     />
   );
 }

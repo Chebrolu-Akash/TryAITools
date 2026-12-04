@@ -122,6 +122,7 @@ const CONTENT_TABLES = [
   ["learn/books", "courses", "NULL", "kind = 'book'"],
   ["learn/tutorials", "tutorials", "NULL", "1"],
   ["gadgets", "gadgets", "NULL", "1"],
+  ["agents", "agents", "NULL", "1"],
   ["guest-articles", "guest_articles", "canonical_url", "1"],
   ["blog", "blog_posts", "canonical_url", "1"],
 ];
@@ -149,6 +150,8 @@ for (const [section, table, canonical, where] of CONTENT_TABLES) {
 // AI News: every published article (a database without migration 0009 has none). The gate serves these files only while
 // meta.news_version still equals the snapshot's; after the next ingestion run the app renders /news live.
 const newsVersion = String(one("SELECT value FROM meta WHERE key = 'news_version'")?.value ?? "");
+// The blog follows its own key (meta.blog_version; absent before blog automation, then "").
+const blogVersion = String(one("SELECT value FROM meta WHERE key = 'blog_version'")?.value ?? "");
 let newsPaths = [];
 try {
   newsPaths = raw
@@ -357,6 +360,7 @@ const build = {
   snapshotAt,
   contentVersion,
   newsVersion,
+  blogVersion,
   generatedAt: new Date().toISOString(),
   pages: files.length,
 };

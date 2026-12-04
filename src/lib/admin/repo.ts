@@ -1,6 +1,7 @@
 import * as z from "zod";
 import {
   auditStep,
+  blogVersionStep,
   catalogVersionStep,
   contentVersionStep,
   HttpError,
@@ -64,7 +65,14 @@ export async function deleteGuarded(
   ctx: Ctx,
   d: AdminDb,
   table:
-    "tools" | "categories" | "blog_posts" | "courses" | "gadgets" | "guest_articles" | "tutorials",
+    | "tools"
+    | "categories"
+    | "blog_posts"
+    | "courses"
+    | "gadgets"
+    | "agents"
+    | "guest_articles"
+    | "tutorials",
   guardSql: string,
   entity: { type: string; action: string; slug: string; summary: string },
   updatedAt: string,
@@ -91,7 +99,9 @@ export async function deleteGuarded(
     },
     table === "tools" || table === "categories"
       ? catalogVersionStep(ctx.now)
-      : contentVersionStep(ctx.now),
+      : table === "blog_posts"
+        ? blogVersionStep(ctx.now)
+        : contentVersionStep(ctx.now),
   ]);
   return { deleted: true, slug: entity.slug };
 }
@@ -786,6 +796,17 @@ export async function listPosts(db: AdminDb | null, p: Record<string, string | u
     where.push("status = ?");
     params.push(p.status);
   }
+  // Automated drafts (blog automation): fixed filters, never free SQL.
+  const REVIEW: Record<string, string> = {
+    auto: "origin = 'auto'",
+    manual: "origin = 'manual'",
+    pending_review: "origin = 'auto' AND status = 'draft' AND review_state = 'pending_review'",
+    needs_research: "origin = 'auto' AND status = 'draft' AND review_state = 'needs_research'",
+    approved: "origin = 'auto' AND status = 'draft' AND review_state = 'approved'",
+    scheduled: "status = 'draft' AND scheduled_for IS NOT NULL",
+    rejected: "review_state = 'rejected'",
+  };
+  if (p["review"] && REVIEW[p["review"]]) where.push(REVIEW[p["review"]]!);
   const pageSize = clampInt(p["pageSize"], 1, 100, 25);
   const page = clampInt(p["page"], 1, 100000, 1);
   const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
@@ -799,7 +820,8 @@ export async function listPosts(db: AdminDb | null, p: Record<string, string | u
       )?.n ?? 0;
     const rows = await d
       .prepare(
-        `SELECT id, slug, title, status, published_at, updated_at FROM blog_posts ${w} ORDER BY updated_at DESC LIMIT ? OFFSET ?`,
+        `SELECT id, slug, title, status, published_at, updated_at, origin, review_state, category, scheduled_for
+           FROM blog_posts ${w} ORDER BY updated_at DESC LIMIT ? OFFSET ?`,
       )
       .bind(...params, pageSize, (page - 1) * pageSize)
       .all<Row>();
@@ -818,7 +840,22 @@ export async function getPost(db: AdminDb | null, slug: string) {
       .first<Row>(),
   );
   if (!row) throw new HttpError(404, "not_found", "Post not found.");
-  return shapePost(row);
+  if (row["origin"] !== "auto") return shapePost(row);
+  // Automated drafts: the research, the quality result and the sources the claims were checked against.
+  const sources = await readSafe(() =>
+    d
+      .prepare(
+        "SELECT ref, url, title, publisher, fetched_at, http_status, text FROM blog_sources WHERE post_id = ? ORDER BY ref",
+      )
+      .bind(row["id"])
+      .all<Row>(),
+  );
+  return {
+    ...shapePost(row),
+    research: parseJson(row["research"]),
+    quality: parseJson(row["quality"]),
+    sources: sources.results,
+  };
 }
 
 const POST_COLS = [
@@ -832,6 +869,9 @@ const POST_COLS = [
   "canonical_url",
   "cover_image_id",
   "cover_alt",
+  "category",
+  "main_keyword",
+  "search_intent",
 ] as const;
 const postValues = (i: Row) =>
   POST_COLS.map((k) => (k === "tags" ? JSON.stringify(i.tags ?? []) : (i[k] ?? null)));
@@ -872,7 +912,7 @@ export async function createPost(ctx: Ctx, input: z.infer<typeof blogCreateSchem
       ctx.now,
       { table: "blog_posts", key: "id", value: id, stamp: "created_at" },
     ),
-    contentVersionStep(ctx.now),
+    blogVersionStep(ctx.now),
   ]);
   return { post: await getPost(d, input.slug), created: true };
 }
@@ -882,7 +922,11 @@ export async function updatePost(ctx: Ctx, slug: string, input: z.infer<typeof b
   await getPost(d, slug);
   await writeBatch(d, [
     {
-      sql: `UPDATE blog_posts SET ${POST_COLS.map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE slug = ? AND updated_at = ?`,
+      // An edit voids an owner approval of an automated draft (and its schedule): it must be checked and approved again.
+      sql: `UPDATE blog_posts SET ${POST_COLS.map((c) => `${c} = ?`).join(", ")},
+              review_state = CASE WHEN review_state = 'approved' THEN 'pending_review' ELSE review_state END,
+              scheduled_for = CASE WHEN review_state = 'approved' THEN NULL ELSE scheduled_for END,
+              updated_at = ? WHERE slug = ? AND updated_at = ?`,
       params: [...postValues(input), ctx.now, slug, input.updated_at],
       expectChanges: 1,
     },
@@ -892,7 +936,7 @@ export async function updatePost(ctx: Ctx, slug: string, input: z.infer<typeof b
       value: slug,
       stamp: "updated_at",
     }),
-    contentVersionStep(ctx.now),
+    blogVersionStep(ctx.now),
   ]);
   return { post: await getPost(d, slug) };
 }
@@ -920,6 +964,14 @@ export async function applyPostAction(
           "not_publishable",
           "Title, excerpt and body are required before publishing.",
         );
+      // Automated drafts: only after the owner approved exactly this text (all 13 gates passed on it).
+      if (row["origin"] === "auto") {
+        const why =
+          row["review_state"] !== "approved"
+            ? "approve the draft first"
+            : await (await import("@/lib/blog-auto/review")).approvalProblem(row as never);
+        if (why) throw new HttpError(409, "not_approved", `Cannot publish: ${why}.`);
+      }
       status = "published";
       publishedAt = publishedAt ?? ctx.now; // keep the original date when re-publishing
       break;
@@ -938,7 +990,8 @@ export async function applyPostAction(
   }
   await writeBatch(d, [
     {
-      sql: "UPDATE blog_posts SET status = ?, published_at = ?, updated_at = ? WHERE slug = ? AND updated_at = ?",
+      // Any state change ends a pending schedule.
+      sql: "UPDATE blog_posts SET status = ?, published_at = ?, scheduled_for = NULL, updated_at = ? WHERE slug = ? AND updated_at = ?",
       params: [status, publishedAt, ctx.now, slug, input.updated_at],
       expectChanges: 1,
     },
@@ -951,7 +1004,16 @@ export async function applyPostAction(
       ctx.now,
       { table: "blog_posts", key: "slug", value: slug, stamp: "updated_at" },
     ),
-    contentVersionStep(ctx.now),
+    ...(row["origin"] === "auto" && input.action === "publish"
+      ? [
+          {
+            sql: "UPDATE blog_topics SET state = 'published', updated_at = ? WHERE post_id = ?",
+            params: [ctx.now, row["id"]],
+            expectChanges: 1,
+          },
+        ]
+      : []),
+    blogVersionStep(ctx.now),
   ]);
   return { post: await getPost(d, slug) };
 }
@@ -963,7 +1025,7 @@ export async function deletePost(ctx: Ctx, slug: string, input: DeleteInput) {
   const row = await getPost(d, slug);
   if (row.status === "published")
     throw new HttpError(409, "is_published", "Unpublish the post before deleting it.");
-  return deleteGuarded(
+  const result = await deleteGuarded(
     ctx,
     d,
     "blog_posts",
@@ -971,4 +1033,11 @@ export async function deletePost(ctx: Ctx, slug: string, input: DeleteInput) {
     { type: "post", action: "post.delete", slug, summary: `Deleted post "${row.title}"` },
     input.updated_at,
   );
+  // The topic row has no foreign key and outlives the post, so the topic is never generated again.
+  if (row["origin"] === "auto")
+    await d
+      .prepare("UPDATE blog_topics SET state = 'deleted', updated_at = ? WHERE post_id = ?")
+      .bind(ctx.now, row["id"])
+      .run();
+  return result;
 }

@@ -5,7 +5,22 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useState, type ReactNode } from "react";
 import { ToolsList } from "@/components/admin/ToolsList";
+import { ListStateProvider, mergeListParams, type ListParams } from "@/components/admin/list-state";
+
+/** The admin shell keeps list state in the URL; here it lives in memory with the same merge rule. */
+function ListState({ children }: { children: ReactNode }) {
+  const [params, setParams] = useState<ListParams>({});
+  return (
+    <ListStateProvider
+      value={{ params, set: (patch) => setParams((p) => mergeListParams(p, patch)) }}
+    >
+      {children}
+    </ListStateProvider>
+  );
+}
+const view = (el: ReactNode) => render(<ListState>{el}</ListState>);
 
 const ALL = Array.from({ length: 60 }, (_, i) => ({
   id: `t${i + 1}`,
@@ -64,7 +79,7 @@ describe("admin tools multi-selection", () => {
   const nav = () => {};
 
   it("row and page checkboxes, kept across pages and filters, then cleared", async () => {
-    render(<ToolsList nav={nav} initial={{}} />);
+    view(<ToolsList nav={nav} />);
     fireEvent.click(await screen.findByRole("checkbox", { name: "Select Tool 1" }));
     expect(count()).toBe("1 selected");
     fireEvent.click(screen.getByRole("checkbox", { name: "Select all tools on this page" }));
@@ -92,14 +107,14 @@ describe("admin tools multi-selection", () => {
   });
 
   it("select all matching takes every filtered tool across all pages", async () => {
-    render(<ToolsList nav={nav} initial={{}} />);
+    view(<ToolsList nav={nav} />);
     fireEvent.click(await screen.findByRole("button", { name: "Select all 60 matching" }));
     await waitFor(() => expect(count()).toBe("60 selected"));
     expect(gets.some((g) => g.startsWith("/api/admin/bulk/select"))).toBe(true);
   });
 
   it("select by slugs adds pasted slugs (commas, spaces, new lines, /tools/ prefixes)", async () => {
-    render(<ToolsList nav={nav} initial={{}} />);
+    view(<ToolsList nav={nav} />);
     fireEvent.click(await screen.findByRole("button", { name: "Select by slugs" }));
     fireEvent.change(screen.getByRole("textbox", { name: /Paste tool slugs/ }), {
       target: { value: "tool-3, tool-4\n/tools/tool-5  Not_A_Slug!" },
@@ -109,11 +124,11 @@ describe("admin tools multi-selection", () => {
   });
 
   it("the selection survives a browser refresh (same tab)", async () => {
-    const first = render(<ToolsList nav={nav} initial={{}} />);
+    const first = view(<ToolsList nav={nav} />);
     fireEvent.click(await screen.findByRole("checkbox", { name: "Select Tool 2" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Tool 7" }));
     first.unmount(); // the page goes away…
-    render(<ToolsList nav={nav} initial={{}} />); // …and comes back
+    view(<ToolsList nav={nav} />); // …and comes back
     await screen.findByRole("checkbox", { name: "Select Tool 2" });
     expect(count()).toBe("2 selected");
     const row = screen.getByRole("checkbox", { name: "Select Tool 7" }) as HTMLInputElement;

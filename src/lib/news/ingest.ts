@@ -6,15 +6,18 @@
 //                robots.txt check (cached 24 h) -> feed fetch (timeout, byte cap, ETag/Last-Modified, one retry)
 //                -> parse the newest `max_items` -> validate -> dedupe (URL, GUID, headline, similarity) -> save 'pending'
 //   3. summarise up to `maxSummaries` pending items with Gemini (free tier, see summarize.ts) -> 'published' / 'skipped' / retry
+//                When the feed gave only a teaser and article fetching is on (NEWS_ARTICLE_FETCH=1, preview first), up to
+//                `articleFetches` article pages per run are read first under article.ts's rules; a failure skips the item.
 //   4. log       run totals, tokens, cost and every failure; bump meta.news_version when something was published
 //
 // Every source is isolated: a timeout, a bad feed or a robots.txt refusal is logged for that source and the run goes on.
 import type { AdminDb } from "@/lib/admin/db";
 import { canonicalUrl, findSimilar, significantWords, titleKey } from "./dedupe";
 import { parseFeed, type FeedItem } from "./feed";
-import { isAllowedNewsImage, isNewsCategory, slugify, type NewsCategory } from "./model";
+import { fetchArticleText, type ArticleStage, type RobotsCache } from "./article";
+import { isAllowedNewsImage, isNewsCategory, slugify, wordCount, type NewsCategory } from "./model";
 import { NEWS_USER_AGENT, robotsAllows } from "./robots";
-import type { Summarizer } from "./summarize";
+import { MIN_SOURCE_WORDS, type Summarizer } from "./summarize";
 
 export type IngestConfig = {
   maxSources: number;
@@ -27,6 +30,10 @@ export type IngestConfig = {
   lockMinutes: number;
   /** Summary attempts per item before it is marked failed. */
   maxAttempts: number;
+  /** Article pages read per run for teaser-only feed items; 0 = never (the default, and production's setting). */
+  articleFetches: number;
+  /** Article pages read per run from one host. */
+  articlesPerHost: number;
 };
 export const DEFAULT_CONFIG: IngestConfig = {
   maxSources: 4,
@@ -36,6 +43,8 @@ export const DEFAULT_CONFIG: IngestConfig = {
   maxAgeDays: 10,
   lockMinutes: 15,
   maxAttempts: 3,
+  articleFetches: 0,
+  articlesPerHost: 2,
 };
 const intVar = (v: unknown, min: number, max: number, fallback: number) => {
   const n = Math.floor(Number(v));
@@ -46,6 +55,9 @@ export const configFromEnv = (env: Record<string, unknown>): IngestConfig => ({
   ...DEFAULT_CONFIG,
   maxSources: intVar(env["NEWS_MAX_SOURCES_PER_RUN"], 1, 12, DEFAULT_CONFIG.maxSources),
   maxSummaries: intVar(env["NEWS_MAX_SUMMARIES_PER_RUN"], 0, 10, DEFAULT_CONFIG.maxSummaries),
+  // Off unless NEWS_ARTICLE_FETCH is exactly "1"; then 1 page per run unless NEWS_MAX_ARTICLE_FETCHES says 1-3.
+  articleFetches:
+    env["NEWS_ARTICLE_FETCH"] === "1" ? intVar(env["NEWS_MAX_ARTICLE_FETCHES"], 1, 3, 1) : 0,
 });
 
 export type Trigger = "cron" | "manual" | "retry";
@@ -75,6 +87,8 @@ export type RunReport = {
   outputTokens: number;
   costUsd: number;
   sources: SourceReport[];
+  /** Article-page fallback: pages tried, extracted, failed, and the slowest local parse (ms). */
+  articles: { tried: number; ok: number; failed: number; maxParseMs: number };
   notes: string[];
 };
 type Failure = {
@@ -168,9 +182,12 @@ export async function runIngestion(deps: IngestDeps): Promise<RunReport> {
     outputTokens: 0,
     costUsd: 0,
     sources: [],
+    articles: { tried: 0, ok: 0, failed: 0, maxParseMs: 0 },
     notes: [],
   };
   const failures: Failure[] = [];
+  const robotsCache: RobotsCache = new Map();
+  const perHost = new Map<string, number>();
 
   // ---------------------------------------------------------------- 1. lock
   const runId = crypto.randomUUID();
@@ -197,6 +214,8 @@ export async function runIngestion(deps: IngestDeps): Promise<RunReport> {
     if (!deps.articleIds) await collect();
     // ---------------------------------------------------------------- 3. summarise
     await summarise();
+    if (report.articles.tried)
+      report.notes.push(`article pages: ${report.articles.ok}/${report.articles.tried} extracted`);
   } catch (e) {
     report.status = "failed";
     report.notes.push(`run aborted: ${err(e)}`);
@@ -232,7 +251,11 @@ export async function runIngestion(deps: IngestDeps): Promise<RunReport> {
         report.outputTokens,
         Math.round(report.costUsd * 1e6) / 1e6,
         report.notes.length ? report.notes.join("; ").slice(0, 500) : null,
-        JSON.stringify({ sources: report.sources, deferred: report.deferred }),
+        JSON.stringify({
+          sources: report.sources,
+          deferred: report.deferred,
+          articles: report.articles,
+        }),
         runId,
       ),
     ...failures
@@ -587,22 +610,101 @@ export async function runIngestion(deps: IngestDeps): Promise<RunReport> {
             WHERE a.id IN (${placeholders(deps.articleIds.length)}) AND a.status IN ('pending','failed','skipped')`,
           ...deps.articleIds.slice(0, 10),
         )
-      : await rows(
-          db,
-          `SELECT a.*, s.default_category FROM news_articles a JOIN news_sources s ON s.id = a.source_id
-            WHERE a.status = 'pending' AND a.attempts < ? ORDER BY a.collected_at DESC, a.source_published_at DESC LIMIT ?`,
-          cfg.maxAttempts,
-          cfg.maxSummaries,
-        );
+      : cfg.articleFetches > 0
+        ? await rows(
+            db,
+            `SELECT a.*, s.default_category FROM news_articles a JOIN news_sources s ON s.id = a.source_id
+              WHERE a.attempts < ? AND (a.status = 'pending' OR (a.status = 'skipped'
+                AND a.last_error LIKE 'insufficient: feed text%' AND COALESCE(a.source_published_at, a.collected_at) > ?))
+              ORDER BY COALESCE(a.source_published_at, a.collected_at) DESC LIMIT ?`,
+            cfg.maxAttempts,
+            new Date(now().getTime() - cfg.maxAgeDays * 86400_000).toISOString(),
+            cfg.maxSummaries * 4,
+          )
+        : await rows(
+            db,
+            `SELECT a.*, s.default_category FROM news_articles a JOIN news_sources s ON s.id = a.source_id
+              WHERE a.status = 'pending' AND a.attempts < ? ORDER BY a.collected_at DESC, a.source_published_at DESC LIMIT ?`,
+            cfg.maxAttempts,
+            cfg.maxSummaries,
+          );
     // One at a time (free-tier requests per minute are low). The first quota/config error stops the loop: the rest stay
     // pending for a later run instead of hitting the same wall.
+    let calls = 0;
     for (const r of queue) {
+      if (calls >= cfg.maxSummaries) break;
+      if ((await prepareText(r)) !== "ready") continue;
+      calls++;
       const stop = await summariseOne(summarizer, r);
       if (stop) {
         report.notes.push(`summaries paused: ${stop}`);
         break;
       }
     }
+  }
+
+  /**
+   * Makes sure the item has enough text to summarise. Feed text that is only a teaser is replaced by the article page's
+   * text when article fetching is on and this run still has budget for that host ("ready"); otherwise the item waits for a
+   * later run ("wait") or, when the page cannot be used, is skipped and logged ("dropped").
+   */
+  async function prepareText(r: Row): Promise<"ready" | "wait" | "dropped"> {
+    if (cfg.articleFetches === 0 || wordCount(String(r["source_text"] ?? "")) >= MIN_SOURCE_WORDS)
+      return "ready";
+    const url = String(r["canonical_url"]);
+    let host: string;
+    try {
+      host = new URL(url).host;
+    } catch {
+      host = "";
+    }
+    if (
+      report.articles.tried >= cfg.articleFetches ||
+      (perHost.get(host) ?? 0) >= cfg.articlesPerHost
+    )
+      return "wait";
+    perHost.set(host, (perHost.get(host) ?? 0) + 1);
+    report.articles.tried++;
+    const id = String(r["id"]);
+    const at = now().toISOString();
+    const a = await fetchArticleText(url, String(r["original_title"]), {
+      fetch: doFetch,
+      robots: robotsCache,
+      limits: { timeoutMs: cfg.fetchTimeoutMs },
+    });
+    if (a.parseMs !== undefined)
+      report.articles.maxParseMs = Math.max(
+        report.articles.maxParseMs,
+        Math.round(a.parseMs * 10) / 10,
+      );
+    if (a.ok) {
+      report.articles.ok++;
+      // Keep the page text so a retry never downloads the page again.
+      await db
+        .prepare("UPDATE news_articles SET source_text = ?, updated_at = ? WHERE id = ?")
+        .bind(a.text, at, id)
+        .run();
+      r["source_text"] = a.text;
+      return "ready";
+    }
+    report.articles.failed++;
+    const attempts = Number(r["attempts"] ?? 0) + 1;
+    const status = a.retryable && attempts < cfg.maxAttempts ? "pending" : "skipped";
+    if (status === "skipped") report.skippedItems++;
+    failures.push({
+      sourceId: String(r["source_id"]),
+      articleId: id,
+      stage: a.stage satisfies ArticleStage,
+      message: `article page: ${a.message}`,
+    });
+    await db
+      .prepare(
+        `UPDATE news_articles SET status = ?, attempts = ?, last_error = ?, updated_at = ?
+          WHERE id = ? AND status IN ('pending','failed','skipped')`,
+      )
+      .bind(status, attempts, `article: ${a.message}`.slice(0, 500), at, id)
+      .run();
+    return "dropped";
   }
 
   /** Summarises one item; returns a reason when the run must stop calling the model. */

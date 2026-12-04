@@ -15,10 +15,13 @@
 // rendered fresh by the app. Everything else -> the static file. If D1 cannot be read, nothing static is served unless
 // this isolate verified the catalogue within the last minute (fail closed: never risk showing a hidden tool).
 //
-// Content sections (/courses, /gadgets, /guest-articles, /blog and their entries) follow meta.content_version, which
+// Content sections (/courses, /gadgets, /agents, /guest-articles, /blog and their entries) follow meta.content_version, which
 // every admin write to them bumps. While it equals the build's contentVersion their pre-built pages are served; once it
 // differs, all of them are rendered fresh by the app (a few small indexed reads) until the next build. Coarse, but these
 // pages are few and it can never show an unpublished entry.
+//
+// The blog (/blog, /blog/<slug>) follows its own key, meta.blog_version (blog writes bump it instead of content_version),
+// so publishing a post re-renders only the blog until the next build; the other content sections stay static.
 //
 // AI News (/news, /news/category/<c>, /news/<slug>) follows its own key, meta.news_version, bumped by every ingestion run
 // that publishes and by admin changes, so a news run every few hours does not make the other content pages re-render.
@@ -33,6 +36,8 @@ export type BuildInfo = {
   contentVersion?: string;
   /** meta.news_version of the snapshot; absent in builds made before AI News existed. */
   newsVersion?: string;
+  /** meta.blog_version of the snapshot; absent in builds made before the blog had its own key. */
+  blogVersion?: string;
 };
 export type Freshness = {
   version: string;
@@ -41,6 +46,8 @@ export type Freshness = {
   contentUnchanged: boolean;
   /** meta.news_version equals the build's: the pre-built /news pages are current. Absent = changed. */
   newsUnchanged?: boolean;
+  /** meta.blog_version equals the build's: the pre-built /blog pages are current. Absent = changed. */
+  blogUnchanged?: boolean;
   hiddenTools: Set<string>;
   changedTools: Set<string>;
   hiddenCategories: Set<string>;
@@ -52,7 +59,7 @@ export type Freshness = {
   /** Paths of static pages that link to a hidden tool or category. */
   affected: Set<string>;
 };
-export const CONTENT_PATHS = ["learn", "gadgets", "guest-articles", "blog"] as const;
+export const CONTENT_PATHS = ["learn", "gadgets", "agents", "guest-articles", "blog"] as const;
 export type ContentPath = (typeof CONTENT_PATHS)[number];
 export type PageKind =
   | { kind: "tool"; slug: string; path: string }
@@ -66,7 +73,7 @@ export type Decision = "static" | "dynamic" | "not-found";
 const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const TOOL = new RegExp(`^/tools/(${SLUG})/?$`);
 const CATEGORY = new RegExp(`^/categories/(${SLUG})/?$`);
-const CONTENT = new RegExp(`^/(gadgets|guest-articles|blog)(?:/(${SLUG}))?/?$`);
+const CONTENT = new RegExp(`^/(gadgets|agents|guest-articles|blog)(?:/(${SLUG}))?/?$`);
 // The Learning Hub: /learn, /learn/<courses|books|tutorials> and their entries.
 const LEARN = new RegExp(`^/learn(?:/(courses|books|tutorials)(?:/(${SLUG}))?)?/?$`);
 // AI News: /news, /news/category/<category>, /news/<slug>.
@@ -83,7 +90,6 @@ export const STATIC_PAGES = [
   "/terms",
   "/affiliate-disclosure",
   "/how-we-review",
-  "/agents",
 ] as const; // /sitemap.xml is answered by the gate itself (see sitemap.ts)
 const PAGES = new Set<string>(STATIC_PAGES);
 
@@ -118,7 +124,10 @@ export function decide(page: Exclude<PageKind, { kind: "pass" }>, f: Freshness):
   if (page.kind === "news") return f.newsUnchanged === true ? "static" : "dynamic";
   // A content page may also link to a tool or category that is hidden now (a blog post linking a tool): render it fresh.
   if (page.kind === "content")
-    return f.contentUnchanged && !f.affected.has(page.path) ? "static" : "dynamic";
+    return (page.section === "blog" ? f.blogUnchanged === true : f.contentUnchanged) &&
+      !f.affected.has(page.path)
+      ? "static"
+      : "dynamic";
   if (f.unchanged) return "static";
   if (page.kind === "tool") {
     if (f.hiddenTools.has(page.slug)) return "not-found";

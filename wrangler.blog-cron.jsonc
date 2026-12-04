@@ -1,0 +1,30 @@
+// Blog automation cron Worker for the PREVIEW environment only (see docs/blog-automation.md). NOT DEPLOYED.
+// Separate from pixel-perfect and from the AI News cron Workers: no public URL, no routes, only the preview D1 bound.
+// It ticks every 30 minutes; src/lib/blog-auto/schedule.ts decides whether a local slot (default Mon/Wed/Fri 10:00
+// Asia/Kolkata) is due. Automation stays OFF until the owner enables it in Admin; every draft needs approval.
+// Later, with the owner's approval only:
+//   (bundle step to be added to scripts/static/build-gate.mjs at integration: writes .output/server/blog-cron.mjs)
+//   node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.blog-cron.jsonc
+//   node node_modules/wrangler/bin/wrangler.js secret put BLOG_GEMINI_API_KEY --config wrangler.blog-cron.jsonc
+// The key comes from the blog's OWN Google AI Studio project without billing (never the AI News key).
+{
+  "name": "tryaitools-blog-cron-preview",
+  "main": ".output/server/blog-cron.mjs",
+  "compatibility_date": "2026-10-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tryaitools-preview",
+      "database_id": "ef1942a9-2804-440c-95d1-ce50ad70f875"
+    }
+  ],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "vars": {
+    "BLOG_MODEL": "gemini-3.5-flash-lite",
+    "BLOG_WRITE_MODEL": "gemini-3.8-flash",
+    "BLOG_WRITE_FALLBACK_MODEL": "gemini-3.6-flash"
+  },
+  "observability": { "enabled": false }
+}

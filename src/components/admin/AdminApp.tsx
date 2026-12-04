@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   BookOpen,
   GraduationCap,
+  Bot,
   Cpu,
   FileText,
+  Files,
   FolderTree,
   LayoutDashboard,
   LogOut,
@@ -17,7 +19,19 @@ import { AdminApiError, api } from "./client";
 import { BlogList, PostEditor } from "./BlogView";
 import { CategoriesView } from "./CategoriesView";
 import { Dashboard } from "./Dashboard";
+import {
+  hasListParams,
+  LIST_KEYS,
+  listParamsOf,
+  ListStateProvider,
+  mergeListParams,
+  savedListParams,
+  saveListParams,
+  type ListParams,
+} from "./list-state";
 import { NewsView } from "./NewsView";
+import { PagesList } from "./PagesInventory";
+import { PageEditor } from "./PagesView";
 import { SectionEditor, SectionList } from "./SectionsView";
 import { ToolEditor } from "./ToolEditor";
 import { ToolsList } from "./ToolsList";
@@ -25,20 +39,30 @@ import { Banner, DirtyProvider, errorMessage, ToastProvider, useAsync } from "./
 
 export type AdminSearch = {
   view?:
+    | undefined
     | "tools"
     | "categories"
+    | "pages"
     | "blog"
     | "courses"
     | "tutorials"
     | "gadgets"
+    | "agents"
     | "guest-articles"
     | "news";
-  slug?: string;
-  new?: "1";
-  status?: string;
-  review?: "1";
+  slug?: string | undefined;
+  new?: "1" | undefined;
+  /** List page, a plain number in the URL (?page=3). */
+  page?: number | undefined;
+} & Omit<ListParams, "page">;
+/** The search object with these list params (the page as a number); `replace` drops the old list params first. */
+const withList = (s: AdminSearch, p: ListParams, replace = false): AdminSearch => {
+  const base: AdminSearch = { ...s };
+  if (replace) for (const k of LIST_KEYS) delete base[k];
+  const { page, ...rest } = p;
+  return { ...base, ...rest, ...(page ? { page: Number(page) } : {}) };
 };
-export type Nav = (s: AdminSearch) => void;
+export type Nav = (s: AdminSearch, opts?: { replace?: boolean }) => void;
 type Session = { email: string; mode?: "access" | "local-dev" };
 
 const NAV: {
@@ -49,9 +73,11 @@ const NAV: {
   { view: undefined, label: "Dashboard", icon: LayoutDashboard },
   { view: "tools", label: "Tools", icon: Wrench },
   { view: "categories", label: "Categories", icon: FolderTree },
+  { view: "pages", label: "Pages", icon: Files },
   { view: "courses", label: "Courses & books", icon: BookOpen },
   { view: "tutorials", label: "Tutorials", icon: GraduationCap },
   { view: "gadgets", label: "Gadgets", icon: Cpu },
+  { view: "agents", label: "AI Agents", icon: Bot },
   { view: "guest-articles", label: "Guest articles", icon: Megaphone },
   { view: "blog", label: "Blog", icon: FileText },
   { view: "news", label: "AI News", icon: Newspaper },
@@ -67,13 +93,26 @@ export function AdminApp({ search, nav: rawNav }: { search: AdminSearch; nav: Na
     return () => void (document.title = prev);
   }, []);
 
-  // Every in-app navigation asks first when an editor has unsaved changes.
-  const nav: Nav = (s) => {
+  // Every in-app navigation asks first when an editor has unsaved changes. Going to a section list without explicit
+  // filters (sidebar, an editor's "Back") restores that section's last search and filters.
+  const nav: Nav = (s, opts) => {
     if (dirty.current && !window.confirm("You have unsaved changes. Leave without saving?")) return;
     dirty.current = false;
     setMenuOpen(false);
-    rawNav(s);
+    const toList = !!s.view && !s.slug && !s.new;
+    rawNav(toList && !hasListParams(s) ? withList(s, savedListParams(s.view!)) : s, opts);
   };
+  const isList = !!search.view && !search.slug && !search.new;
+  const listParams = listParamsOf(search);
+  const listKey = JSON.stringify(listParams);
+  useEffect(() => {
+    if (isList) saveListParams(search.view!, listParams);
+    // listKey stands for listParams
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isList, search.view, listKey]);
+  // List filters change the URL in place (no new history entry per keystroke); a change resets the page.
+  const setList = (patch: ListParams) =>
+    rawNav(withList(search, mergeListParams(listParamsOf(search), patch), true), { replace: true });
 
   if (session.loading && !session.data)
     return (
@@ -208,41 +247,46 @@ export function AdminApp({ search, nav: rawNav }: { search: AdminSearch; nav: Na
                 </span>
               )}
             </header>
-            <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
-              {!view && <Dashboard nav={nav} />}
-              {view === "tools" &&
-                (search.slug || search.new ? (
-                  <ToolEditor key={search.slug ?? "new"} slug={search.slug} nav={nav} />
-                ) : (
-                  <ToolsList
-                    key={`${search.status ?? ""}|${search.review ?? ""}`}
-                    nav={nav}
-                    initial={{ status: search.status, review: search.review }}
-                  />
-                ))}
-              {view === "categories" && <CategoriesView startNew={search.new === "1"} />}
-              {view === "news" && <NewsView />}
-              {view === "blog" &&
-                (search.slug || search.new ? (
-                  <PostEditor key={search.slug ?? "new"} slug={search.slug} nav={nav} />
-                ) : (
-                  <BlogList nav={nav} />
-                ))}
-              {(view === "courses" ||
-                view === "tutorials" ||
-                view === "gadgets" ||
-                view === "guest-articles") &&
-                (search.slug || search.new ? (
-                  <SectionEditor
-                    key={`${view}|${search.slug ?? "new"}`}
-                    view={view}
-                    slug={search.slug}
-                    nav={nav}
-                  />
-                ) : (
-                  <SectionList key={view} view={view} nav={nav} />
-                ))}
-            </main>
+            <ListStateProvider value={{ params: listParams, set: setList }}>
+              <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+                {!view && <Dashboard nav={nav} />}
+                {view === "tools" &&
+                  (search.slug || search.new ? (
+                    <ToolEditor key={search.slug ?? "new"} slug={search.slug} nav={nav} />
+                  ) : (
+                    <ToolsList nav={nav} />
+                  ))}
+                {view === "categories" && <CategoriesView startNew={search.new === "1"} />}
+                {view === "pages" &&
+                  (search.slug ? (
+                    <PageEditor key={search.slug} pageKey={search.slug} nav={nav} />
+                  ) : (
+                    <PagesList nav={nav} />
+                  ))}
+                {view === "news" && <NewsView />}
+                {view === "blog" &&
+                  (search.slug || search.new ? (
+                    <PostEditor key={search.slug ?? "new"} slug={search.slug} nav={nav} />
+                  ) : (
+                    <BlogList nav={nav} />
+                  ))}
+                {(view === "courses" ||
+                  view === "tutorials" ||
+                  view === "gadgets" ||
+                  view === "agents" ||
+                  view === "guest-articles") &&
+                  (search.slug || search.new ? (
+                    <SectionEditor
+                      key={`${view}|${search.slug ?? "new"}`}
+                      view={view}
+                      slug={search.slug}
+                      nav={nav}
+                    />
+                  ) : (
+                    <SectionList key={view} view={view} nav={nav} />
+                  ))}
+              </main>
+            </ListStateProvider>
           </div>
         </div>
       </DirtyProvider>

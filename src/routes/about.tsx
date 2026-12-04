@@ -1,18 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "@/components/site/Layout";
-import { pageHead } from "@/lib/seo";
+import { AboutCta, AboutStats, SitePage } from "@/components/site/SitePage";
 import { useSiteSummary } from "@/lib/catalog/use-site";
+import { loadSitePage, managedHead } from "@/lib/pages/route";
 
 export const Route = createFileRoute("/about")({
-  head: () =>
-    pageHead({
+  loader: () => loadSitePage("/about"),
+  staleTime: Infinity,
+  head: ({ loaderData }) =>
+    managedHead("/about", loaderData?.page, {
       title: "About TryAITools: An Independent AI Tools Directory",
       description:
         "TryAITools is an independent directory of AI tools in 15 categories. Learn how listings work, how tools are reviewed and how we stay independent.",
-      path: "/about",
     }),
   component: function AboutPage() {
-    const { toolCount, categories } = useSiteSummary();
+    const { page } = Route.useLoaderData();
+    const { categories } = useSiteSummary();
+    if (page) return <SitePage fields={page} layout="about" publishedAt={page.publishedAt} />;
     return (
       <Page>
         <section className="bg-hero pb-16 pt-16">
@@ -24,18 +28,7 @@ export const Route = createFileRoute("/about")({
             </p>
           </div>
         </section>
-        <div className="mx-auto grid max-w-4xl gap-5 pt-12 sm:grid-cols-3 page-x">
-          {[
-            [`${toolCount.toLocaleString()}+`, "AI tools listed"],
-            [String(categories.length), "Categories"],
-            ["Free", "To browse, always"],
-          ].map(([n, l]) => (
-            <div key={l} className="rounded-2xl border border-border bg-card p-6 text-center">
-              <div className="font-display text-3xl font-bold text-primary">{n}</div>
-              <div className="mt-1 text-sm text-muted-foreground">{l}</div>
-            </div>
-          ))}
-        </div>
+        <AboutStats />
         <article className="mx-auto max-w-3xl space-y-8 pt-12 text-foreground/80 sm:text-lg [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 page-x">
           <section>
             <h2>What you&apos;ll find here</h2>
@@ -79,14 +72,7 @@ export const Route = createFileRoute("/about")({
             </p>
           </section>
         </article>
-        <div className="mt-12 text-center">
-          <a
-            href="/tools"
-            className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-soft"
-          >
-            Start exploring
-          </a>
-        </div>
+        <AboutCta />
       </Page>
     );
   },

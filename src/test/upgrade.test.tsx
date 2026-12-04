@@ -19,7 +19,7 @@ import { ga4Config, handleStats, readStats, resetStatsCache } from "@/lib/stats"
 import { createGate } from "@/static/gate";
 import { contentEntries, FIXED_PAGES } from "@/static/sitemap";
 import { LayoutGrid } from "lucide-react";
-import { Route as AgentsRoute } from "@/routes/agents";
+import { Route as AgentsRoute } from "@/routes/agents.index";
 import {
   goodClaims,
   goodEnv,
@@ -150,10 +150,15 @@ describe("navigation and icons", () => {
 });
 
 describe("AI Agents page", () => {
-  it("is noindex and not in the sitemap", () => {
-    const head = (AgentsRoute.options.head as any)();
+  it("is noindex while empty, indexable with agents, and not a fixed sitemap page", () => {
+    const head = (AgentsRoute.options.head as any)({ loaderData: { items: [] } });
     expect(head.meta).toContainEqual({ name: "robots", content: "noindex, follow" });
     expect(head.links).toEqual([{ rel: "canonical", href: "https://tryaitools.io/agents" }]);
+    const full = (AgentsRoute.options.head as any)({
+      loaderData: { items: [{ slug: "devin", title: "Devin" }] },
+    });
+    expect(full.meta).not.toContainEqual({ name: "robots", content: "noindex, follow" });
+    expect(full.scripts[0].children).toContain('"ItemList"');
     expect(FIXED_PAGES.some((p) => p.path === "/agents")).toBe(false);
   });
 });
@@ -351,6 +356,9 @@ describe("AI Learning Hub", () => {
     is_affiliate: false,
     is_free: true,
     topics: ["Agents"],
+    category: "agents",
+    sources: ["https://learn.example.com/t"],
+    verified_at: "2026-11-27",
     featured: false,
     sort_order: 0,
     indexing: "noindex",
@@ -419,6 +427,9 @@ describe("AI Learning Hub", () => {
       is_free: false,
       affiliate_url: "https://books.example.com/ai?tag=tai",
       topics: [],
+      category: "fundamentals",
+      sources: ["https://books.example.com/ai"],
+      verified_at: "2026-11-27",
       featured: false,
       sort_order: 0,
       indexing: "index",

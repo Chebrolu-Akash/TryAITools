@@ -1,22 +1,23 @@
 // Public views of the content sections: listing grids with client-side filters, and the detail page layout. Data comes
 // from src/lib/content (public fields only). Every affiliate or sponsor link is rel="sponsored nofollow" and opens in a
 // new tab; every sponsored page and card says so in words, not only by colour.
-import { ArrowUpRight, BookOpen, Clock, GraduationCap, Info, PlayCircle } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
-import { MarkdownView } from "@/components/admin/MarkdownView";
+import { ArrowUpRight, Clock, Info } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { headingOutline, MarkdownView } from "@/components/admin/MarkdownView";
+import {
+  ARTICLE_ASIDE,
+  ARTICLE_ASIDE_CARD,
+  ARTICLE_FRAME,
+  ARTICLE_GRID,
+} from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
 import { Crumbs } from "@/components/site/SectionLanding";
 import {
-  GADGET_TYPES,
-  LEARN_PATH,
   learnPathOf,
   LEVELS,
   type LearnKind,
   type TutorialCard,
   type CourseCard,
-  type GadgetCard,
-  type GuestCard,
-  type PostCard,
   type PublicImage,
 } from "@/lib/content/model";
 
@@ -33,7 +34,7 @@ const fmt = (iso: string) => {
       });
 };
 
-function Img({
+export function Img({
   image,
   className,
   eager,
@@ -114,7 +115,7 @@ function Toggle({
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+          className={`inline-flex min-h-10 items-center rounded-full border px-4 py-2 text-sm xl:min-h-0 font-semibold transition ${
             value === v
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-background text-foreground/80 hover:border-primary/40"
@@ -437,122 +438,6 @@ export function TutorialsList({ items }: { items: TutorialCard[] }) {
   );
 }
 
-const HUB_CARDS = [
-  {
-    kind: "course" as const,
-    title: "AI Courses",
-    text: "Structured, hands-on courses, from your first prompt to building with models.",
-    Icon: GraduationCap,
-  },
-  {
-    kind: "book" as const,
-    title: "AI Books",
-    text: "Books that explain how AI works and how to put it to use.",
-    Icon: BookOpen,
-  },
-  {
-    kind: "tutorial" as const,
-    title: "AI Tutorials",
-    text: "Short, practical walkthroughs for getting a specific job done with AI.",
-    Icon: PlayCircle,
-  },
-];
-
-/** /learn: the three sections, each with its count and up to three featured entries. */
-export function LearnHub({
-  courses,
-  books,
-  tutorials,
-}: {
-  courses: CourseCard[];
-  books: CourseCard[];
-  tutorials: TutorialCard[];
-}) {
-  const counts = { course: courses.length, book: books.length, tutorial: tutorials.length };
-  const top = <T extends { featured: boolean }>(xs: T[]) =>
-    [...xs.filter((x) => x.featured), ...xs.filter((x) => !x.featured)].slice(0, 3);
-  return (
-    <Wrap>
-      <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
-        {HUB_CARDS.map(({ kind, title, text, Icon }) => (
-          <a
-            key={kind}
-            href={LEARN_PATH[kind]}
-            className="group flex flex-col rounded-3xl border p-6 shadow-card transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            style={{ background: "var(--surface)", borderColor: "var(--surface-border)" }}
-          >
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-primary text-primary-foreground shadow-soft">
-              <Icon aria-hidden className="h-6 w-6" />
-            </span>
-            <h2 className="mt-4 text-2xl font-bold group-hover:text-primary">{title}</h2>
-            <p className="mt-2 flex-1 text-sm text-foreground/75">{text}</p>
-            <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary">
-              {counts[kind] > 0
-                ? `Browse ${counts[kind]} ${counts[kind] === 1 ? title.slice(3, -1).toLowerCase() : title.slice(3).toLowerCase()}`
-                : "Coming soon"}
-              <ArrowUpRight
-                aria-hidden
-                className="h-4 w-4 rotate-45 transition group-hover:translate-x-0.5"
-              />
-            </span>
-          </a>
-        ))}
-      </div>
-      {courses.length > 0 && (
-        <HubRow title="Featured courses" href={LEARN_PATH.course} label="All AI courses">
-          <Grid>
-            {top(courses).map((c) => (
-              <CourseCardView key={c.slug} c={c} />
-            ))}
-          </Grid>
-        </HubRow>
-      )}
-      {books.length > 0 && (
-        <HubRow title="Featured books" href={LEARN_PATH.book} label="All AI books">
-          <Grid narrow>
-            {top(books).map((b) => (
-              <BookCardView key={b.slug} b={b} />
-            ))}
-          </Grid>
-        </HubRow>
-      )}
-      {tutorials.length > 0 && (
-        <HubRow title="Featured tutorials" href={LEARN_PATH.tutorial} label="All AI tutorials">
-          <Grid>
-            {top(tutorials).map((t) => (
-              <TutorialCardView key={t.slug} t={t} />
-            ))}
-          </Grid>
-        </HubRow>
-      )}
-    </Wrap>
-  );
-}
-
-function HubRow({
-  title,
-  href,
-  label,
-  children,
-}: {
-  title: string;
-  href: string;
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-label={title}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-3xl font-bold">{title}</h2>
-        <a href={href} className="text-sm font-bold text-primary hover:underline">
-          {label} →
-        </a>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** "More …" links at the bottom of a Learning Hub detail page. */
 export function RelatedResources({
   title,
@@ -582,219 +467,6 @@ export function RelatedResources({
   );
 }
 
-// ------------------------------------------------------------------ gadgets
-
-export function GadgetsList({ items }: { items: GadgetCard[] }) {
-  const [type, setType] = useState("all");
-  const types = useMemo(() => [...new Set(items.map((g) => g.type))], [items]);
-  const shown = items.filter((g) => type === "all" || g.type === type);
-  return (
-    <Wrap>
-      {types.length > 1 && (
-        <Toggle
-          label="Gadget type"
-          value={type}
-          onChange={setType}
-          options={[
-            ["all", "All"],
-            ...types.map((t): [string, string] => [t, GADGET_TYPES[t] ?? t]),
-          ]}
-        />
-      )}
-      {shown.length === 0 ? (
-        <NoMatch />
-      ) : (
-        <Grid>
-          {shown.map((g) => (
-            <article key={g.slug} className="tool-card overflow-hidden p-0">
-              <div className="relative">
-                <Img image={g.image} className="aspect-[4/3] w-full" />
-                <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-0.5 text-xs font-bold text-primary">
-                  {GADGET_TYPES[g.type] ?? g.type}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-2 p-5">
-                <h3 className="text-base font-bold leading-snug">
-                  <a href={`/gadgets/${g.slug}`} className="hover:text-primary">
-                    {g.title}
-                  </a>
-                </h3>
-                {g.features.length > 0 && (
-                  <ul className="list-disc space-y-0.5 pl-4 text-sm text-foreground/75">
-                    {g.features.slice(0, 2).map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                )}
-                <div className="mt-auto flex items-baseline gap-2 pt-2">
-                  {g.price && <span className="font-bold">{g.price}</span>}
-                  {g.retailer && (
-                    <span className="text-xs text-muted-foreground">at {g.retailer}</span>
-                  )}
-                </div>
-                {g.url && (
-                  <AffiliateButton href={g.url}>
-                    {g.retailer ? `Check price on ${g.retailer}` : "Check price"}
-                  </AffiliateButton>
-                )}
-                <a
-                  href={`/gadgets/${g.slug}`}
-                  className="text-sm font-semibold text-primary hover:underline"
-                >
-                  {g.otherRetailers.length ? "Compare retailers" : "Read our take"}
-                </a>
-              </div>
-            </article>
-          ))}
-        </Grid>
-      )}
-    </Wrap>
-  );
-}
-
-// ------------------------------------------------------------------ guest articles + blog
-
-export function GuestList({ items }: { items: GuestCard[] }) {
-  const [topic, setTopic] = useState("all");
-  const topics = useMemo(
-    () => [...new Set(items.map((a) => a.topic).filter((t): t is string => !!t))],
-    [items],
-  );
-  const shown = items.filter((a) => topic === "all" || a.topic === topic);
-  return (
-    <Wrap>
-      {topics.length > 1 && (
-        <Toggle
-          label="Topics"
-          value={topic}
-          onChange={setTopic}
-          options={[["all", "All topics"], ...topics.map((t): [string, string] => [t, t])]}
-        />
-      )}
-      {shown.length === 0 ? (
-        <NoMatch />
-      ) : (
-        <Grid>
-          {shown.map((a) => (
-            <article key={a.slug} className="tool-card overflow-hidden p-0">
-              <div className="relative">
-                <Img image={a.image} className="aspect-[16/9] w-full" />
-                <span className="absolute left-3 top-3">
-                  <SponsoredBadge label={a.sponsorLabel} />
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col gap-2 p-5">
-                {a.topic && (
-                  <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                    {a.topic}
-                  </span>
-                )}
-                <h3 className="text-base font-bold leading-snug">
-                  <a href={`/guest-articles/${a.slug}`} className="hover:text-primary">
-                    {a.title}
-                  </a>
-                </h3>
-                {a.excerpt && (
-                  <p className="line-clamp-2 text-sm text-foreground/75">{a.excerpt}</p>
-                )}
-                <p className="mt-auto pt-2 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">{a.contributor}</span>
-                  <br />
-                  {a.sponsorLabel} by {a.sponsor} · {fmt(a.publishedAt)}
-                </p>
-              </div>
-            </article>
-          ))}
-        </Grid>
-      )}
-    </Wrap>
-  );
-}
-
-export function BlogList({ items }: { items: PostCard[] }) {
-  const [q, setQ] = useState("");
-  const [tag, setTag] = useState("all");
-  const tags = useMemo(() => [...new Set(items.flatMap((p) => p.tags))].slice(0, 12), [items]);
-  const needle = q.trim().toLowerCase();
-  const shown = items.filter(
-    (p) =>
-      (tag === "all" || p.tags.includes(tag)) &&
-      (!needle || `${p.title} ${p.excerpt ?? ""}`.toLowerCase().includes(needle)),
-  );
-  const [lead, ...rest] = shown;
-  return (
-    <Wrap>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {tags.length > 1 ? (
-          <Toggle
-            label="Topics"
-            value={tag}
-            onChange={setTag}
-            options={[["all", "All"], ...tags.map((t): [string, string] => [t, t])]}
-          />
-        ) : (
-          <span />
-        )}
-        <label className="w-full max-w-xs text-sm">
-          <span className="sr-only">Search the blog</span>
-          <input
-            type="search"
-            value={q}
-            maxLength={100}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search articles…"
-            className="w-full rounded-full border border-border bg-background px-4 py-2.5 outline-none focus:border-primary"
-          />
-        </label>
-      </div>
-      {!lead && <NoMatch />}
-      {lead && (
-        <article className="grid gap-7 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2">
-          <Img image={lead.image} className="aspect-[16/9] w-full rounded-2xl" eager />
-          <div className="flex flex-col justify-center gap-3">
-            <span className="text-xs font-bold uppercase tracking-wide text-primary">Latest</span>
-            <h2 className="text-3xl font-bold">
-              <a href={`/blog/${lead.slug}`} className="hover:text-primary">
-                {lead.title}
-              </a>
-            </h2>
-            {lead.excerpt && <p className="text-foreground/80">{lead.excerpt}</p>}
-            <p className="text-sm text-muted-foreground">
-              {[
-                lead.author ?? "TryAITools team",
-                fmt(lead.publishedAt),
-                `${lead.minutes} min read`,
-              ].join(" · ")}
-            </p>
-          </div>
-        </article>
-      )}
-      {rest.length > 0 && (
-        <Grid>
-          {rest.map((p) => (
-            <article key={p.slug} className="flex flex-col gap-2">
-              <Img image={p.image} className="aspect-[16/9] w-full rounded-2xl" />
-              {p.tags[0] && (
-                <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                  {p.tags[0]}
-                </span>
-              )}
-              <h3 className="text-base font-bold leading-snug">
-                <a href={`/blog/${p.slug}`} className="hover:text-primary">
-                  {p.title}
-                </a>
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {fmt(p.publishedAt)} · {p.minutes} min read
-              </p>
-            </article>
-          ))}
-        </Grid>
-      )}
-    </Wrap>
-  );
-}
-
 // ------------------------------------------------------------------ detail page
 
 export function ContentDetailPage({
@@ -811,7 +483,10 @@ export function ContentDetailPage({
   aside,
   parents = [],
   related,
+  article = false,
 }: {
+  /** Article pages (blog, guest articles) use the shared article layout (`article-layout.ts`). */
+  article?: boolean;
   section: { label: string; href: string };
   /** breadcrumb levels between the site and `section` (e.g. the Learning Hub) */
   parents?: { label: string; href: string }[];
@@ -827,10 +502,24 @@ export function ContentDetailPage({
   sponsored: boolean;
   aside?: ReactNode;
 }) {
+  // Article pages use the tool pages' frame with a body column and an "On this page" aside; break-words on the body
+  // keeps long URLs from widening the page on phones.
+  const frame = article ? ARTICLE_FRAME : "mx-auto max-w-5xl page-x";
+  const outline = article
+    ? headingOutline(body).filter((h) => h.text.toLowerCase() !== title.trim().toLowerCase())
+    : [];
+  const back = (
+    <a
+      href={section.href}
+      className="mt-10 inline-flex text-sm font-semibold text-primary hover:underline"
+    >
+      ← All {section.label}
+    </a>
+  );
   return (
     <Page>
       <section className="bg-hero pb-10 pt-14">
-        <div className="mx-auto max-w-5xl page-x">
+        <div className={frame}>
           <Crumbs trail={[...parents, section, { label: title }]} />
           {badges && <div className="mt-5 flex flex-wrap items-center gap-2">{badges}</div>}
           <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
@@ -845,7 +534,7 @@ export function ContentDetailPage({
           )}
         </div>
       </section>
-      <div className="mx-auto max-w-5xl pb-20 pt-8 page-x">
+      <div className={`${frame} pb-20 pt-8`}>
         {image && (
           <Img
             image={image}
@@ -853,19 +542,64 @@ export function ContentDetailPage({
             eager
           />
         )}
-        {aside}
-        {body.trim() && (
-          <article className="max-w-3xl">
-            <MarkdownView source={body} sponsored={sponsored} />
-          </article>
+        {article ? (
+          <div className={ARTICLE_GRID}>
+            <div className="min-w-0">
+              {aside}
+              {body.trim() && (
+                <article className="break-words">
+                  <MarkdownView source={body} sponsored={sponsored} />
+                </article>
+              )}
+              {related}
+              {back}
+            </div>
+            {/* reading aids only: hidden below lg, where the body is a single column */}
+            <aside className={`hidden lg:block ${ARTICLE_ASIDE}`}>
+              {outline.length >= 2 && (
+                <nav aria-label="On this page" className={ARTICLE_ASIDE_CARD}>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    On this page
+                  </p>
+                  <ol className="mt-3 space-y-1 border-l border-primary/15">
+                    {outline.map((h) => (
+                      <li key={h.id}>
+                        <a
+                          href={`#${h.id}`}
+                          className="-ml-px block border-l-2 border-transparent py-1 pl-3 text-sm leading-snug text-foreground/75 transition-colors hover:border-primary hover:text-primary"
+                        >
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+              <div className={ARTICLE_ASIDE_CARD}>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Keep reading
+                </p>
+                <a
+                  href={section.href}
+                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                >
+                  All {section.label} →
+                </a>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          <>
+            {aside}
+            {body.trim() && (
+              <article className="max-w-3xl break-words">
+                <MarkdownView source={body} sponsored={sponsored} />
+              </article>
+            )}
+            {related}
+            {back}
+          </>
         )}
-        {related}
-        <a
-          href={section.href}
-          className="mt-10 inline-flex text-sm font-semibold text-primary hover:underline"
-        >
-          ← All {section.label}
-        </a>
       </div>
     </Page>
   );

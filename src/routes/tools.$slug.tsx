@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Check, ChevronRight, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { categoryIconFor } from "@/components/site/CategoryIcon";
 import { CopyPrompt } from "@/components/site/CopyPrompt";
 import { Page } from "@/components/site/Layout";
+import { ToolHeroBackdrop, ToolOrb } from "@/components/site/ToolHero";
 import { PricingDisclaimer, ToolPricingSection } from "@/components/site/ToolPricingSection";
 import { fetchToolPage } from "@/lib/catalog/api";
 import type { PublicTool } from "@/lib/catalog/model";
@@ -10,7 +12,7 @@ import { pageHead } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { PRICING_LABELS } from "@/lib/pricing";
 import { tagsOf } from "@/lib/tags";
-import { domainOf, dropAI, logoOf, shortName } from "@/lib/tool-utils";
+import { dropAI, logoOf, shortName } from "@/lib/tool-utils";
 
 const cleanName = (t: Pick<PublicTool, "name">) => t.name.replace(/ \(.+\)$/, "");
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
@@ -143,9 +145,17 @@ function Logo({ tool, size }: { tool: PublicTool; size: number }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  className = "",
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="tool-section">
+    <section className={`tool-section ${className}`}>
       <h2 className="tool-section-title">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -182,69 +192,95 @@ function ToolPage() {
     pricing,
   } = Route.useLoaderData();
   const name = cleanName(tool);
-  const domain = domainOf(tool.url);
+  // long names get a smaller title, and the orb waits for wider screens, so words never break mid-way
+  const longName = name.length > 14;
   const catSlug = tool.categorySlug;
   const showAlts = alts.length >= 3;
   const hasDetails = Boolean(c.features?.length || c.pros?.length || c.limits?.length);
 
   return (
     <Page>
-      <section className="bg-hero pb-10 pt-10">
-        <div className="mx-auto max-w-6xl page-x">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground sm:text-sm">
-              <li>
-                <a href="/" className="hover:text-primary">
-                  AI Tools
-                </a>
-              </li>
-              <li aria-hidden>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </li>
-              <li>
-                <a href={`/categories/${catSlug}`} className="hover:text-primary">
-                  {dropAI(tool.category)}
-                </a>
-              </li>
-              {tool.subcategory && (
-                <>
-                  <li aria-hidden>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </li>
-                  <li>
-                    <a
-                      href={`/categories/${catSlug}?${new URLSearchParams({ sub: tool.subcategory })}`}
-                      className="hover:text-primary"
-                    >
-                      {dropAI(tool.subcategory)}
-                    </a>
-                  </li>
-                </>
-              )}
-              <li aria-hidden>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </li>
-              <li aria-current="page" className="font-semibold text-foreground">
+      {/* Hero (approved design v5): runs up behind the transparent header, rounded bottom edge, the About card overlaps it */}
+      <section className="relative isolate -mt-[5.5rem] overflow-hidden rounded-b-[2.5rem] pt-[5.5rem] sm:rounded-b-[3rem]">
+        <ToolHeroBackdrop />
+        <div className="relative mx-auto flex max-w-6xl items-center gap-10 pb-28 pt-5 page-x sm:pb-36 sm:pt-8">
+          <div className="min-w-0 flex-1">
+            <nav aria-label="Breadcrumb">
+              <ol className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl bg-white/55 px-3.5 py-1.5 text-xs text-[#57537a] ring-1 ring-inset ring-white/85 backdrop-blur-md sm:rounded-full sm:text-sm">
+                <li>
+                  <a href="/" className="hover:text-primary">
+                    AI Tools
+                  </a>
+                </li>
+                <li aria-hidden>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </li>
+                <li>
+                  <a href={`/categories/${catSlug}`} className="hover:text-primary">
+                    {dropAI(tool.category)}
+                  </a>
+                </li>
+                {tool.subcategory && (
+                  <>
+                    <li aria-hidden>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </li>
+                    <li>
+                      <a
+                        href={`/categories/${catSlug}?${new URLSearchParams({ sub: tool.subcategory })}`}
+                        className="hover:text-primary"
+                      >
+                        {dropAI(tool.subcategory)}
+                      </a>
+                    </li>
+                  </>
+                )}
+                <li aria-hidden>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </li>
+                <li aria-current="page" className="font-semibold text-foreground">
+                  {name}
+                </li>
+              </ol>
+            </nav>
+            {/* page-type label: type, then the tool's subcategory (its category when it has none); one line, the
+                value truncates on narrow screens (the breadcrumb above shows it in full) */}
+            <p className="mt-6 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#4f46e5] sm:text-xs">
+              <span
+                aria-hidden
+                className="h-2 w-2 shrink-0 rounded-[2px] bg-gradient-to-br from-[#7c6dff] to-[#4338ca]"
+              />
+              <span className="shrink-0 whitespace-nowrap">AI Tool</span>
+              <span aria-hidden className="h-px w-6 shrink-0 bg-[#4f46e5]/35 sm:w-10" />
+              <span className="min-w-0 truncate text-[#5d5985]">
+                {dropAI(tool.subcategory || tool.category)}
+              </span>
+            </p>
+            <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+              <span className="grid w-fit shrink-0 place-items-center rounded-[1.75rem] bg-gradient-to-br from-white/95 to-[#f0ecff]/80 p-2.5 shadow-[inset_0_0_0_1px_#fff,0_0_0_8px_rgb(255_255_255/.28),0_28px_56px_-20px_rgb(52_38_190/.65)]">
+                <Logo tool={tool} size={88} />
+              </span>
+              <h1
+                className={`min-w-0 break-words font-display font-bold leading-[1] tracking-[-0.035em] text-[#120f2a] ${longName ? "text-3xl sm:text-5xl lg:text-[3.5rem] lg:leading-[1.02]" : "text-4xl sm:text-6xl lg:text-[5rem] lg:leading-[0.98]"}`}
+              >
                 {name}
-              </li>
-            </ol>
-          </nav>
-          <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
-            <Logo tool={tool} size={88} />
-            <div className="min-w-0 flex-1">
-              <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{name}</h1>
-              <p className="mt-2 text-base text-foreground/75 sm:text-lg">{c.tagline}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
+              </h1>
+            </div>
+            <div className="min-w-0">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#35315a] sm:text-xl lg:text-[1.375rem]">
+                {c.tagline}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-[13px]">
                 <a
                   href={`/categories/${catSlug}`}
-                  className="rounded-full bg-accent px-3 py-1 text-accent-foreground"
+                  className="rounded-full bg-white/75 px-3.5 py-1.5 text-primary shadow-[0_6px_16px_-10px_rgb(60_50_180/.5)] ring-1 ring-inset ring-white"
                 >
                   {shortName(tool.category)}
                 </a>
                 {tool.subcategory && (
                   <a
                     href={`/categories/${catSlug}?${new URLSearchParams({ sub: tool.subcategory })}`}
-                    className="rounded-full bg-background/80 px-3 py-1 text-muted-foreground ring-1 ring-primary/15"
+                    className="rounded-full bg-white/75 px-3.5 py-1.5 text-primary shadow-[0_6px_16px_-10px_rgb(60_50_180/.5)] ring-1 ring-inset ring-white"
                   >
                     {dropAI(tool.subcategory)}
                   </a>
@@ -261,48 +297,49 @@ function ToolPage() {
                 {tagsOf(tool.tags).map((t) => (
                   <span
                     key={t}
-                    className="rounded-full border border-border bg-background/80 px-3 py-1 text-foreground/70"
+                    className="rounded-full bg-white/40 px-3.5 py-1.5 text-[#35315a] ring-1 ring-inset ring-white/70"
                   >
                     {t}
                   </span>
                 ))}
               </div>
             </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {tool.url ? (
+                <a
+                  href={tool.url}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="tool-cta"
+                >
+                  <span className="min-w-0">
+                    Visit {name} Official Website
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </span>
+                  <span aria-hidden className="tool-cta-icon">
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </span>
+                </a>
+              ) : (
+                <span className="text-sm text-[#57537a]">
+                  An official website isn&apos;t listed for this tool yet.
+                </span>
+              )}
+            </div>
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {tool.url ? (
-              <a
-                href={tool.url}
-                target="_blank"
-                rel="noopener noreferrer sponsored"
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-7 py-3 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base"
-              >
-                Visit {name} Official Website <ArrowUpRight aria-hidden className="h-4 w-4" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            ) : (
-              <span className="text-sm text-muted-foreground">
-                An official website isn&apos;t listed for this tool yet.
-              </span>
-            )}
-          </div>
+          <ToolOrb Icon={categoryIconFor(catSlug)} from={longName ? "xl" : "lg"} />
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-6 pt-10 page-x">
-        <Section title={`About ${name}`}>
+      <div className="relative mx-auto -mt-20 max-w-6xl space-y-6 page-x sm:-mt-[6.5rem]">
+        <Section
+          title={`About ${name}`}
+          className="shadow-[0_2px_6px_rgb(40_30_140/.05),0_34px_70px_-38px_rgb(40_30_140/.38)] sm:rounded-[2rem]"
+        >
           {c.overview && <p className="leading-7 text-foreground/80">{c.overview}</p>}
-          <dl className={`grid gap-4 text-sm sm:grid-cols-2 ${c.overview ? "mt-5" : ""}`}>
-            <div>
-              <dt className="font-bold text-foreground">Best for</dt>
-              <dd className="mt-1 text-foreground/75">{c.bestFor}</dd>
-            </div>
-            {domain && (
-              <div>
-                <dt className="font-bold text-foreground">Official website</dt>
-                <dd className="mt-1 text-foreground/75">{domain}</dd>
-              </div>
-            )}
+          <dl className={`text-sm ${c.overview ? "mt-5" : ""}`}>
+            <dt className="font-bold text-foreground">Best for</dt>
+            <dd className="mt-1 text-foreground/75">{c.bestFor}</dd>
           </dl>
         </Section>
 

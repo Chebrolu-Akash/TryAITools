@@ -228,6 +228,9 @@ export type PostForm = {
   canonical_url: string;
   cover: { id: string; url: string } | null;
   cover_alt: string;
+  category: string;
+  main_keyword: string;
+  search_intent: string;
 };
 export const emptyPostForm = (): PostForm => ({
   slug: "",
@@ -241,6 +244,9 @@ export const emptyPostForm = (): PostForm => ({
   canonical_url: "",
   cover: null,
   cover_alt: "",
+  category: "",
+  main_keyword: "",
+  search_intent: "",
 });
 export const postFormFromApi = (p: Record<string, unknown>): PostForm => ({
   slug: str(p.slug),
@@ -257,6 +263,9 @@ export const postFormFromApi = (p: Record<string, unknown>): PostForm => ({
     return url ? { id: String(p.cover_image_id), url } : null;
   })(),
   cover_alt: str(p.cover_alt),
+  category: str(p["category"]),
+  main_keyword: str(p["main_keyword"]),
+  search_intent: str(p["search_intent"]),
 });
 export const postPayload = (f: PostForm) => ({
   title: f.title,
@@ -269,6 +278,9 @@ export const postPayload = (f: PostForm) => ({
   canonical_url: f.canonical_url,
   cover_image_id: f.cover?.id ?? null,
   cover_alt: f.cover_alt,
+  category: f.category,
+  main_keyword: f.main_keyword,
+  search_intent: f.search_intent,
 });
 
 export const isDirty = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);

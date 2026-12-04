@@ -14,6 +14,7 @@ import { reportError } from "../lib/error-reporting";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "../lib/site";
 import { GA_INLINE_SCRIPT, GA_SCRIPT_SRC, usePageViewTracking } from "../lib/analytics";
 import { fetchSiteSummary } from "../lib/catalog/api";
+import { ignoreSameUrlClicks } from "../lib/same-url-links";
 
 function NotFoundComponent() {
   return (
@@ -137,6 +138,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   usePageViewTracking();
+  useEffect(() => ignoreSameUrlClicks(), []);
 
   return (
     <QueryClientProvider client={queryClient}>
