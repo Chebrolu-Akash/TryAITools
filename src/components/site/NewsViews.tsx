@@ -7,7 +7,6 @@
 // sidebar (Trending, categories with counts, latest updates). Search results and later pages skip the top story.
 import {
   ArrowRight,
-  ArrowUpRight,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -30,7 +29,7 @@ import {
   ARTICLE_GRID,
 } from "@/components/site/article-layout";
 import { Page } from "@/components/site/Layout";
-import { Crumbs } from "@/components/site/SectionLanding";
+import { DetailHero, HERO_CHIP, HeroCta } from "@/components/site/ToolHero";
 import {
   CARD,
   CARD_HOVER,
@@ -929,51 +928,38 @@ export function NewsArticleView({ a, related }: { a: NewsDetail; related: NewsCa
   const minutes = Math.max(1, Math.round(wordCount(a.summary) / 220));
   return (
     <Page>
-      <section className="bg-hero">
-        <div className={`${ARTICLE_FRAME} pb-8 pt-10 sm:pt-12`}>
-          <Crumbs
-            trail={[
-              { label: "AI News", href: NEWS_PATH },
-              { label: categoryLabel(a.category), href: newsCategoryPath(a.category) },
-              { label: a.title },
-            ]}
-          />
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <a
-              href={newsCategoryPath(a.category)}
-              className="text-xs font-bold uppercase tracking-[0.14em] text-primary hover:underline"
-            >
+      <DetailHero
+        frame={ARTICLE_FRAME}
+        trail={[
+          { label: "AI News", href: NEWS_PATH },
+          { label: categoryLabel(a.category), href: newsCategoryPath(a.category) },
+          { label: a.title },
+        ]}
+        type="AI News"
+        category={categoryLabel(a.category)}
+        title={a.title}
+        lead={a.description}
+        meta={
+          <>
+            Source: <span className="font-semibold text-foreground">{a.sourceName}</span>
+            {a.sourcePublishedAt ? ` · Published ${formatDate(a.sourcePublishedAt)}` : ""} ·
+            Summarised {formatDate(a.publishedAt > a.collectedAt ? a.publishedAt : a.collectedAt)} ·{" "}
+            {minutes} min read
+          </>
+        }
+        chips={
+          <>
+            <a href={newsCategoryPath(a.category)} className={HERO_CHIP}>
               {categoryLabel(a.category)}
             </a>
             {a.featured && <PickBadge />}
-          </div>
-          <h1 className="mt-3 text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl lg:text-[2.75rem]">
-            {a.title}
-          </h1>
-          {a.description && (
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-foreground/70">
-              {a.description}
-            </p>
-          )}
-          <div className="mt-6 flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">
-              Source: <span className="font-semibold text-foreground">{a.sourceName}</span>
-              {a.sourcePublishedAt ? ` · Published ${formatDate(a.sourcePublishedAt)}` : ""} ·
-              Summarised {formatDate(a.publishedAt > a.collectedAt ? a.publishedAt : a.collectedAt)}{" "}
-              · {minutes} min read
-            </p>
-            <a
-              href={a.canonicalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90"
-            >
-              Read the original on {a.sourceName} <ArrowUpRight aria-hidden className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-      </section>
-      <div className={`${ARTICLE_FRAME} pb-20 pt-8`}>
+          </>
+        }
+        actions={<HeroCta href={a.canonicalUrl}>Read the original on {a.sourceName}</HeroCta>}
+        Icon={Newspaper}
+        orb="news"
+      />
+      <div className={`${ARTICLE_FRAME} pb-20 pt-10`}>
         <NewsImage
           src={a.imageUrl}
           category={a.category}

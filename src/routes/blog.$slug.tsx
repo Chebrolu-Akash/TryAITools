@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PenLine } from "lucide-react";
 import {
   ContentDetailPage,
   ContentNotFound,
   formatDate,
   Minutes,
 } from "@/components/site/ContentViews";
+import { HERO_CHIP_SOFT } from "@/components/site/ToolHero";
 import { fetchContentItem } from "@/lib/content/api";
 import type { PostDetail } from "@/lib/content/model";
 import { detailHead, notFoundHead } from "@/lib/content/seo";
@@ -45,9 +47,10 @@ function PostPage() {
     <ContentDetailPage
       article
       section={{ label: SECTION.label, href: SECTION.path }}
+      hero={{ type: "Blog", category: p.tags[0] ?? null, Icon: PenLine, orb: "article" }}
       title={p.title}
       badges={p.tags.slice(0, 3).map((t) => (
-        <span key={t} className="text-xs font-bold uppercase tracking-wide text-primary">
+        <span key={t} className={HERO_CHIP_SOFT}>
           {t}
         </span>
       ))}

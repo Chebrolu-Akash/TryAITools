@@ -4,6 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowRight,
+  Bot,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -38,6 +39,7 @@ import {
   type AgentSort,
 } from "@/lib/content/agents";
 import { HeroDecor } from "@/components/site/HeroDecor";
+import { DetailHero, HERO_CHIP, HERO_CHIP_SOFT, HeroCta } from "@/components/site/ToolHero";
 import {
   AGENT_CATEGORIES,
   AGENT_PRICING,
@@ -1078,58 +1080,46 @@ export function AgentDetailView({ a, related }: { a: AgentDetail; related: Agent
   );
   return (
     <Page>
-      <section className="bg-hero pb-10 pt-14">
-        <div className="mx-auto max-w-5xl page-x">
-          <Crumbs trail={[{ label: "AI Agents", href: "/agents" }, { label: a.title }]} />
-          <div className="mt-6 flex items-start gap-4">
-            <AgentLogo name={a.title} url={a.url} big />
-            <div className="min-w-0">
-              <h1 className="text-3xl font-bold sm:text-5xl">{a.title}</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {[a.vendor && `By ${a.vendor}`, AGENT_TYPES[a.agentType]]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </div>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            <a
-              href={`/agents?category=${a.category}`}
-              className="tool-card-chip bg-secondary font-medium text-primary hover:underline"
-            >
+      <DetailHero
+        frame="mx-auto max-w-5xl page-x"
+        trail={[{ label: "AI Agents", href: "/agents" }, { label: a.title }]}
+        type="AI Agent"
+        category={AGENT_TYPES[a.agentType]}
+        visual={<AgentLogo name={a.title} url={a.url} big />}
+        title={a.title}
+        lead={a.summary}
+        meta={a.vendor ? `By ${a.vendor}` : null}
+        chips={
+          <>
+            <a href={`/agents?category=${a.category}`} className={HERO_CHIP}>
               {AGENT_CATEGORIES[a.category]}
             </a>
-            {a.subcategory && <Chip>{a.subcategory}</Chip>}
+            {a.subcategory && <span className={HERO_CHIP_SOFT}>{a.subcategory}</span>}
             <Badges a={a} />
-          </div>
-          {a.summary && <p className="mt-5 max-w-3xl text-lg text-foreground/80">{a.summary}</p>}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {a.url && (
-              <a
-                href={a.url}
-                target="_blank"
-                rel={OUT}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90"
-              >
-                Visit {hostOf(a.url)} <ExternalLink aria-hidden className="h-4 w-4" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            )}
+          </>
+        }
+        actions={
+          <>
+            {a.url && <HeroCta href={a.url}>Visit {hostOf(a.url)}</HeroCta>}
             {a.docsUrl && <Out href={a.docsUrl}>Documentation</Out>}
             {a.pricingUrl && <Out href={a.pricingUrl}>Pricing page</Out>}
             {a.repoUrl && <Out href={a.repoUrl}>Source code</Out>}
-          </div>
-          <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
+          </>
+        }
+        note={
+          <>
             <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <span>
               Checked against the official pages on {fmtDate(a.verifiedAt)}. Not affiliated with or
               endorsed by {a.vendor ?? "the vendor"}.
             </span>
-          </p>
-        </div>
-      </section>
+          </>
+        }
+        Icon={Bot}
+        orb="agent"
+      />
 
-      <div className="mx-auto max-w-5xl space-y-6 pb-20 pt-8 page-x">
+      <div className="mx-auto max-w-5xl space-y-6 pb-20 pt-10 page-x">
         {a.body.trim() && (
           <section>
             <h2 className="text-2xl font-bold">Overview</h2>

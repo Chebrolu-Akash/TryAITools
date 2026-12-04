@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { Cpu } from "lucide-react";
+import { ContentDetailPage, ContentNotFound, SPONSORED_REL } from "@/components/site/ContentViews";
 import {
-  AffiliateButton,
-  ContentDetailPage,
-  ContentNotFound,
-} from "@/components/site/ContentViews";
-import { AVAILABILITY_CLS, GadgetDetailBlocks } from "@/components/site/GadgetCards";
+  AVAILABILITY_CLS,
+  GADGET_TYPE_INFO,
+  GadgetDetailBlocks,
+} from "@/components/site/GadgetCards";
+import { HERO_CHIP, HERO_CHIP_SOFT, HeroCta } from "@/components/site/ToolHero";
 import { fetchContentItem } from "@/lib/content/api";
 import {
   GADGET_AVAILABILITY,
@@ -59,19 +60,19 @@ function GadgetPage() {
   return (
     <ContentDetailPage
       section={{ label: SECTION.label, href: SECTION.path }}
+      hero={{
+        type: "AI Gadget",
+        category: GADGET_TYPES[g.type] ?? g.type,
+        Icon: GADGET_TYPE_INFO[g.type]?.Icon ?? Cpu,
+        orb: "gadget",
+      }}
       title={g.title}
       badges={
         <>
-          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">
-            {GADGET_TYPES[g.type] ?? g.type}
-          </span>
-          {g.subcategory && (
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">
-              {g.subcategory}
-            </span>
-          )}
+          <span className={HERO_CHIP}>{GADGET_TYPES[g.type] ?? g.type}</span>
+          {g.subcategory && <span className={HERO_CHIP_SOFT}>{g.subcategory}</span>}
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${AVAILABILITY_CLS[g.availability] ?? ""}`}
+            className={`rounded-full px-3.5 py-1.5 font-bold ring-1 ring-inset ring-white ${AVAILABILITY_CLS[g.availability] ?? ""}`}
           >
             {GADGET_AVAILABILITY[g.availability]}
           </span>
@@ -81,20 +82,11 @@ function GadgetPage() {
       lead={g.summary}
       actions={
         <>
-          {g.officialUrl && (
-            <a
-              href={g.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90"
-            >
-              Visit official site <ArrowUpRight aria-hidden className="h-4 w-4" />
-            </a>
-          )}
+          {g.officialUrl && <HeroCta href={g.officialUrl}>Visit official site</HeroCta>}
           {g.url && (
-            <AffiliateButton href={g.url}>
+            <HeroCta href={g.url} rel={SPONSORED_REL}>
               {g.retailer ? `Check price on ${g.retailer}` : "Check price"}
-            </AffiliateButton>
+            </HeroCta>
           )}
         </>
       }

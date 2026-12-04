@@ -6,7 +6,10 @@
 //    tablets, tablets in landscape) and the sidebar from xl only, with tap targets of at least 44px; filter chips are
 //    at least 40px tall below xl; the picker sticks just below the header;
 //  - every main nav item has an icon.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { Bot } from "lucide-react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { headingOutline } from "@/components/admin/MarkdownView";
@@ -23,6 +26,7 @@ import {
   LandingHero,
 } from "@/components/site/LandingViews";
 import { NewsArticleView } from "@/components/site/NewsViews";
+import { DetailHero, HeroCta, HeroOrb, type OrbVariant } from "@/components/site/ToolHero";
 import type { NewsDetail } from "@/lib/news/model";
 
 vi.mock("@tanstack/react-router", async (orig) => ({
@@ -60,6 +64,7 @@ describe("article reading layout", () => {
       <ContentDetailPage
         article={article}
         section={{ label: "Blog", href: "/blog" }}
+        hero={{ type: "Blog", category: "Guides", Icon: Bot, orb: "article" }}
         title="A post"
         image={null}
         sponsored={false}
@@ -74,8 +79,13 @@ describe("article reading layout", () => {
     expect(ARTICLE_FRAME).toContain("max-w-6xl"); // the AI Tool detail pages' width
     expect(within(article, ARTICLE_GRID)).not.toBeNull();
     expect(within(article, ARTICLE_FRAME)).not.toBeNull();
-    expect(hasAll(c.querySelector("h1")!.parentElement, ARTICLE_FRAME)).toBe(true);
+    expect(within(c.querySelector("h1"), ARTICLE_FRAME)).not.toBeNull();
     expect(article!.textContent).toContain(LONG_URL);
+    // the V5 hero: type label, category and the article composition around the orb
+    const hero = c.querySelector("section")!;
+    expect(classes(hero).has("rounded-b-[2.5rem]")).toBe(true);
+    expect(hero.textContent).toContain("Guides");
+    expect(hero.querySelector('[data-orb="article"]')).not.toBeNull();
   });
 
   it("the aside lists the article's sections, linked to anchored headings", () => {
@@ -126,13 +136,110 @@ describe("article reading layout", () => {
     );
     expect(within(article, ARTICLE_GRID)).not.toBeNull();
     expect(within(article, ARTICLE_FRAME)).not.toBeNull();
-    expect(hasAll(c.querySelector("h1")!.parentElement, ARTICLE_FRAME)).toBe(true);
+    expect(within(c.querySelector("h1"), ARTICLE_FRAME)).not.toBeNull();
     // key takeaways sit in the aside beside the story
     expect(c.querySelector("aside")!.textContent).toContain("One");
-    // the hero blends into the page: the shared hero background, no hard bottom border
+    // the V5 detail hero: rounded bottom, no hard bottom border, a glass breadcrumb and the article's own facts
     const hero = c.querySelector("section")!;
-    expect(classes(hero).has("bg-hero")).toBe(true);
+    expect(classes(hero).has("rounded-b-[2.5rem]")).toBe(true);
     expect(classes(hero).has("border-b")).toBe(false);
+    expect(hero.querySelector('nav[aria-label="Breadcrumb"]')!.textContent).toContain("AI News");
+    expect(hero.textContent).toContain("NVIDIA");
+    expect(hero.querySelector('a[href="https://example.com/story"]')).not.toBeNull();
+  });
+});
+
+describe("V5 hero orb", () => {
+  const VARIANTS: OrbVariant[] = [
+    "tool",
+    "news",
+    "article",
+    "learn",
+    "book",
+    "tutorial",
+    "gadget",
+    "agent",
+  ];
+  it("each page type gets its own decorative composition with exactly two orbiting dots", () => {
+    const markup = new Set<string>();
+    for (const v of VARIANTS) {
+      const c = render(<HeroOrb Icon={Bot} variant={v} />).container;
+      const orb = c.querySelector("[data-orb]")!;
+      expect(orb.getAttribute("data-orb")).toBe(v);
+      expect(orb.getAttribute("aria-hidden")).toBe("true");
+      expect(classes(orb).has("pointer-events-none")).toBe(true);
+      expect(classes(orb).has("hidden")).toBe(true); // never on phones/tablets
+      expect(orb.querySelectorAll(".orb-dot")).toHaveLength(2);
+      expect(orb.querySelectorAll("a, button, input")).toHaveLength(0);
+      markup.add(orb.innerHTML);
+      cleanup();
+    }
+    expect(markup.size).toBe(VARIANTS.length); // no two page types share a composition
+  });
+
+  it("the orbit and the tutorial path stop for reduced motion and ride the same tilted ring", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce\) \{\s*\.orb-dot,\s*\.orb-path-flow \{\s*animation: none;/,
+    );
+    expect(css).toContain('offset-path: path("M 55.8 221.3 A 150 50 -16 1 1 344.2 138.7');
+  });
+});
+
+describe("V5 detail hero", () => {
+  it("shows the page type, category and given facts, and hides every optional part that is empty", () => {
+    const full = render(
+      <DetailHero
+        frame="mx-auto max-w-5xl page-x"
+        trail={[{ label: "AI Agents", href: "/agents" }, { label: "Agent X" }]}
+        type="AI Agent"
+        category="Coding agent"
+        title="Agent X"
+        lead="Writes code."
+        meta="By Acme"
+        chips={<span>Open source</span>}
+        actions={<HeroCta href="https://example.com">Visit example.com</HeroCta>}
+        Icon={Bot}
+      />,
+    ).container;
+    expect(full.querySelector("h1")!.textContent).toBe("Agent X");
+    expect(full.textContent).toContain("AI Agent");
+    expect(full.textContent).toContain("Coding agent");
+    expect(full.querySelector('[aria-current="page"]')!.textContent).toBe("Agent X");
+    const cta = full.querySelector("a.tool-cta")!;
+    expect(cta.getAttribute("target")).toBe("_blank");
+    expect(cta.getAttribute("rel")).toContain("noopener");
+    // decorative orb: hidden from assistive tech and only from xl
+    const orb = full.querySelector('[aria-hidden][class~="xl:block"]');
+    expect(orb).not.toBeNull();
+    expect(classes(orb).has("pointer-events-none")).toBe(true);
+
+    const bare = render(
+      <DetailHero
+        frame="mx-auto max-w-5xl page-x"
+        trail={[{ label: "T" }]}
+        type="AI News"
+        title="T"
+      />,
+    ).container;
+    expect(bare.querySelector("a.tool-cta")).toBeNull();
+    expect(bare.querySelector('[class~="xl:block"]')).toBeNull();
+    expect(bare.querySelectorAll("p").length).toBe(1); // only the type label
+  });
+
+  it("long titles step down in size so headlines stay readable", () => {
+    const long =
+      "A very long headline about a new open model that beats the previous best on many tests";
+    const c = render(
+      <DetailHero
+        frame="mx-auto max-w-6xl page-x"
+        trail={[{ label: long }]}
+        type="AI News"
+        title={long}
+      />,
+    ).container;
+    expect(classes(c.querySelector("h1")!).has("lg:text-[2.75rem]")).toBe(true);
+    expect(classes(c.querySelector("h1")!).has("break-words")).toBe(true);
   });
 });
 
