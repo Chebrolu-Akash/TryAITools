@@ -12,6 +12,7 @@ import {
 import { Page } from "@/components/site/Layout";
 import { ToolCard } from "@/components/site/ToolCard";
 import { ToolSearchInput } from "@/components/site/ToolSearchInput";
+import { bestFirst, hits, type Suggestion } from "@/components/site/SearchSuggest";
 import { pageHead } from "@/lib/seo";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { fetchCategory } from "@/lib/catalog/api";
@@ -246,6 +247,25 @@ function CategoryPage() {
                 typed.current = true;
                 setQ(v);
               }}
+              suggest={(s) => [
+                ...bestFirst(filterTools(all, sub, s), s, (t) => t.name)
+                  .slice(0, 5)
+                  .map((t): Suggestion => ({
+                    id: t.slug,
+                    label: t.name,
+                    sub: t.subcategory,
+                    href: `/tools/${t.slug}`,
+                  })),
+                ...category.subcategories
+                  .filter((x) => x !== sub && hits(s, x))
+                  .slice(0, 2)
+                  .map((x): Suggestion => ({
+                    id: `sub:${x}`,
+                    label: x,
+                    sub: `In ${dropAI(category.name)}`,
+                    href: `/categories/${category.slug}?${new URLSearchParams({ sub: x })}`,
+                  })),
+              ]}
               label={`Search ${scope} tools`}
               placeholder={`Search ${scope} tools…`}
             />

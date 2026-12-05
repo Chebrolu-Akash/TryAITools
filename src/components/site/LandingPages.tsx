@@ -217,11 +217,6 @@ export function GuestLanding({ items }: { items: GuestCard[] }) {
         softGlow
         decor="guest"
         crumbs={[{ label: "Guest Articles" }]}
-        eyebrow={
-          <>
-            <Megaphone aria-hidden /> Sponsored · always clearly labelled
-          </>
-        }
         title="Guest articles"
         accent="from AI practitioners"
         lead={

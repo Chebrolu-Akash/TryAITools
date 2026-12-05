@@ -39,6 +39,7 @@ import {
   PillSearch,
   SectionHead,
 } from "@/components/site/LandingViews";
+import { bestFirst, hits } from "@/components/site/SearchSuggest";
 import { formatDate } from "@/components/site/ContentViews";
 import {
   NEWS_CATEGORIES,
@@ -738,7 +739,9 @@ export function NewsListing({
     ? "Editor's pick"
     : topSource === trending
       ? "Top story this week"
-      : `Top story in ${label}`;
+      : label
+        ? `Top story in ${label}`
+        : "Latest story";
   const grid = searching ? [] : items.filter((n) => n.slug !== featured?.slug);
   const river = searching ? items : [];
   const total = Object.values(counts).reduce((s, n) => s + (n ?? 0), 0);
@@ -807,6 +810,20 @@ export function NewsListing({
           placeholder="Search AI news…"
           defaultValue={q}
           className="mx-auto mt-5 max-w-[34rem]"
+          suggest={(s) =>
+            bestFirst(
+              [
+                ...new Map([...items, ...trending, ...latest].map((n) => [n.slug, n])).values(),
+              ].filter((n) => hits(s, n.title, n.sourceName)),
+              s,
+              (n) => n.title,
+            ).map((n) => ({
+              id: n.slug,
+              label: n.title,
+              sub: n.sourceName,
+              href: newsArticlePath(n.slug),
+            }))
+          }
         />
       </LandingHero>
 

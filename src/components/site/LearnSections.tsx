@@ -30,10 +30,12 @@ import {
   LandingHero,
 } from "@/components/site/LandingViews";
 import { Page } from "@/components/site/Layout";
+import { bestFirst } from "@/components/site/SearchSuggest";
 import { TUTORIAL_TYPES, type TutorialType } from "@/lib/content/learn-media";
 import {
   LEARN_CATEGORIES,
   LEARN_PATH,
+  learnPathOf,
   LEVELS,
   type CourseCard,
   type LearnKind,
@@ -73,7 +75,6 @@ const COPY: Record<
     title: string;
     accent: string;
     lead: string;
-    eyebrow: string;
     noun: [string, string];
     placeholder: string;
   }
@@ -82,7 +83,6 @@ const COPY: Record<
     title: "AI books",
     accent: "worth reading",
     lead: "Books that explain how AI works and how to use it, with the real covers, authors and where to read them. Several are free online.",
-    eyebrow: "Textbooks · Practical guides · Free online books",
     noun: ["book", "books"],
     placeholder: "Search books by title, author or topic…",
   },
@@ -90,7 +90,6 @@ const COPY: Record<
     title: "AI courses",
     accent: "for every level",
     lead: "Hand-checked AI courses, from first prompts to machine learning and building agents, with level, format, length and price from each provider's own page.",
-    eyebrow: "University courses · Online courses · Certificates",
     noun: ["course", "courses"],
     placeholder: "Search courses by title, provider or topic…",
   },
@@ -98,7 +97,6 @@ const COPY: Record<
     title: "AI tutorials",
     accent: "videos, guides & hands-on",
     lead: "YouTube videos from trusted creators, written guides and hands-on tutorials, each checked at its source. Videos open on their page and play only when you press Play.",
-    eyebrow: "YouTube videos · Written guides · Hands-on",
     noun: ["tutorial", "tutorials"],
     placeholder: "Search videos, guides and channels…",
   },
@@ -168,11 +166,6 @@ export function LearnSectionDirectory({ kind, items: raw }: { kind: LearnKind; i
         variant="discovery"
         decor="learn"
         crumbs={[{ label: HUB.label, href: HUB.href }, { label: SECTION_LABEL[kind] }]}
-        eyebrow={
-          <>
-            <AllIcon aria-hidden /> {copy.eyebrow}
-          </>
-        }
         title={copy.title}
         accent={copy.accent}
         lead={copy.lead}
@@ -223,6 +216,18 @@ export function LearnSectionDirectory({ kind, items: raw }: { kind: LearnKind; i
                 placeholder={copy.placeholder}
                 value={f.q}
                 onChange={(v) => set({ q: v })}
+                suggest={(s) =>
+                  bestFirst(
+                    inCategory.filter((r) => searchText(r).includes(s)),
+                    s,
+                    (r) => r.title,
+                  ).map((r) => ({
+                    id: r.slug,
+                    label: r.title,
+                    sub: r.by,
+                    href: learnPathOf(r.kind, r.slug),
+                  }))
+                }
               />
               <SortSelect
                 id={`${kind}-sort`}

@@ -63,6 +63,12 @@ export function Logo() {
 // - active pill: pages are separate static documents, so the pill slides to the new item with a cross-document view
 //   transition (same-origin link clicks; Chromium and Safari 18.2+, other browsers simply show the new page). Only the
 //   pill animates: the page itself still swaps instantly. All of it is off for prefers-reduced-motion.
+//   The transition group itself is painted as the pill and the two snapshots are hidden: the browser animates the
+//   group's real box from the old item to the new one, so every frame is one whole rounded pill at its true size. (Scaling
+//   and cross-fading the snapshots instead stretched the round ends between labels of different widths and dimmed the
+//   fill mid-way.)
+// - the active item never shows the hover wipe (it would rise over the pill as a second, partial shape), and a drag's
+//   drop target is marked by its label colour, not a fill, so the moving pill never overlaps another pill.
 export const NAV_MOTION_CSS = `
 .nav-link::before {
   content: "";
@@ -78,6 +84,7 @@ export const NAV_MOTION_CSS = `
   /* leaving: slides back down a little quicker */
   transition: clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.nav-link[aria-current="page"]::before { content: none; }
 .nav-link:hover::before,
 .nav-link:focus-visible::before {
   clip-path: inset(0);
@@ -90,13 +97,17 @@ export const NAV_MOTION_CSS = `
 }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; }
+/* same fill and ring as .nav-pill-main (bg-primary/20, ring-1 ring-primary/30) */
 ::view-transition-group(nav-pill) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary) 20%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent);
 }
-.nav-link.nav-drop::before {
-  clip-path: inset(0);
-}
+::view-transition-old(nav-pill),
+::view-transition-new(nav-pill) { animation: none; visibility: hidden; }
+.nav-link.nav-drop { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   .nav-link::before,
   .nav-link:hover::before,
@@ -305,7 +316,7 @@ export function Header() {
                 {isActive(n.to) && (
                   <span
                     aria-hidden
-                    className="nav-pill-main absolute inset-0 -z-10 rounded-full bg-primary/15 ring-1 ring-primary/20"
+                    className="nav-pill-main absolute inset-0 -z-10 rounded-full bg-primary/20 ring-1 ring-primary/30"
                   />
                 )}
                 {/* tighter padding at lg (1024px) leaves room for the icons beside the logo */}

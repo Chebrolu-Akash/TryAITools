@@ -3,7 +3,6 @@
 // Everything shown comes from the published rows the routes load; filters run in the browser and live in the URL.
 import {
   ArrowRight,
-  BadgeCheck,
   Bot,
   Brain,
   Briefcase,
@@ -48,6 +47,7 @@ import {
   LandingHero,
 } from "@/components/site/LandingViews";
 import { Page } from "@/components/site/Layout";
+import { bestFirst } from "@/components/site/SearchSuggest";
 import {
   GADGET_AVAILABILITY,
   GADGET_TYPES,
@@ -222,11 +222,6 @@ export function GadgetsLanding({ items }: { items: GadgetCard[] }) {
         variant="discovery"
         decor="gadgets"
         crumbs={[{ label: "AI Gadgets" }]}
-        eyebrow={
-          <>
-            <BadgeCheck aria-hidden /> Checked against each maker&apos;s own pages
-          </>
-        }
         title="AI gadgets,"
         accent="explained"
         lead="Robots, drones, wearables, smart glasses, pet tech, AI computers and more, with what the AI actually does, its status and where it is sold."
@@ -301,6 +296,18 @@ export function GadgetsLanding({ items }: { items: GadgetCard[] }) {
                 placeholder="Search gadgets, brands or AI features…"
                 value={f.q}
                 onChange={(v) => set({ q: v })}
+                suggest={(s) =>
+                  bestFirst(
+                    inCategory.filter((g) => gadgetText(g).includes(s)),
+                    s,
+                    (g) => g.title,
+                  ).map((g) => ({
+                    id: g.slug,
+                    label: g.title,
+                    sub: [g.brand, GADGET_TYPES[g.type]].filter(Boolean).join(" · "),
+                    href: `/gadgets/${g.slug}`,
+                  }))
+                }
               />
               <SortSelect
                 id="gadget-sort"
@@ -672,11 +679,6 @@ export function LearnLanding({
         variant="discovery"
         decor="learn"
         crumbs={[{ label: "AI Learning Hub" }]}
-        eyebrow={
-          <>
-            <GraduationCap aria-hidden /> Courses · Books · Guides · Certifications · Projects
-          </>
-        }
         title="Learn AI"
         accent="the practical way"
         lead="Hand-checked courses, books, docs, videos, projects, papers and certifications, organised by topic, from AI fundamentals to robotics, with roadmaps for where to start."
@@ -740,6 +742,18 @@ export function LearnLanding({
                 placeholder="Search courses, books, docs and more…"
                 value={f.q}
                 onChange={(v) => set({ q: v })}
+                suggest={(s) =>
+                  bestFirst(
+                    inCategory.filter((r) => learnText(r).includes(s)),
+                    s,
+                    (r) => r.title,
+                  ).map((r) => ({
+                    id: `${r.kind}:${r.slug}`,
+                    label: r.title,
+                    sub: [formatGroup(r), r.by].filter(Boolean).join(" · "),
+                    href: learnPathOf(r.kind, r.slug),
+                  }))
+                }
               />
               <SortSelect
                 id="learn-sort"

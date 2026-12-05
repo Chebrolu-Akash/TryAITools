@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { HeroBackground } from "@/components/site/HeroBackground";
 import { ToolLogoLoops } from "@/components/site/ToolLogoLoops";
 import type { FeaturedTool } from "@/lib/featured";
@@ -22,10 +22,6 @@ export function Hero({ featured }: { featured: FeaturedTool[] }) {
     <section className="relative flex min-h-svh flex-col justify-center overflow-hidden rounded-b-[2.5rem] bg-hero-flow sm:rounded-b-[3.5rem]">
       <HeroBackground />
       <div className="relative mx-auto max-w-4xl pb-0 pt-28 text-center sm:pt-28 page-x">
-        <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 px-4 py-1.5 text-xs font-semibold text-primary shadow-[0_1px_2px_rgb(15_23_42/0.05)] sm:text-sm">
-          <Sparkles aria-hidden className="h-4 w-4 shrink-0" />
-          Updated daily · Free to browse · No sign-up
-        </p>
         <h1 className="mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
           Find the right AI tool
           <span className="block text-primary">for every task</span>

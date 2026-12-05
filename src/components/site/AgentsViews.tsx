@@ -23,6 +23,7 @@ import { Page } from "@/components/site/Layout";
 import { domainOf, logoOf } from "@/lib/tool-utils";
 import { Crumbs, SectionLanding } from "@/components/site/SectionLanding";
 import { ChipGroup } from "@/components/site/LandingViews";
+import { bestFirst, useSearchSuggest } from "@/components/site/SearchSuggest";
 import { DirectoryNavMobile, DirectorySidebar, type NavItem } from "@/components/site/DirectoryNav";
 import { MarkdownView } from "@/components/admin/MarkdownView";
 import {
@@ -581,6 +582,22 @@ function Directory({ items }: { items: AgentCard[] }) {
     setShown(PAGE);
   };
   const results = useMemo(() => filterAgents(items, f), [items, f]);
+  // suggestions: the hero box starts a fresh search, the directory box searches within the chosen filters
+  const agentSuggestions = (base: AgentFilters) => (s: string) =>
+    bestFirst(filterAgents(items, { ...base, q: s }), s, (a) => a.title).map((a) => ({
+      id: a.slug,
+      label: a.title,
+      sub: [a.vendor, AGENT_CATEGORIES[a.category]].filter(Boolean).join(" · "),
+      href: `/agents/${a.slug}`,
+    }));
+  const heroSuggest = useSearchSuggest(agentSuggestions({ ...NO_FILTERS, sort: f.sort }), {
+    label: "Search AI agents",
+    initial: f.q,
+  });
+  const dirSuggest = useSearchSuggest(agentSuggestions(f), {
+    label: "Filter agents by keyword",
+    initial: f.q,
+  });
   const featured = useMemo(() => items.filter((a) => a.featured).slice(0, 6), [items]);
   const subs = useMemo(
     () => (f.category ? subcategoriesOf(items, f.category) : []),
@@ -626,10 +643,6 @@ function Directory({ items }: { items: AgentCard[] }) {
           <div className="[&_ol]:justify-center">
             <Crumbs trail={[{ label: "AI Agents" }]} />
           </div>
-          <p className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-4 py-1.5 text-xs font-semibold text-primary shadow-soft backdrop-blur sm:text-sm">
-            <ShieldCheck aria-hidden className="h-4 w-4 shrink-0" />
-            {items.length} agents · checked against official pages
-          </p>
           <h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
             Discover AI Agents That{" "}
             <span className="agents-gradient-text">Actually Get Work Done</span>
@@ -640,6 +653,7 @@ function Directory({ items }: { items: AgentCard[] }) {
             vendor&apos;s own pages.
           </p>
           <form
+            ref={heroSuggest.anchor}
             role="search"
             onSubmit={heroSubmit}
             className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-full bg-background p-2 shadow-soft ring-1 ring-primary/15 focus-within:ring-2 focus-within:ring-primary"
@@ -649,6 +663,7 @@ function Directory({ items }: { items: AgentCard[] }) {
               Search AI agents
             </label>
             <input
+              {...heroSuggest.inputProps}
               id={`${searchId}-hero`}
               type="search"
               value={f.q}
@@ -662,6 +677,7 @@ function Directory({ items }: { items: AgentCard[] }) {
             >
               Search <ArrowRight aria-hidden className="hidden h-4 w-4 sm:block" />
             </button>
+            {heroSuggest.list}
           </form>
           <p className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
             <span className="font-medium text-foreground/70">Popular:</span>
@@ -822,7 +838,7 @@ function Directory({ items }: { items: AgentCard[] }) {
               )}
 
               <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
-                <div className="relative">
+                <div ref={dirSuggest.anchor} className="relative">
                   <Search
                     aria-hidden
                     className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -831,6 +847,7 @@ function Directory({ items }: { items: AgentCard[] }) {
                     Filter agents by keyword
                   </label>
                   <input
+                    {...dirSuggest.inputProps}
                     id={searchId}
                     type="search"
                     value={f.q}
@@ -838,6 +855,7 @@ function Directory({ items }: { items: AgentCard[] }) {
                     placeholder="Search by name, vendor, task, integration or language"
                     className={`${selectCls} h-11 pl-9`}
                   />
+                  {dirSuggest.list}
                 </div>
                 <div
                   id="agent-filters"

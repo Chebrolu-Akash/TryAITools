@@ -6,6 +6,7 @@
 import { ArrowRight, Search, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Crumbs } from "@/components/site/SectionLanding";
+import { noSuggestions, useSearchSuggest, type Suggestion } from "@/components/site/SearchSuggest";
 import { DirectoryNavMobile } from "@/components/site/DirectoryNav";
 import { HeroDecor, type DecorTheme } from "@/components/site/HeroDecor";
 
@@ -25,7 +26,6 @@ const TITLE: Record<Variant, string> = {
 export function LandingHero({
   variant,
   crumbs,
-  eyebrow,
   title,
   accent,
   lead,
@@ -37,7 +37,6 @@ export function LandingHero({
 }: {
   variant: Variant;
   crumbs: { label: string; href?: string }[];
-  eyebrow?: ReactNode;
   title: ReactNode;
   /** the gradient-coloured end of the headline */
   accent?: ReactNode;
@@ -56,7 +55,6 @@ export function LandingHero({
   const text = (
     <div className={`min-w-0 ${centred ? "text-center [&_nav_ol]:justify-center" : ""}`}>
       <Crumbs trail={crumbs} />
-      {eyebrow && <Eyebrow left={!centred}>{eyebrow}</Eyebrow>}
       <h1
         className={`mt-3 text-balance font-display font-bold leading-[1.1] tracking-[-0.02em] sm:mt-4 sm:leading-[1.08] ${TITLE[variant]}`}
       >
@@ -107,16 +105,6 @@ export function LandingHero({
   );
 }
 
-export function Eyebrow({ children, left }: { children: ReactNode; left?: boolean }) {
-  return (
-    <p
-      className={`${left ? "" : "mx-auto"} mt-[0.9rem] flex w-fit max-w-full items-center gap-[0.45rem] truncate rounded-full border border-primary/20 bg-background/80 px-[0.8rem] py-[0.32rem] text-[0.72rem] font-semibold text-primary shadow-soft sm:mt-5 sm:px-4 sm:py-1.5 sm:text-[0.8125rem] [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:shrink-0`}
-    >
-      {children}
-    </p>
-  );
-}
-
 /** A GET search form shaped as a pill; the button is icon-only below 640px so it always fits. */
 export function PillSearch({
   action,
@@ -125,6 +113,7 @@ export function PillSearch({
   defaultValue,
   maxLength = 80,
   className = "",
+  suggest,
 }: {
   action: string;
   label: string;
@@ -132,9 +121,13 @@ export function PillSearch({
   defaultValue?: string;
   maxLength?: number;
   className?: string;
+  /** suggestions while typing, from data the page already has */
+  suggest?: (q: string) => Suggestion[];
 }) {
+  const s = useSearchSuggest(suggest ?? noSuggestions, { label, initial: defaultValue });
   return (
     <form
+      ref={s.anchor}
       action={action}
       method="get"
       role="search"
@@ -145,6 +138,7 @@ export function PillSearch({
         {label}
       </label>
       <input
+        {...(suggest && s.inputProps)}
         id={`${action}-q`}
         type="search"
         name="q"
@@ -161,6 +155,7 @@ export function PillSearch({
         <Search aria-hidden className="h-4 w-4 sm:hidden" />
         <span className="hidden sm:inline">Search</span>
       </button>
+      {s.list}
     </form>
   );
 }

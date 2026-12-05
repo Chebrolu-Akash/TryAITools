@@ -4,6 +4,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { noSuggestions, useSearchSuggest, type Suggestion } from "./SearchSuggest";
 
 /** Filters as URL query parameters; a value equal to its default is left out of the URL. */
 export function useUrlFilters<K extends string>(defaults: Record<K, string>) {
@@ -62,20 +63,28 @@ export function DirectorySearch({
   placeholder,
   value,
   onChange,
+  suggest,
 }: {
   id: string;
   label: string;
   placeholder: string;
   value: string;
   onChange: (v: string) => void;
+  /** suggestions while typing, from data the page already has */
+  suggest?: (q: string) => Suggestion[];
 }) {
+  const s = useSearchSuggest(suggest ?? noSuggestions, { label, initial: value });
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-3 focus-within:ring-2 focus-within:ring-primary">
+    <div
+      ref={s.anchor}
+      className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-3 focus-within:ring-2 focus-within:ring-primary"
+    >
       <Search aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <input
+        {...(suggest && s.inputProps)}
         id={id}
         type="search"
         value={value}
@@ -84,6 +93,7 @@ export function DirectorySearch({
         placeholder={placeholder}
         className="min-w-0 flex-1 bg-transparent py-2.5 text-sm outline-none placeholder:text-muted-foreground"
       />
+      {s.list}
     </div>
   );
 }

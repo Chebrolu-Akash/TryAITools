@@ -438,13 +438,24 @@ describe("site header and footer", () => {
     expect(pills).toHaveLength(1);
     expect(pills[0]!.parentElement!.getAttribute("aria-current")).toBe("page");
     expect(pills[0]!.parentElement!.textContent).toContain("AI Tools");
-    expect(hasAll(pills[0]!, "absolute inset-0 -z-10 rounded-full bg-primary/15 ring-1")).toBe(
+    expect(hasAll(pills[0]!, "absolute inset-0 -z-10 rounded-full bg-primary/20 ring-1")).toBe(
       true,
     );
     for (const a of c.querySelectorAll("nav[aria-label='Main'] a"))
       expect(hasAll(a, "nav-link relative isolate")).toBe(true);
     expect(NAV_MOTION_CSS).toContain(".nav-pill-main { view-transition-name: nav-pill; }");
     expect(NAV_MOTION_CSS).toContain("clip-path: inset(100% 0 0 0)");
+    // the pill moves as one whole shape: the transition group is painted as the pill (same fill as the pill itself),
+    // and the stretched snapshots are hidden
+    expect(NAV_MOTION_CSS).toMatch(
+      /::view-transition-group\(nav-pill\) \{[^}]*border-radius: 9999px;[^}]*var\(--primary\) 20%/,
+    );
+    expect(NAV_MOTION_CSS).toMatch(
+      /::view-transition-old\(nav-pill\),\s*::view-transition-new\(nav-pill\) \{ animation: none; visibility: hidden; \}/,
+    );
+    // no second shape over or beside it: the active item has no hover wipe, a drop target only changes colour
+    expect(NAV_MOTION_CSS).toContain('.nav-link[aria-current="page"]::before { content: none; }');
+    expect(NAV_MOTION_CSS).not.toContain(".nav-drop::before");
     // motion is opt-in: no page transition and no hover wipe for prefers-reduced-motion
     expect(NAV_MOTION_CSS).toMatch(
       /prefers-reduced-motion: no-preference\) \{\s*@view-transition \{ navigation: auto; \}/,

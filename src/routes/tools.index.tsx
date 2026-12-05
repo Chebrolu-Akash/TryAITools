@@ -8,12 +8,13 @@ import {
   toolCategoryNav,
 } from "@/components/site/DirectoryNav";
 import { ToolSearchInput } from "@/components/site/ToolSearchInput";
+import { bestFirst, hits, type Suggestion } from "@/components/site/SearchSuggest";
 import { Page } from "@/components/site/Layout";
 import { ToolCard } from "@/components/site/ToolCard";
 import { fetchBrowse, fetchToolsPage } from "@/lib/catalog/api";
 import type { PublicTool } from "@/lib/catalog/model";
 import { searchTools } from "@/lib/catalog/search-client";
-import type { ToolsPageData } from "@/lib/catalog/views";
+import { matchesQuery, type ToolsPageData } from "@/lib/catalog/views";
 import { isPricingFilter, PRICING_LABELS, PRICING_MODELS, type PricingFilter } from "@/lib/pricing";
 import { pageHead } from "@/lib/seo";
 import { absoluteUrl, countLabel } from "@/lib/site";
@@ -210,6 +211,29 @@ function ToolsPage() {
                 typed.current = true;
                 setQ(v);
               }}
+              suggest={(s) => [
+                ...bestFirst(
+                  items.filter((t) => matchesQuery(t, s)),
+                  s,
+                  (t) => t.name,
+                )
+                  .slice(0, 4)
+                  .map((t): Suggestion => ({
+                    id: t.slug,
+                    label: t.name,
+                    sub: t.subcategory || t.category,
+                    href: `/tools/${t.slug}`,
+                  })),
+                ...categories
+                  .filter((c) => hits(s, c.name))
+                  .slice(0, 2)
+                  .map((c): Suggestion => ({
+                    id: `category:${c.slug}`,
+                    label: c.name,
+                    sub: `Category · ${c.toolCount} tools`,
+                    href: `/categories/${c.slug}`,
+                  })),
+              ]}
               label="Search all AI tools"
               placeholder="Search all AI tools…"
             />
