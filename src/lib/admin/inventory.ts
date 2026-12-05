@@ -11,6 +11,7 @@ import * as z from "zod";
 import { NEWS_CATEGORIES } from "@/lib/news/model";
 import { MANAGED_PAGES } from "@/lib/pages/model";
 import { SITE_URL } from "@/lib/site";
+import { MIN_INDEXABLE_SUBCATEGORY_TOOLS, subcategorySlug } from "@/lib/urls";
 import { CONTENT_SECTIONS, FIXED_PAGES, LEARN_HUB, PUBLIC } from "@/static/sitemap";
 import { HttpError, readSafe, type AdminDb } from "./db";
 import { need } from "./repo";
@@ -184,7 +185,10 @@ function fixedSql(): string {
   return `SELECT * FROM (VALUES ${rows.join(",\n")})`;
 }
 
-const TOOL_SQL = `SELECT 'tool', '/tools/' || t.slug, t.name, t.slug, t.status,
+// Public URLs follow src/lib/urls.ts. SQLite cannot derive a subcategory slug, so the name travels between two SUB
+// marks and loadInventory replaces it with subcategorySlug(name).
+const SUB = "char(1)";
+const TOOL_SQL = `SELECT 'tool', '/' || c.slug || '/' || ${SUB} || COALESCE(t.subcategory, '') || ${SUB} || '/' || t.slug, t.name, t.slug, t.status,
     CASE WHEN ${PUBLIC} THEN 1 ELSE 0 END, t.indexing,
     CASE WHEN ${PUBLIC} AND t.indexing = 'index' THEN 1 ELSE 0 END,
     CASE WHEN ${PUBLIC} THEN 200 END,
@@ -193,17 +197,30 @@ const TOOL_SQL = `SELECT 'tool', '/tools/' || t.slug, t.name, t.slug, t.status,
     'tools', t.slug, NULL, 100
   FROM tools t JOIN categories c ON c.id = t.category_id`;
 
-const CATEGORY_SQL = `SELECT 'category', '/categories/' || c.slug, c.name, c.slug, c.status,
+const CATEGORY_SQL = `SELECT 'category', '/' || c.slug, c.name, c.slug, c.status,
     CASE WHEN c.status = 'published' THEN 1 ELSE 0 END, c.indexing,
     CASE WHEN c.status = 'published' AND c.indexing <> 'noindex' THEN 1 ELSE 0 END,
     CASE WHEN c.status = 'published' THEN 200 ELSE 404 END, c.updated_at, 0, NULL, 'categories', NULL, c.slug, 90
   FROM categories c`;
 
-// A subcategory is a filtered view of its category page (?sub=…), canonical to the category: never in the sitemap.
-const SUBCATEGORY_SQL = `SELECT 'subcategory', '/categories/' || c.slug || '?sub=' || s.value, s.value || ' (' || c.name || ')',
-    c.slug, c.status, CASE WHEN c.status = 'published' THEN 1 ELSE 0 END, 'canonical', 0,
-    CASE WHEN c.status = 'published' THEN 200 ELSE 404 END, c.updated_at, 0, NULL, 'categories', NULL, c.slug, 95
-  FROM categories c, json_each(c.subcategories) s`;
+// A subcategory page (/<category>/<subcategory>) exists while it lists public tools (its own, or shared listings), and
+// is indexable from MIN_INDEXABLE_SUBCATEGORY_TOOLS of them (thin pages stay noindex, follow).
+const SUB_TOOLS = `((SELECT count(*) FROM tools t WHERE t.category_id = c.id AND COALESCE(t.subcategory, '') = s.value AND ${PUBLIC})
+  + (SELECT count(*) FROM tool_categories m JOIN tools t ON t.id = m.tool_id JOIN categories hc ON hc.id = t.category_id
+      WHERE m.category_id = c.id AND COALESCE(m.subcategory, '') = s.value AND t.status = 'published' AND t.needs_review = 0
+        AND hc.status = 'published'))`;
+const MIN = MIN_INDEXABLE_SUBCATEGORY_TOOLS;
+const SUBCATEGORY_SQL = `SELECT 'subcategory', '/' || x.slug || '/' || ${SUB} || x.sub || ${SUB}, x.sub || ' (' || x.name || ')',
+    x.slug, x.status, CASE WHEN x.status = 'published' AND x.n > 0 THEN 1 ELSE 0 END,
+    CASE WHEN x.n >= ${MIN} THEN 'index' ELSE 'noindex' END,
+    CASE WHEN x.status = 'published' AND x.indexing <> 'noindex' AND x.n >= ${MIN} THEN 1 ELSE 0 END,
+    CASE WHEN x.status = 'published' AND x.n > 0 THEN 200 ELSE 404 END, x.updated_at, 0, NULL, 'categories', NULL, x.slug, 95
+  FROM (SELECT c.slug, c.name, c.status, c.indexing, c.updated_at, s.value AS sub, ${SUB_TOOLS} AS n
+          FROM categories c JOIN (
+            -- declared names (empty ones show as 404) and every placement in use, as the sitemap counts them
+            SELECT c2.id AS cid, s2.value AS value FROM categories c2, json_each(c2.subcategories) s2
+            UNION SELECT t2.category_id, COALESCE(t2.subcategory, '') FROM tools t2
+            UNION SELECT m2.category_id, COALESCE(m2.subcategory, '') FROM tool_categories m2) s ON s.cid = c.id) x`;
 
 const CONTENT_TYPE: Record<string, InventoryType> = {
   "/learn/courses": "course",
@@ -298,6 +315,9 @@ export async function loadInventory(db: AdminDb): Promise<InventoryRow[]> {
     db.prepare(REDIRECT_SLUGS_SQL).all<{ old_slug: string }>(),
   ]);
   const old = new Set(redirects.map((r) => r.old_slug));
+  for (const r of results)
+    // eslint-disable-next-line no-control-regex -- the SUB marks are char(1) by design (see TOOL_SQL)
+    r.path = r.path.replace(/\u0001([^\u0001]*)\u0001/, (_, name: string) => subcategorySlug(name));
   for (const r of results)
     if (r.http == null) r.http = r.type === "tool" && r.slug && old.has(r.slug) ? 301 : 404;
   return results.sort(

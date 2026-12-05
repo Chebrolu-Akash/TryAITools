@@ -1,0 +1,47 @@
+{
+  "categories": 15,
+  "tools": 1437,
+  "indexableToolsBefore": 784,
+  "subcategoryPages": 136,
+  "subcategoryIndexable": 127,
+  "subcategoryThin": [
+    "/ai-video-tools/social-video-tools (2)",
+    "/ai-audio-voice-tools/podcast-tools (2)",
+    "/ai-audio-voice-tools/audio-summarization-tools (1)",
+    "/ai-chatbots-assistants/productivity-assistants (2)",
+    "/ai-coding-developer-tools/coding-tools (2)",
+    "/ai-chatbots-assistants/writing-assistants (1)",
+    "/ai-seo-tools/content-optimization-tools (1)",
+    "/ai-e-commerce-tools/customer-support-tools (2)",
+    "/ai-social-media-tools/social-media-content-creation-tools (1)"
+  ],
+  "subcategoryCollisions": [],
+  "oldSlugRedirects": 631,
+  "oldSlugUnmapped": 0,
+  "oldSlugChains": 0,
+  "reservedCategorySlugs": [],
+  "duplicateNewUrls": 0,
+  "maxToolPathLength": 85,
+  "examples": {
+    "/tools/chatgpt": "/ai-writing-tools/writing-assistants/chatgpt",
+    "/tools/claude": "/ai-writing-tools/writing-assistants/claude",
+    "/tools/midjourney": "/ai-image-tools/image-generation-tools/midjourney",
+    "/tools/github-copilot": "/ai-chatbots-assistants/coding-assistants/github-copilot",
+    "/tools/grammarly": "/ai-writing-tools/writing-assistants/grammarly",
+    "/tools/canva": "/ai-image-tools/image-editing-tools/canva"
+  },
+  "catNamesSample": [
+    [
+      "ai-writing-tools",
+      "AI Writing Tools"
+    ],
+    [
+      "ai-image-tools",
+      "AI Image Tools"
+    ],
+    [
+      "ai-video-tools",
+      "AI Video Tools"
+    ]
+  ]
+}

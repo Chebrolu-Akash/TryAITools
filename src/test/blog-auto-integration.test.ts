@@ -331,7 +331,11 @@ describe("blog freshness key", () => {
     affected: new Set(),
     ...o,
   });
-  const page = (p: string) => classify(p) as Exclude<ReturnType<typeof classify>, { kind: "pass" }>;
+  const page = (p: string) =>
+    classify(p) as Exclude<
+      ReturnType<typeof classify>,
+      { kind: "pass" | "legacy-tool" | "legacy-category" }
+    >;
   it("a blog change re-renders only the blog; a content change no longer re-renders the blog", () => {
     expect(decide(page("/blog/x"), f({ blogUnchanged: false }))).toBe("dynamic");
     expect(decide(page("/blog"), f({ blogUnchanged: false }))).toBe("dynamic");

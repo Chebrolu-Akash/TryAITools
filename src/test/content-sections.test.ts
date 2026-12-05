@@ -518,7 +518,10 @@ describe("content sections", () => {
         affected: new Set(["/blog/links-a-hidden-tool"]),
       };
       const page = (p: string) =>
-        classify(p) as Exclude<ReturnType<typeof classify>, { kind: "pass" }>;
+        classify(p) as Exclude<
+          ReturnType<typeof classify>,
+          { kind: "pass" | "legacy-tool" | "legacy-category" }
+        >;
       expect(classify("/learn/courses/")).toEqual({
         kind: "content",
         section: "learn",
@@ -537,7 +540,9 @@ describe("content sections", () => {
       expect(decide(page("/learn/courses"), f)).toBe("static");
       expect(decide(page("/blog/links-a-hidden-tool"), f)).toBe("dynamic");
       expect(decide(page("/learn/courses"), { ...f, contentUnchanged: false })).toBe("dynamic");
-      expect(decide(page("/tools/x"), { ...f, contentUnchanged: false })).toBe("static"); // the catalogue is unaffected
+      expect(decide(page("/ai-writing-tools/other/x"), { ...f, contentUnchanged: false })).toBe(
+        "static",
+      ); // the catalogue is unaffected
     });
   });
 });

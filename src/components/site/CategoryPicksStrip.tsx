@@ -12,6 +12,8 @@ export const PICKS_MARQUEE_MIN = 6;
 
 /** A tool on the strip: a catalogue tool, or a featured tool that carries its own logo. */
 export type StripTool = Pick<PublicTool, "slug" | "name"> & {
+  /** The tool's canonical URL (src/lib/urls.ts). */
+  path: string;
   url?: string | undefined;
   logo?: string | undefined;
   subcategory?: string | null | undefined;
@@ -22,7 +24,7 @@ function PickChip({ tool, hidden = false }: { tool: StripTool; hidden?: boolean 
   const logo = tool.logo ?? (tool.url ? logoOf(tool.url) : null);
   return (
     <a
-      href={`/tools/${tool.slug}`}
+      href={tool.path}
       tabIndex={hidden ? -1 : undefined}
       className="group flex w-[15rem] shrink-0 items-center gap-3 rounded-2xl border border-primary/10 bg-background/90 p-2.5 pr-4 shadow-card transition hover:border-primary/40 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useSiteSummary } from "@/lib/catalog/use-site";
 import { shortName } from "@/lib/tool-utils";
+import { categoryPath } from "@/lib/urls";
 
 const nav = [
   { to: "/", label: "AI Tools", Icon: LayoutGrid },
@@ -33,11 +34,16 @@ const nav = [
 ] as const;
 
 /** Which nav item a path belongs to: tool, category and listing pages are all "AI Tools". */
-export function navSection(pathname: string): (typeof nav)[number]["to"] | null {
+export function navSection(
+  pathname: string,
+  categorySlugs: readonly string[] = [],
+): (typeof nav)[number]["to"] | null {
   const p = pathname.replace(/\/+$/, "") || "/";
   if (p === "/" || /^\/(tools|categories)(\/|$)/.test(p)) return "/";
   if (/^\/(learn|courses)(\/|$)/.test(p)) return "/learn"; // /courses/* are old Learning Hub URLs
   for (const n of nav) if (n.to !== "/" && (p === n.to || p.startsWith(`${n.to}/`))) return n.to;
+  // catalogue pages: /<category>[/<subcategory>[/<tool>]] (src/lib/urls.ts)
+  if (p.split("/").length <= 4 && categorySlugs.includes(p.split("/")[1]!)) return "/";
   return null;
 }
 
@@ -257,7 +263,11 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   // Plain links (pages are pre-built static HTML); highlight the current section like the router links did.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const active = navSection(pathname);
+  const { categories } = useSiteSummary();
+  const active = navSection(
+    pathname,
+    categories.map((c) => c.slug),
+  );
   const isActive = (to: string) => active === to;
   const pillDrag = usePillDrag();
 
@@ -440,7 +450,7 @@ export function Footer() {
           <ul className="grid grid-cols-2 gap-x-4">
             {categories.map((c) => (
               <li key={c.slug}>
-                <a href={`/categories/${c.slug}`} className={FOOTER_LINK}>
+                <a href={categoryPath(c.slug)} className={FOOTER_LINK}>
                   {shortName(c.name)}
                 </a>
               </li>

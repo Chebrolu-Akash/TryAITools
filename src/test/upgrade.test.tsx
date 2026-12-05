@@ -91,7 +91,7 @@ describe("tool cards: Explore and TryAI", () => {
     render(<ToolCard tool={tool()} />);
     const explore = screen.getByRole("link", { name: "Explore" });
     const tryAI = screen.getByRole("link", { name: /^TryAI: open ChatGPT/ });
-    expect(explore.getAttribute("href")).toBe("/tools/chatgpt");
+    expect(explore.getAttribute("href")).toBe("/ai-writing-tools/writing-assistants/chatgpt");
     expect(tryAI.getAttribute("href")).toBe("https://chat.openai.com");
     expect(tryAI.getAttribute("target")).toBe("_blank");
     expect(tryAI.getAttribute("rel")).toContain("noopener");
@@ -120,6 +120,9 @@ describe("navigation and icons", () => {
       ["/tools/chatgpt", "/"],
       ["/categories", "/"],
       ["/categories/ai-video-tools", "/"],
+      ["/ai-video-tools", "/"],
+      ["/ai-video-tools/video-editing", "/"],
+      ["/ai-writing-tools/writing-assistants/chatgpt", "/"],
       ["/learn", "/learn"],
       ["/learn/books/x", "/learn"],
       ["/courses/old-link", "/learn"],
@@ -130,7 +133,10 @@ describe("navigation and icons", () => {
       ["/about", null],
       ["/blogger", null],
     ];
-    for (const [p, want] of cases) expect(navSection(p), p).toBe(want);
+    for (const [p, want] of cases)
+      expect(navSection(p, ["ai-video-tools", "ai-writing-tools"]), p).toBe(want);
+    // a catalogue-shaped path that is not a category (a 404) highlights nothing
+    expect(navSection("/zz-nope/a/b", ["ai-video-tools"])).toBeNull();
   });
 
   it("every published category has its own icon (no fallback)", () => {

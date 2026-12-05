@@ -6,8 +6,9 @@ Search Console steps.
 
 ## What is indexable
 * Fixed pages: `/`, `/tools`, `/categories`, `/about`, `/privacy`, `/terms`, `/affiliate-disclosure`.
-* Published categories (`/categories/<slug>`).
-* Tools that are published, not flagged, in a published category **and** `indexing = 'index'` (one primary listing per
+* Published categories (`/<category>`), and their subcategory pages (`/<category>/<subcategory>`) that list at least 3
+  public tools (thinner ones render `noindex, follow`). URL rules: [url-architecture.md](url-architecture.md).
+* Tool pages (`/<category>/<subcategory>/<tool>`, the tool's primary placement) that are published, not flagged, in a published category **and** `indexing = 'index'` (one primary listing per
   product; currently 27 of 2,225 public tools). All other public tool pages render with `noindex, follow` and a
   self-canonical: they stay reachable and pass links, but are not offered to search engines.
 * Never: `/admin*`, `/api/*` (search JSON included), `/_static/*`, `/_serverFn/*`, query/filter variants, 404s.
@@ -21,12 +22,12 @@ tool editor shows a notice with an "Allow indexing" button for published `noinde
 | Sitemap = exactly the indexable pages (no `noindex` page in it, no indexable page missing), unique URLs, all `https://tryaitools.io/...`, valid `lastmod`, complete XML | `scripts/static/prerender.mjs` (the build fails otherwise) and the gate tests |
 | Every pre-built page: one `<title>`, one meta description, one canonical equal to its own production URL, no `workers.dev`/localhost, valid JSON-LD without ratings/reviews | `prerender.mjs` |
 | `/x/` → **301** `/x` (query kept); the target is a final 200 | gate (`src/static/gate.ts`) |
-| Old tool slugs → **301** to the current slug: static from `/_static/redirects.json` while nothing changed since the build, by the app (live `tool_redirects`) after a change | gate / app |
+| Old URLs → **one 301** to the canonical path, query kept: `/tools/<slug>` and retired slugs (`tool_redirects`), `/categories/<slug>[?sub=<name>]`, a tool under the wrong category/subcategory. Static from `/_static/paths.json` while nothing changed since the build, by the app (live D1) after a change; an unknown old URL is a 404 | gate / app |
 | Unknown URLs, `*.html`, case variants (`/TOOLS/x`) → 404 `noindex`, no canonical, no `og:url` | gate, `404.html`, `pageHead({ canonical: false })` |
-| Query variants (`/tools?q=`, `/categories/x?sub=`) render the same page with the clean canonical | routes |
+| Query variants (`/tools?q=`, `/<category>?q=&pricing=`) render the same page with the clean canonical | routes |
 | `robots.txt`: `Allow: /`, `Disallow: /admin`, `Disallow: /api/`, `Sitemap: https://tryaitools.io/sitemap.xml`; assets not blocked | `public/robots.txt`, test |
 | Public responses carry no `X-Robots-Tag` (only Admin, API and 404 do) | gate test |
-| JSON-LD: `WebSite` + `Organization` (home), `SoftwareApplication` + `BreadcrumbList` (tool pages); no prices, ratings or reviews | routes |
+| JSON-LD: `WebSite` + `Organization` (home), `SoftwareApplication` + `BreadcrumbList` (tool pages), `CollectionPage` + `BreadcrumbList` (category and subcategory pages). The breadcrumb is the visible one (Home › AI Tools › Category › Subcategory › Tool) and follows the URL; no prices beyond a recorded free plan, no ratings or reviews | routes, `src/test/url-architecture.test.ts` |
 
 Tool and category **slugs cannot be changed in the Admin** (Stage 3). If one is changed outside the Admin, the gate stops
 serving the old pre-built page as soon as the catalogue version changes (one-row check), the old URL leaves the sitemap

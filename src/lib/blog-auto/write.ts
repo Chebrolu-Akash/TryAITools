@@ -208,7 +208,7 @@ Structure (Markdown inside the text fields; no H1, the title is the H1):
 - Readability: plain English a busy reader can scan (about grade 9-11). Keep most sentences to 12-20 words and never over 28; split long sentences instead of chaining clauses with commas, "while", "and" or dashes. Everyday words, active voice; explain any technical term the first time.
 - Vary sentence and paragraph openings; do not repeat phrases; use the main keyword naturally (not more than a few times).
 Links:
-- Link to 3 or more of the supplied internal pages using Markdown links with their exact path (e.g. [Name](/tools/slug)). Use no other internal paths.
+- Link to 3 or more of the supplied internal pages using Markdown links with their exact path (e.g. [Name](/ai-writing-tools/writing-assistants/chatgpt)). Use no other internal paths.
 - Do not put external links in the text; sources are listed automatically.
 SEO:
 - seo_title 30-60 characters, meta_description 120-160 characters, slug lower-case words joined by hyphens (max 60 characters), excerpt 120-300 characters, 3-6 lower-case tags.`;

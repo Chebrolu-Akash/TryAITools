@@ -17,6 +17,7 @@ import { Route as HowWeReviewRouteImport } from './routes/how-we-review'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as CategoryIndexRouteImport } from './routes/$category.index'
 import { Route as AgentsIndexRouteImport } from './routes/agents.index'
 import { Route as AgentsSlugRouteImport } from './routes/agents.$slug'
 import { Route as ApiSearchRouteImport } from './routes/api.search'
@@ -37,6 +38,8 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsSlugRouteImport } from './routes/tools.$slug'
+import { Route as CategorySubIndexRouteImport } from './routes/$category.$sub.index'
+import { Route as CategorySubToolRouteImport } from './routes/$category.$sub.$tool'
 import { Route as ApiAdminSplatRouteImport } from './routes/api.admin.$'
 import { Route as LearnBooksIndexRouteImport } from './routes/learn.books.index'
 import { Route as LearnBooksSlugRouteImport } from './routes/learn.books.$slug'
@@ -84,6 +87,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoryIndexRoute = CategoryIndexRouteImport.update({
+  id: '/$category/',
+  path: '/$category/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgentsIndexRoute = AgentsIndexRouteImport.update({
@@ -186,6 +194,16 @@ const ToolsSlugRoute = ToolsSlugRouteImport.update({
   path: '/tools/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategorySubIndexRoute = CategorySubIndexRouteImport.update({
+  id: '/$category/$sub/',
+  path: '/$category/$sub/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategorySubToolRoute = CategorySubToolRouteImport.update({
+  id: '/$category/$sub/$tool',
+  path: '/$category/$sub/$tool',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSplatRoute = ApiAdminSplatRouteImport.update({
   id: '/api/admin/$',
   path: '/api/admin/$',
@@ -247,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/media/$file': typeof MediaFileRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/$category/': typeof CategoryIndexRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/categories/': typeof CategoriesIndexRoute
@@ -256,11 +275,13 @@ export interface FileRoutesByFullPath {
   '/learn/': typeof LearnIndexRoute
   '/news/': typeof NewsIndexRoute
   '/tools/': typeof ToolsIndexRoute
+  '/$category/$sub/$tool': typeof CategorySubToolRoute
   '/api/admin/$': typeof ApiAdminSplatRoute
   '/learn/books/$slug': typeof LearnBooksSlugRoute
   '/learn/courses/$slug': typeof LearnCoursesSlugRoute
   '/learn/tutorials/$slug': typeof LearnTutorialsSlugRoute
   '/news/category/$category': typeof NewsCategoryCategoryRoute
+  '/$category/$sub/': typeof CategorySubIndexRoute
   '/learn/books/': typeof LearnBooksIndexRoute
   '/learn/courses/': typeof LearnCoursesIndexRoute
   '/learn/tutorials/': typeof LearnTutorialsIndexRoute
@@ -285,6 +306,7 @@ export interface FileRoutesByTo {
   '/media/$file': typeof MediaFileRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/$category': typeof CategoryIndexRoute
   '/agents': typeof AgentsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/categories': typeof CategoriesIndexRoute
@@ -294,11 +316,13 @@ export interface FileRoutesByTo {
   '/learn': typeof LearnIndexRoute
   '/news': typeof NewsIndexRoute
   '/tools': typeof ToolsIndexRoute
+  '/$category/$sub/$tool': typeof CategorySubToolRoute
   '/api/admin/$': typeof ApiAdminSplatRoute
   '/learn/books/$slug': typeof LearnBooksSlugRoute
   '/learn/courses/$slug': typeof LearnCoursesSlugRoute
   '/learn/tutorials/$slug': typeof LearnTutorialsSlugRoute
   '/news/category/$category': typeof NewsCategoryCategoryRoute
+  '/$category/$sub': typeof CategorySubIndexRoute
   '/learn/books': typeof LearnBooksIndexRoute
   '/learn/courses': typeof LearnCoursesIndexRoute
   '/learn/tutorials': typeof LearnTutorialsIndexRoute
@@ -324,6 +348,7 @@ export interface FileRoutesById {
   '/media/$file': typeof MediaFileRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/$category/': typeof CategoryIndexRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/categories/': typeof CategoriesIndexRoute
@@ -333,11 +358,13 @@ export interface FileRoutesById {
   '/learn/': typeof LearnIndexRoute
   '/news/': typeof NewsIndexRoute
   '/tools/': typeof ToolsIndexRoute
+  '/$category/$sub/$tool': typeof CategorySubToolRoute
   '/api/admin/$': typeof ApiAdminSplatRoute
   '/learn/books/$slug': typeof LearnBooksSlugRoute
   '/learn/courses/$slug': typeof LearnCoursesSlugRoute
   '/learn/tutorials/$slug': typeof LearnTutorialsSlugRoute
   '/news/category/$category': typeof NewsCategoryCategoryRoute
+  '/$category/$sub/': typeof CategorySubIndexRoute
   '/learn/books/': typeof LearnBooksIndexRoute
   '/learn/courses/': typeof LearnCoursesIndexRoute
   '/learn/tutorials/': typeof LearnTutorialsIndexRoute
@@ -364,6 +391,7 @@ export interface FileRouteTypes {
     | '/media/$file'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/$category/'
     | '/agents/'
     | '/blog/'
     | '/categories/'
@@ -373,11 +401,13 @@ export interface FileRouteTypes {
     | '/learn/'
     | '/news/'
     | '/tools/'
+    | '/$category/$sub/$tool'
     | '/api/admin/$'
     | '/learn/books/$slug'
     | '/learn/courses/$slug'
     | '/learn/tutorials/$slug'
     | '/news/category/$category'
+    | '/$category/$sub/'
     | '/learn/books/'
     | '/learn/courses/'
     | '/learn/tutorials/'
@@ -402,6 +432,7 @@ export interface FileRouteTypes {
     | '/media/$file'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/$category'
     | '/agents'
     | '/blog'
     | '/categories'
@@ -411,11 +442,13 @@ export interface FileRouteTypes {
     | '/learn'
     | '/news'
     | '/tools'
+    | '/$category/$sub/$tool'
     | '/api/admin/$'
     | '/learn/books/$slug'
     | '/learn/courses/$slug'
     | '/learn/tutorials/$slug'
     | '/news/category/$category'
+    | '/$category/$sub'
     | '/learn/books'
     | '/learn/courses'
     | '/learn/tutorials'
@@ -440,6 +473,7 @@ export interface FileRouteTypes {
     | '/media/$file'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/$category/'
     | '/agents/'
     | '/blog/'
     | '/categories/'
@@ -449,11 +483,13 @@ export interface FileRouteTypes {
     | '/learn/'
     | '/news/'
     | '/tools/'
+    | '/$category/$sub/$tool'
     | '/api/admin/$'
     | '/learn/books/$slug'
     | '/learn/courses/$slug'
     | '/learn/tutorials/$slug'
     | '/news/category/$category'
+    | '/$category/$sub/'
     | '/learn/books/'
     | '/learn/courses/'
     | '/learn/tutorials/'
@@ -479,6 +515,7 @@ export interface RootRouteChildren {
   MediaFileRoute: typeof MediaFileRoute
   NewsSlugRoute: typeof NewsSlugRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
+  CategoryIndexRoute: typeof CategoryIndexRoute
   AgentsIndexRoute: typeof AgentsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
@@ -488,11 +525,13 @@ export interface RootRouteChildren {
   LearnIndexRoute: typeof LearnIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
+  CategorySubToolRoute: typeof CategorySubToolRoute
   ApiAdminSplatRoute: typeof ApiAdminSplatRoute
   LearnBooksSlugRoute: typeof LearnBooksSlugRoute
   LearnCoursesSlugRoute: typeof LearnCoursesSlugRoute
   LearnTutorialsSlugRoute: typeof LearnTutorialsSlugRoute
   NewsCategoryCategoryRoute: typeof NewsCategoryCategoryRoute
+  CategorySubIndexRoute: typeof CategorySubIndexRoute
   LearnBooksIndexRoute: typeof LearnBooksIndexRoute
   LearnCoursesIndexRoute: typeof LearnCoursesIndexRoute
   LearnTutorialsIndexRoute: typeof LearnTutorialsIndexRoute
@@ -554,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$category/': {
+      id: '/$category/'
+      path: '/$category'
+      fullPath: '/$category/'
+      preLoaderRoute: typeof CategoryIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/agents/': {
@@ -696,6 +742,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$category/$sub/': {
+      id: '/$category/$sub/'
+      path: '/$category/$sub'
+      fullPath: '/$category/$sub/'
+      preLoaderRoute: typeof CategorySubIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$category/$sub/$tool': {
+      id: '/$category/$sub/$tool'
+      path: '/$category/$sub/$tool'
+      fullPath: '/$category/$sub/$tool'
+      preLoaderRoute: typeof CategorySubToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/$': {
       id: '/api/admin/$'
       path: '/api/admin/$'
@@ -775,6 +835,7 @@ const rootRouteChildren: RootRouteChildren = {
   MediaFileRoute: MediaFileRoute,
   NewsSlugRoute: NewsSlugRoute,
   ToolsSlugRoute: ToolsSlugRoute,
+  CategoryIndexRoute: CategoryIndexRoute,
   AgentsIndexRoute: AgentsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
@@ -784,11 +845,13 @@ const rootRouteChildren: RootRouteChildren = {
   LearnIndexRoute: LearnIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
   ToolsIndexRoute: ToolsIndexRoute,
+  CategorySubToolRoute: CategorySubToolRoute,
   ApiAdminSplatRoute: ApiAdminSplatRoute,
   LearnBooksSlugRoute: LearnBooksSlugRoute,
   LearnCoursesSlugRoute: LearnCoursesSlugRoute,
   LearnTutorialsSlugRoute: LearnTutorialsSlugRoute,
   NewsCategoryCategoryRoute: NewsCategoryCategoryRoute,
+  CategorySubIndexRoute: CategorySubIndexRoute,
   LearnBooksIndexRoute: LearnBooksIndexRoute,
   LearnCoursesIndexRoute: LearnCoursesIndexRoute,
   LearnTutorialsIndexRoute: LearnTutorialsIndexRoute,

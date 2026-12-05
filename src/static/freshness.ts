@@ -27,6 +27,7 @@
 // that publishes and by admin changes, so a news run every few hours does not make the other content pages re-render.
 // A news URL with a query string (search, page) is always rendered by the app: the static file holds only the default view.
 import type { D1DatabaseLike } from "@/lib/db/types";
+import { RESERVED_SEGMENTS } from "@/lib/urls";
 
 export type BuildInfo = {
   buildId: string;
@@ -70,7 +71,11 @@ export const CONTENT_PATHS = ["learn", "gadgets", "agents", "guest-articles", "b
 export type ContentPath = (typeof CONTENT_PATHS)[number];
 export type PageKind =
   | { kind: "tool"; slug: string; path: string }
-  | { kind: "category"; slug: string; path: string }
+  /** A category page, or (`sub` = its URL segment) one of its subcategory pages: both follow the category's state. */
+  | { kind: "category"; slug: string; path: string; sub?: string }
+  /** Old URLs (docs/url-architecture.md): answered with one 301 to the canonical page, or 404. */
+  | { kind: "legacy-tool"; slug: string }
+  | { kind: "legacy-category"; slug: string }
   | { kind: "content"; section: ContentPath; slug: string | null; path: string }
   | { kind: "news"; path: string }
   | { kind: "page"; path: string }
@@ -78,8 +83,10 @@ export type PageKind =
 export type Decision = "static" | "dynamic" | "not-found";
 
 const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
-const TOOL = new RegExp(`^/tools/(${SLUG})/?$`);
-const CATEGORY = new RegExp(`^/categories/(${SLUG})/?$`);
+const LEGACY_TOOL = new RegExp(`^/tools/(${SLUG})/?$`);
+const LEGACY_CATEGORY = new RegExp(`^/categories/(${SLUG})/?$`);
+/** /<category>, /<category>/<subcategory>, /<category>/<subcategory>/<tool> (src/lib/urls.ts). */
+const CATALOG = new RegExp(`^/(${SLUG})(?:/(${SLUG})(?:/(${SLUG}))?)?/?$`);
 const CONTENT = new RegExp(`^/(gadgets|agents|guest-articles|blog)(?:/(${SLUG}))?/?$`);
 // The Learning Hub: /learn, /learn/<courses|books|tutorials> and their entries.
 const LEARN = new RegExp(`^/learn(?:/(courses|books|tutorials)(?:/(${SLUG}))?)?/?$`);
@@ -102,10 +109,10 @@ const PAGES = new Set<string>(STATIC_PAGES);
 
 /** Which public page a path is, normalising a trailing slash. Anything else goes straight to the app. */
 export function classify(pathname: string): PageKind {
-  const t = TOOL.exec(pathname);
-  if (t) return { kind: "tool", slug: t[1]!, path: `/tools/${t[1]}` };
-  const c = CATEGORY.exec(pathname);
-  if (c) return { kind: "category", slug: c[1]!, path: `/categories/${c[1]}` };
+  const t = LEGACY_TOOL.exec(pathname);
+  if (t) return { kind: "legacy-tool", slug: t[1]! };
+  const c = LEGACY_CATEGORY.exec(pathname);
+  if (c) return { kind: "legacy-category", slug: c[1]! };
   const l = LEARN.exec(pathname);
   if (l) {
     const path = ["/learn", l[1], l[2]].filter(Boolean).join("/");
@@ -124,10 +131,23 @@ export function classify(pathname: string): PageKind {
     return { kind: "content", section, slug, path: slug ? `/${section}/${slug}` : `/${section}` };
   }
   const p = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return PAGES.has(p) ? { kind: "page", path: p } : { kind: "pass" };
+  if (PAGES.has(p)) return { kind: "page", path: p };
+  // Catalogue pages last: their first segment is any category slug, never one of the fixed sections above.
+  const g = CATALOG.exec(pathname);
+  if (g && !RESERVED_SEGMENTS.has(g[1]!)) {
+    const path = ["", g[1], g[2], g[3]].filter((x) => x !== undefined).join("/");
+    if (g[3]) return { kind: "tool", slug: g[3], path };
+    return g[2]
+      ? { kind: "category", slug: g[1]!, sub: g[2], path }
+      : { kind: "category", slug: g[1]!, path };
+  }
+  return { kind: "pass" };
 }
 
-export function decide(page: Exclude<PageKind, { kind: "pass" }>, f: Freshness): Decision {
+export function decide(
+  page: Exclude<PageKind, { kind: "pass" | "legacy-tool" | "legacy-category" }>,
+  f: Freshness,
+): Decision {
   if (page.kind === "news") return f.newsUnchanged === true ? "static" : "dynamic";
   // A content page may also link to a tool or category that is hidden now (a blog post linking a tool): render it fresh.
   if (page.kind === "content")

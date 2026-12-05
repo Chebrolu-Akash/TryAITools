@@ -15,9 +15,10 @@ export type PublicTool = {
   categorySlug: string;
   subcategory: string;
   /** Recorded pricing model; absent when not recorded (never guessed). See src/lib/pricing.ts. */
-  pricing?: PricingModel;
-  /** Functional tags from the fixed vocabulary (src/lib/tags.ts); absent when none are recorded. */
+  pricing?: PricingModel; /** Functional tags from the fixed vocabulary (src/lib/tags.ts); absent when none are recorded. */
   tags?: string[];
+  /** Set only on a listing in a secondary category (tool_categories): the primary placement its URL follows. */
+  home?: { categorySlug: string; subcategory: string };
 };
 export type PublicCategory = { name: string; slug: string; subcategories: string[] };
 
@@ -74,6 +75,7 @@ export const toPublic = (t: CatalogTool): PublicTool => ({
   subcategory: t.subcategory,
   ...(t.pricing ? { pricing: t.pricing } : {}),
   ...(t.tags?.length ? { tags: t.tags } : {}),
+  ...(t.home ? { home: t.home } : {}),
 });
 
 /** Rows with a placeholder name or no real website (e.g. "Tool Name" / https://Website) are never suggested. */

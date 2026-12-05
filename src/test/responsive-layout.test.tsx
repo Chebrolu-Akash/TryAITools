@@ -544,7 +544,7 @@ describe("site header and footer", () => {
 
   it("footer links are 44px tap targets below lg", () => {
     const links = [...render(<Footer />).container.querySelectorAll("footer nav a")];
-    expect(links.some((a) => a.getAttribute("href") === "/categories/writing")).toBe(true);
+    expect(links.some((a) => a.getAttribute("href") === "/writing")).toBe(true);
     for (const a of links)
       expect(hasAll(a, "inline-flex min-h-11 items-center lg:min-h-8")).toBe(true);
   });

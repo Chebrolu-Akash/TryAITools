@@ -50,25 +50,25 @@ describe("sitemap lastmod", () => {
 
   it("without recorded imports a tool keeps its creation date (the old behaviour)", async () => {
     const e = await sitemapFromDb(db);
-    expect(lastmod(e, "/tools/alpha")).toBe(CREATED);
-    expect(lastmod(e, "/categories/writing")).toBe(CREATED);
+    expect(lastmod(e, "/writing/other/alpha")).toBe(CREATED);
+    expect(lastmod(e, "/writing")).toBe(CREATED);
   });
 
   it("a recorded import sets lastmod to the import's own timestamp, only for the tools it changed", async () => {
     const e = await sitemapFromDb(db, IMPORTS);
-    expect(lastmod(e, "/tools/alpha")).toBe(IMPORT_1);
-    expect(lastmod(e, "/tools/beta")).toBe(IMPORT_2); // the newest import that changed it
-    expect(lastmod(e, "/tools/gamma")).toBe(IMPORT_1);
-    expect(lastmod(e, "/tools/late")).toBe("2026-11-05T00:00:00.000Z"); // unaffected, created afterwards
+    expect(lastmod(e, "/writing/other/alpha")).toBe(IMPORT_1);
+    expect(lastmod(e, "/writing/other/beta")).toBe(IMPORT_2); // the newest import that changed it
+    expect(lastmod(e, "/video/other/gamma")).toBe(IMPORT_1);
+    expect(lastmod(e, "/video/other/late")).toBe("2026-11-05T00:00:00.000Z"); // unaffected, created afterwards
     // category pages show the tools' pricing badges and tags, so they follow the newest change among their tools
-    expect(lastmod(e, "/categories/writing")).toBe(IMPORT_2);
-    expect(lastmod(e, "/categories/video")).toBe("2026-11-05T00:00:00.000Z");
+    expect(lastmod(e, "/writing")).toBe(IMPORT_2);
+    expect(lastmod(e, "/video")).toBe("2026-11-05T00:00:00.000Z");
     expect(lastmod(e, "/")).toBe("2026-11-05T00:00:00.000Z");
   });
 
   it("an import never applies to a tool created after it ran, and never moves dates forward past the evidence", async () => {
     const e = await sitemapFromDb(db, [{ at: IMPORT_1, slugs: ["late"] }]);
-    expect(lastmod(e, "/tools/late")).toBe("2026-11-05T00:00:00.000Z");
+    expect(lastmod(e, "/video/other/late")).toBe("2026-11-05T00:00:00.000Z");
     for (const x of e) if (x.lastmod) expect(x.lastmod <= "2026-11-05T00:00:00.000Z").toBe(true);
   });
 
@@ -94,13 +94,13 @@ describe("sitemap lastmod", () => {
     );
     event(db, "tool.publish", "gamma", "2026-11-08T00:00:00.000Z");
     const e = await sitemapFromDb(db, IMPORTS);
-    expect(lastmod(e, "/tools/alpha")).toBe("2026-11-02T00:00:00.000Z");
-    expect(lastmod(e, "/tools/beta")).toBe("2026-11-03T00:00:00.000Z");
-    expect(lastmod(e, "/tools/gamma")).toBe("2026-11-04T00:00:00.000Z");
+    expect(lastmod(e, "/writing/other/alpha")).toBe("2026-11-02T00:00:00.000Z");
+    expect(lastmod(e, "/writing/other/beta")).toBe("2026-11-03T00:00:00.000Z");
+    expect(lastmod(e, "/video/other/gamma")).toBe("2026-11-04T00:00:00.000Z");
     // indexing/publish change what the category page lists (top picks, the list): they move it; the URL check and
     // the stored draft do not
-    expect(lastmod(e, "/categories/writing")).toBe("2026-11-08T00:00:00.000Z");
-    expect(lastmod(e, "/categories/video")).toBe("2026-11-08T00:00:00.000Z");
+    expect(lastmod(e, "/writing")).toBe("2026-11-08T00:00:00.000Z");
+    expect(lastmod(e, "/video")).toBe("2026-11-08T00:00:00.000Z");
   });
 
   it("invisible events move nothing: a category whose tools only had drafts and URL checks keeps its date", async () => {
@@ -113,8 +113,8 @@ describe("sitemap lastmod", () => {
       "needs manual review: page returns 404",
     );
     const e = await sitemapFromDb(db, IMPORTS);
-    expect(lastmod(e, "/categories/writing")).toBe(IMPORT_2);
-    expect(lastmod(e, "/tools/alpha")).toBe(IMPORT_1);
+    expect(lastmod(e, "/writing")).toBe(IMPORT_2);
+    expect(lastmod(e, "/writing/other/alpha")).toBe(IMPORT_1);
   });
 
   it("scripted category moves and new official URLs count; the batch-level import row does not name a tool", () => {
@@ -156,7 +156,7 @@ describe("sitemap lastmod", () => {
       const at = `2026-11-1${i}T00:00:00.000Z`;
       event(db, action, slug, at, summary);
       const e = await sitemapFromDb(db);
-      expect([action, summary, lastmod(e, "/tools/alpha") === at]).toEqual([
+      expect([action, summary, lastmod(e, "/writing/other/alpha") === at]).toEqual([
         action,
         summary,
         isContentEvent(action, slug, summary),
@@ -170,13 +170,13 @@ describe("sitemap lastmod", () => {
     event(db, "tool.review_draft", "alpha", "2026-11-09T00:00:00.000Z", "Generated review draft");
     event(db, "tool.cleanup", "gamma", "2026-11-08T00:00:00.000Z", "url status ok");
     let now = await sitemapSince(db, base);
-    expect(lastmod(now, "/tools/alpha")).toBe(IMPORT_1);
-    expect(lastmod(now, "/categories/writing")).toBe(IMPORT_2);
-    expect(lastmod(now, "/categories/video")).toBe("2026-11-05T00:00:00.000Z");
+    expect(lastmod(now, "/writing/other/alpha")).toBe(IMPORT_1);
+    expect(lastmod(now, "/writing")).toBe(IMPORT_2);
+    expect(lastmod(now, "/video")).toBe("2026-11-05T00:00:00.000Z");
     event(db, "tool.review_approve", "alpha", "2026-11-10T00:00:00.000Z");
     now = await sitemapSince(db, base);
-    expect(lastmod(now, "/tools/alpha")).toBe("2026-11-10T00:00:00.000Z");
-    expect(lastmod(now, "/categories/writing")).toBe("2026-11-10T00:00:00.000Z");
+    expect(lastmod(now, "/writing/other/alpha")).toBe("2026-11-10T00:00:00.000Z");
+    expect(lastmod(now, "/writing")).toBe("2026-11-10T00:00:00.000Z");
     expect(lastmod(now, "/")).toBe("2026-11-10T00:00:00.000Z");
   });
 });

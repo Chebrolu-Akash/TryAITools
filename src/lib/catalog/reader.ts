@@ -22,6 +22,10 @@ export type PublicReader = {
   toolsPage(query: ToolsQuery): Promise<ToolsPageData>;
   categoryPage(slug: string): Promise<CategoryPageData | null>;
   toolPage(slug: string): Promise<ToolPageData | { redirect: string } | null>;
+  /** Canonical path of a public tool by current or retired slug (old /tools/<slug> URLs), or null. */
+  toolPlace(slug: string): Promise<string | null>;
+  /** New path of an old /categories/<slug>[?sub=<name>] URL, or null. */
+  categoryPlace(slug: string, sub?: string): Promise<string | null>;
   sitemap(): Promise<SitemapData>;
 };
 

@@ -59,7 +59,7 @@ export function goodArticle(): Article {
     sections: [
       {
         heading: "Choosing AI writing assistants for small teams",
-        body: `${p.paragraphs(3)}\n\nStart with [Jasper](/tools/jasper) and the [writing category](/categories/writing).`,
+        body: `${p.paragraphs(3)}\n\nStart with [Jasper](/writing/other/jasper) and the [writing category](/writing).`,
         subsections: [],
       },
       {
@@ -69,7 +69,7 @@ export function goodArticle(): Article {
       },
       {
         heading: "Brand voice and long drafts",
-        body: `Writer supports long form blog drafts and brand voice settings, its site says.\n\n${p.paragraphs(3)}\n\nCompare [Copy AI](/tools/copy-ai) with [Writer](/tools/writer).`,
+        body: `Writer supports long form blog drafts and brand voice settings, its site says.\n\n${p.paragraphs(3)}\n\nCompare [Copy AI](/writing/other/copy-ai) with [Writer](/writing/other/writer).`,
         subsections: [{ heading: "Setting a house style", body: p.paragraphs(2) }],
       },
       { heading: "A simple way to decide", body: p.paragraphs(4), subsections: [] },

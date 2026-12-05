@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createD1Reader } from "@/lib/catalog/d1-reader";
 import { resetVersionedCache } from "@/lib/catalog/versioned-cache";
 import type { CategoryPageData } from "@/lib/catalog/views";
-import { Route as CategoryRoute } from "@/routes/categories.$slug";
+import { Route as CategoryRoute } from "@/routes/$category.index";
 import { sitemapFromDb, sitemapSince } from "@/static/sitemap";
 import { createTestDb, type TestDb } from "./helpers/sqlite-d1";
 
@@ -32,7 +32,7 @@ type Head = { meta: Tag[]; links: Tag[] };
 const head = (loaderData: Partial<CategoryPageData> | undefined, slug: string) =>
   (CategoryRoute.options.head as (ctx: unknown) => Head)({
     loaderData,
-    params: { slug },
+    params: { category: slug },
   });
 const robots = (h: Head) => h.meta.filter((m) => m["name"] === "robots");
 
@@ -64,18 +64,14 @@ describe("category indexing", () => {
       "thin",
     );
     expect(robots(off)).toEqual([{ name: "robots", content: "noindex, follow" }]);
-    expect(off.links).toEqual([
-      { rel: "canonical", href: "https://tryaitools.io/categories/thin" },
-    ]);
+    expect(off.links).toEqual([{ rel: "canonical", href: "https://tryaitools.io/thin" }]);
 
     const on = head(
       { indexable: true, category: { name: "Writing", slug: "writing", subcategories: [] } },
       "writing",
     );
     expect(robots(on)).toEqual([]);
-    expect(on.links).toEqual([
-      { rel: "canonical", href: "https://tryaitools.io/categories/writing" },
-    ]);
+    expect(on.links).toEqual([{ rel: "canonical", href: "https://tryaitools.io/writing" }]);
 
     const missing = head(undefined, "nope"); // not found: noindex and no canonical, as before
     expect(robots(missing)).toEqual([{ name: "robots", content: "noindex, follow" }]);
@@ -84,33 +80,34 @@ describe("category indexing", () => {
 
   it("the pre-built sitemap leaves out a noindex category but keeps its indexable tools", async () => {
     const entries = paths(await sitemapFromDb(db));
-    expect(entries).toContain("/categories/writing");
-    expect(entries).not.toContain("/categories/thin");
-    expect(entries).toContain("/tools/thin-ai");
-    expect(entries).toContain("/tools/writer-ai");
+    expect(entries).toContain("/writing");
+    expect(entries).not.toContain("/thin");
+    expect(entries).toContain("/thin/other/thin-ai");
+    expect(entries).toContain("/writing/other/writer-ai");
   });
 
   it("the dynamic sitemap leaves it out too", async () => {
     const s = await createD1Reader(db).sitemap();
     expect(s.categorySlugs).toEqual(["writing"]);
-    expect(s.toolSlugs.sort()).toEqual(["thin-ai", "writer-ai"]);
+    expect(s.toolPaths.sort()).toEqual(["/thin/other/thin-ai", "/writing/other/writer-ai"]);
+    expect(s.subcategoryPaths).toEqual([]); // one tool: below the indexable minimum
   });
 
   it("between builds: a category switched to noindex is dropped, and comes back when indexed again", async () => {
     db.raw.exec(`UPDATE categories SET indexing = 'index' WHERE id = 'c2'`);
     const base = { snapshotAt: SNAPSHOT, entries: await sitemapFromDb(db) };
-    expect(paths(base.entries)).toContain("/categories/thin");
+    expect(paths(base.entries)).toContain("/thin");
 
     db.raw.exec(
       `UPDATE categories SET indexing = 'noindex', updated_at = '${LATER}' WHERE id = 'c2'`,
     );
     let now = paths(await sitemapSince(db, base));
-    expect(now).not.toContain("/categories/thin");
-    expect(now).toContain("/categories/writing");
-    expect(now).toContain("/tools/thin-ai"); // the tool's own decision is unchanged
+    expect(now).not.toContain("/thin");
+    expect(now).toContain("/writing");
+    expect(now).toContain("/thin/other/thin-ai"); // the tool's own decision is unchanged
 
     db.raw.exec(`UPDATE categories SET indexing = 'index' WHERE id = 'c2'`);
     now = paths(await sitemapSince(db, base));
-    expect(now).toContain("/categories/thin");
+    expect(now).toContain("/thin");
   });
 });

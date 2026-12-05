@@ -22,6 +22,13 @@ import { randomUUID } from "node:crypto";
 import { SEARCH_INDEX_PATH, searchIndexFromDb } from "../../src/static/search.ts";
 import { SITEMAP_DATA_PATH, sitemapFiles, sitemapFromDb } from "../../src/static/sitemap.ts";
 import {
+  categoryPath,
+  RESERVED_SEGMENTS,
+  subcategoryCollisions,
+  subcategoryPath,
+  toolPath,
+} from "../../src/lib/urls.ts";
+import {
   LIVE_OFFERS_SQL,
   noOffersTable,
   offerChangeTimes,
@@ -107,17 +114,66 @@ const snapshotAt = String(
          UNION ALL SELECT max(at) FROM audit_events UNION ALL SELECT max(updated_at) FROM meta)`)
     ?.at ?? "",
 );
-const publicTools = new Set(
-  raw
-    .prepare(`SELECT t.slug FROM tools t WHERE ${PUBLIC}`)
-    .all()
-    .map((r) => r.slug),
+// Catalogue URLs (docs/url-architecture.md): every public tool at /<category>/<subcategory>/<tool> (its primary
+// placement), every public category at /<category>, every subcategory with public tools (shared listings included) at
+// /<category>/<subcategory>.
+const toolRows = raw
+  .prepare(
+    `SELECT t.slug, c.slug AS category, COALESCE(t.subcategory, '') AS sub
+       FROM tools t JOIN categories c ON c.id = t.category_id WHERE ${PUBLIC} ORDER BY t.sort_order, t.id`,
+  )
+  .all();
+const publicTools = new Set(toolRows.map((r) => r.slug));
+/** tool slug -> canonical path */
+const toolPaths = new Map(
+  toolRows.map((r) => [
+    r.slug,
+    toolPath({ slug: r.slug, categorySlug: r.category, subcategory: r.sub }),
+  ]),
 );
-const publicCategories = raw
-  .prepare("SELECT slug FROM categories WHERE status = 'published' ORDER BY sort_order, name")
-  .all()
-  .map((r) => r.slug);
+const categoryRows = raw
+  .prepare(
+    "SELECT slug, subcategories FROM categories WHERE status = 'published' ORDER BY sort_order, name",
+  )
+  .all();
+const publicCategories = categoryRows.map((r) => r.slug);
 if (publicTools.size === 0) fail("the snapshot has no public tools");
+for (const c of publicCategories)
+  if (RESERVED_SEGMENTS.has(c)) fail(`category slug "${c}" is a reserved first path segment`);
+// category slug -> subcategory name -> path (only subcategories that list public tools have a page)
+const subPages = new Map(publicCategories.map((c) => [c, new Map()]));
+const addSub = (category, sub) => subPages.get(category)?.set(sub, subcategoryPath(category, sub));
+for (const r of toolRows) addSub(r.category, r.sub);
+try {
+  for (const m of raw
+    .prepare(
+      `SELECT c.slug AS category, COALESCE(m.subcategory, '') AS sub FROM tool_categories m
+         JOIN tools t ON t.id = m.tool_id JOIN categories c ON c.id = m.category_id
+        WHERE ${PUBLIC} AND c.status = 'published'`,
+    )
+    .all())
+    addSub(m.category, m.sub);
+} catch {
+  // no tool_categories table (before migration 0010): no shared listings
+}
+for (const r of categoryRows) {
+  let listed = [];
+  try {
+    listed = JSON.parse(r.subcategories);
+  } catch {
+    listed = [];
+  }
+  for (const pair of subcategoryCollisions([
+    ...new Set([...listed, ...subPages.get(r.slug).keys()]),
+  ]))
+    fail(`category ${r.slug}: subcategories ${pair.join(" / ")} would share one URL`);
+}
+const subcategoryPaths = [...subPages.values()].flatMap((m) => [...m.values()]);
+const pathOwner = new Map();
+for (const [slug, p] of toolPaths) {
+  if (pathOwner.has(p)) fail(`tools ${pathOwner.get(p)} and ${slug} would share ${p}`);
+  pathOwner.set(p, slug);
+}
 // Content sections: every published entry gets a page. A database without the tables (before migration 0004) has none.
 const contentVersion = String(
   one("SELECT value FROM meta WHERE key = 'content_version'")?.value ?? "",
@@ -207,12 +263,23 @@ const render = async (path) => {
 // ------------------------------------------------------------------ render + validate
 const paths = [
   ...STATIC_PAGES,
-  ...publicCategories.map((s) => `/categories/${s}`),
-  ...[...publicTools].map((s) => `/tools/${s}`),
+  ...publicCategories.map(categoryPath),
+  ...subcategoryPaths,
+  ...toolPaths.values(),
   ...contentPaths,
 ];
 const fileFor = (path) => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
-const LINK = /href="\/(tools|categories)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:[?#"])/g;
+// Every internal link of a page, to build the reverse index (which pages show a tool or category) and to check that a
+// catalogue link goes straight to a public page (never an old /tools/ or /categories/ URL that only redirects).
+const LINK = new RegExp('href="(/[^"?#]*)[?#"]', "g");
+const LEGACY_LINK = new RegExp("^/(tools|categories)/[^/]+$");
+/** path -> ["t", tool slug] | ["c", category slug] for every catalogue page of this build */
+const catalogue = new Map([
+  ...[...toolPaths].map(([slug, p]) => [p, ["t", slug]]),
+  ...publicCategories.map((c) => [categoryPath(c), ["c", c]]),
+  ...[...subPages].flatMap(([c, m]) => [...m.values()].map((p) => [p, ["c", c]])),
+]);
+const categorySet = new Set(publicCategories);
 const refs = { t: new Map(), c: new Map() };
 const problems = [];
 const noindexPages = new Set();
@@ -250,12 +317,18 @@ async function one_(path) {
   }
   if (/<meta name="robots" content="[^"]*noindex/.test(r.body)) noindexPages.add(path);
   for (const m of r.body.matchAll(LINK)) {
-    const kind = m[1] === "tools" ? "t" : "c";
-    const slug = m[2];
-    if (kind === "t" && !publicTools.has(slug))
-      problems.push(`${path}: links to non-public tool ${slug}`);
-    if (kind === "c" && !publicCategories.includes(slug))
-      problems.push(`${path}: links to non-public category ${slug}`);
+    const href = m[1];
+    if (LEGACY_LINK.test(href)) {
+      problems.push(`${path}: links to the old URL ${href} (link the canonical page instead)`);
+      continue;
+    }
+    const hit = catalogue.get(href);
+    if (!hit) {
+      if (categorySet.has(href.split("/")[1]))
+        problems.push(`${path}: links to ${href}, which is not a public page of this build`);
+      continue;
+    }
+    const [kind, slug] = hit;
     const set = refs[kind].get(slug) ?? new Set();
     set.add(path);
     refs[kind].set(slug, set);
@@ -358,7 +431,20 @@ writeFileSync(
   JSON.stringify({ snapshotAt, entries: sitemapEntries }),
 );
 writeFileSync(join(staging, SEARCH_INDEX_PATH), JSON.stringify(searchIndex));
-writeFileSync(join(staging, "_static/redirects.json"), JSON.stringify(redirects));
+// Canonical URLs for the gate's one-hop 301s (old /tools/ and /categories/ URLs, retired slugs, wrong placement).
+const buildPaths = {
+  tools: {
+    ...Object.fromEntries(Object.entries(redirects).map(([from, to]) => [from, toolPaths.get(to)])),
+    ...Object.fromEntries(toolPaths),
+  },
+  categories: Object.fromEntries(
+    publicCategories.map((c) => [
+      c,
+      { path: categoryPath(c), subs: Object.fromEntries(subPages.get(c)) },
+    ]),
+  ),
+};
+writeFileSync(join(staging, "_static/paths.json"), JSON.stringify(buildPaths));
 const files = [...paths.map(fileFor), "404.html", ...[...sitemapOut.keys()].map((p) => p.slice(1))];
 // Offers (migration 0020): when a published offer starts after this build, the gate renders the tool pages it targets
 // fresh from that moment (offerChangeTimes). The pages were rendered with only the offers live then; an offer that expires
@@ -423,6 +509,7 @@ console.log(
     pages: files.length,
     tools: publicTools.size,
     categories: publicCategories.length,
+    subcategories: subcategoryPaths.length,
     contentPages: contentPaths.length,
     htmlMB: Math.round((bytes / 1048576) * 10) / 10,
     refs: { tools: refs.t.size, categories: refs.c.size },

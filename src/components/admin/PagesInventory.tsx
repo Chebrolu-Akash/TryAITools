@@ -152,12 +152,6 @@ const indexPill = (r: Row) =>
       : r.indexing === "canonical"
         ? pill("canonical elsewhere", "muted")
         : pill("n/a", "muted");
-/** The public URL to open (subcategory names are query values). */
-const href = (path: string) => {
-  const i = path.indexOf("?sub=");
-  return i < 0 ? path : `${path.slice(0, i)}?sub=${encodeURIComponent(path.slice(i + 5))}`;
-};
-
 export function PagesList({ nav }: { nav: Nav }) {
   const ls = useListState();
   const [q, setQ, clearQ] = useSearchText();
@@ -467,7 +461,7 @@ function PageRow({
           {r.http === 200 && (
             <a
               className={`${btnGhost} ml-1`}
-              href={href(r.path)}
+              href={r.path}
               target="_blank"
               rel="noreferrer"
               aria-label={`View ${r.title} on the site`}

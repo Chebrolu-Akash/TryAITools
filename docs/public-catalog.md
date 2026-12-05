@@ -13,13 +13,14 @@ public route loader -> server function (src/lib/catalog/api.ts) -> getCatalog() 
 ```
 * **Public = ** `tools.status = 'published' AND tools.needs_review = 0 AND categories.status = 'published'`. Drafts, review,
   archived and flagged tools, and every tool in a draft/archived category, are never read by the public code.
-* **Pages** `/`, `/tools`, `/categories`, `/categories/<slug>`, `/tools/<slug>`, `/about`, the footer and `/sitemap.xml` all read the
+* **Pages** `/`, `/tools`, `/categories`, `/<category>`, `/<category>/<subcategory>`, `/<category>/<subcategory>/<tool>`
+  ([url-architecture.md](url-architecture.md)), `/about`, the footer and `/sitemap.xml` all read the
   live catalogue. Browsers no longer download `tools.json` (it was in the shared JS bundle on every page).
 * **Same URLs and SEO.** `src/lib/catalog/model.ts` ports the old slug, indexing, alternatives and related-tools rules. The import
   wrote the same slugs to D1. Tests prove identical output for every tool (`src/test/catalog.test.ts`).
 * **Content.** The page copy is the old curated/category template, overridden by any tagline, overview, best-for, features, pros,
   limitations, steps, tips, SEO title or meta description stored in D1 (edited in Admin).
-* **Old slugs.** If `tool_redirects` has a row for a retired slug, `/tools/<old>` 301s to the current public slug.
+* **Old slugs.** If `tool_redirects` has a row for a retired slug, `/tools/<old>` 301s straight to the tool's current canonical path (one hop).
 
 ## Freshness and caching
 * Every admin tool/category write also upserts `meta.catalog_version`. Each request reads that one row; the in-memory
@@ -72,7 +73,7 @@ if a remote command fails for that reason, stop. The fix is installing Node.js, 
 - Without login: `/api/admin/stats` -> 401 or Access redirect; with a forged `Cf-Access-Authenticated-User-Email` -> still 401.
 - Signed in as you: `/admin` loads; counts match `verify`; a non-owner -> 403.
 - Public: `/` and `/tools` show 2,225 tools (fresh import); `/api/db-check` -> `bound: true`, `environment: "preview"`.
-- Publishing: create + publish a tool in Admin -> reload `/tools`, its category, `/tools/<slug>`: visible. Unpublish -> 404 and gone.
+- Publishing: create + publish a tool in Admin -> reload `/tools`, its category, its tool page: visible. Unpublish -> 404 and gone.
   Archive -> gone. Set its category to draft -> category page 404 and its tools hidden. Restore everything afterwards.
 - Search: `/tools?q=<name>` finds the new tool; category filter buttons work.
 - SEO: re-run the local crawl against the preview URL (every original slug: 200 + same canonical + same index/noindex; the 9

@@ -22,7 +22,8 @@ equals the build and rendered fresh after any content change. The gate is `src/s
 | Request | Result | D1 rows read (measured locally, see below) |
 |---|---|---|
 | `/assets/*`, images, `robots.txt` | static asset, **the Worker is not run** (no request counted) | 0 |
-| public page (`/`, `/tools`, `/categories`, `/tools/x`, `/categories/x`, `/about`, legal pages) | static HTML if still accurate (below) | 1 |
+| public page (`/`, `/tools`, `/categories`, `/<category>`, `/<category>/<sub>`, `/<category>/<sub>/<tool>`, `/about`, legal pages) | static HTML if still accurate (below) | 1 |
+| old URL (`/tools/x`, `/categories/x[?sub=]`), a tool under the wrong category/subcategory | one 301 from `/_static/paths.json` while the catalogue equals the build, else the app; unknown → static 404 | 1 |
 | `GET /api/search?q=&category=&page=` | gate searches the build's index in memory (`src/static/search.ts`) | 1 |
 | `GET /sitemap.xml` (`/sitemaps/<n>.xml` once it is an index) | the build's sitemap, kept current by the gate (`src/static/sitemap.ts`) | 1 |
 | `/_static/*`, `*.html`, any unknown path, non-GET to a non-app path | static 404 page, no React | 0 |

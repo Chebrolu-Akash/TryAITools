@@ -276,7 +276,7 @@ describe("D1 reader", () => {
     ]);
     for (const s of [...hidden, ...videoSlugs])
       expect(everything.includes(`"slug":"${s}"`), s).toBe(false);
-    const sitemapSlugs = (await reader.sitemap()).toolSlugs;
+    const sitemapSlugs = (await reader.sitemap()).toolPaths.map((p) => p.split("/").pop());
     const stillPublic = new Set([...hidden, ...videoSlugs]);
     expect(sitemapSlugs).toEqual(
       expected()
@@ -329,7 +329,8 @@ describe("D1 reader", () => {
     const budgets: [string, () => Promise<unknown>, number][] = [
       ["summary", () => reader.summary(), 200],
       ["browse (home, /categories)", () => reader.browse(), LIST],
-      ["sitemap", () => reader.sitemap(), 100],
+      // subcategory counts come from the shared, version-cached light scan the listings use
+      ["sitemap", () => reader.sitemap(), LIST + 100],
       ["/tools page 1", () => reader.toolsPage(normalizeToolsQuery({})), LIST],
       ["/tools page 30", () => reader.toolsPage(normalizeToolsQuery({ page: 30 })), LIST],
       ["/tools search", () => reader.toolsPage(normalizeToolsQuery({ q: "ai" })), 250],
@@ -509,7 +510,13 @@ describe("D1 reader", () => {
     db.raw.exec(
       "INSERT INTO tool_redirects (old_slug, tool_id) SELECT 'old-chatgpt', id FROM tools WHERE slug = 'chatgpt'",
     );
-    expect(await reader.toolPage("old-chatgpt")).toEqual({ redirect: "chatgpt" });
+    // straight to the current canonical path, one hop
+    expect(await reader.toolPage("old-chatgpt")).toEqual({
+      redirect: await reader.toolPlace("chatgpt"),
+    });
+    expect(await reader.toolPlace("old-chatgpt")).toMatch(
+      /^\/[a-z0-9-]+\/writing-assistants\/chatgpt$/,
+    );
     db.raw.exec("UPDATE tools SET status = 'archived' WHERE slug = 'chatgpt'");
     expect(await reader.toolPage("old-chatgpt")).toBeNull();
   });

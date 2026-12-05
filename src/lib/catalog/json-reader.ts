@@ -5,9 +5,11 @@ import { buildCatalog, type Catalog, type PublicCategory, type SourceTool } from
 import {
   browseOf,
   categoryPageOf,
+  categoryPlaceOf,
   sitemapOf,
   summaryOf,
   toolPageOf,
+  toolPlaceOf,
   toolsPageOf,
   type ToolsQuery,
 } from "./views";
@@ -36,6 +38,9 @@ export function createJsonReader() {
       const tool = c.bySlug.get(slug);
       return tool ? toolPageOf(c, tool, null) : null;
     },
+    toolPlace: async (slug: string) => toolPlaceOf(await jsonCatalog(), slug),
+    categoryPlace: async (slug: string, sub?: string) =>
+      categoryPlaceOf(await jsonCatalog(), slug, sub),
     sitemap: async () => sitemapOf(await jsonCatalog()),
   };
 }

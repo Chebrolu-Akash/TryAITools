@@ -62,7 +62,7 @@ function seed(db: TestDb) {
               ? "category not public"
               : null;
     if (reason) reasons[reason] = (reasons[reason] ?? 0) + 1;
-    else eligible.push(`/tools/${slug}`);
+    else eligible.push(`/${cat === "c1" ? "writing" : "images"}/other/${slug}`);
     values.push(
       `('t${i}', '${slug}', 'Tool ${i}', 'https://example.com/${i}', '${cat}', '${status}', '${indexing}', ${review}, ${i})`,
     );
@@ -85,7 +85,7 @@ describe("sitemap coverage", () => {
   });
 
   it("lists every eligible tool, and nothing else, with no limit or pagination cutting it short", () => {
-    const tools = entries.filter((e) => e.path.startsWith("/tools/")).map((e) => e.path);
+    const tools = entries.filter((e) => e.tool).map((e) => e.path);
     expect(expected.eligible.length).toBe(1500); // 5 of every 10
     expect(new Set(tools)).toEqual(new Set(expected.eligible));
     expect(tools.length).toBe(expected.eligible.length);
@@ -102,10 +102,20 @@ describe("sitemap coverage", () => {
     const paths = entries.map((e) => e.path);
     expect(new Set(paths).size).toBe(paths.length);
     for (const p of FIXED_PAGES) expect(paths).toContain(p.path);
-    expect(paths.filter((p) => p.startsWith("/categories/")).sort()).toEqual([
-      "/categories/images",
-      "/categories/writing",
-    ]);
+    const catalogue = entries.filter((e) => e.category);
+    expect(
+      catalogue
+        .filter((e) => e.sub === undefined)
+        .map((e) => e.path)
+        .sort(),
+    ).toEqual(["/images", "/writing"]);
+    // subcategory pages with enough public tools (here every tool sits in the unnamed subcategory, "other")
+    expect(
+      catalogue
+        .filter((e) => e.sub !== undefined)
+        .map((e) => e.path)
+        .sort(),
+    ).toEqual(["/images/other", "/writing/other"]);
     // never an admin, API, preview or query-string URL
     for (const p of paths) {
       expect(p).toMatch(/^\/[a-z0-9/-]*$/);
@@ -181,6 +191,9 @@ describe("robots.txt", () => {
       "/tools",
       "/tools/chatgpt",
       "/categories/ai-writing-tools",
+      "/ai-writing-tools",
+      "/ai-writing-tools/writing-assistants",
+      "/ai-writing-tools/writing-assistants/chatgpt",
       "/news",
       "/news/some-article",
       "/about",

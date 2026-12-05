@@ -2,11 +2,12 @@
 // from xl (1280px), and below xl (phones, tablets, tablets in landscape) a compact "Category: <current>" disclosure
 // whose options wrap (no sideways scrolling, no long chip rows). At lg the 16rem sidebar left too little room and cut
 // long names off; labels now wrap everywhere instead of being truncated. Items are links (pre-built pages such as
-// /categories/<slug>) or buttons (filters on the same page).
+// /<category-slug>) or buttons (filters on the same page).
 import { ChevronDown, LayoutGrid } from "lucide-react";
 import { CategoryIcon } from "@/components/site/CategoryIcon";
 import { dropAI } from "@/lib/tool-utils";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { categoryPath } from "@/lib/urls";
 
 export type NavItem = {
   key: string;
@@ -203,7 +204,7 @@ export function toolCategoryNav(
       key: c.slug,
       label: dropAI(c.name),
       count: c.toolCount,
-      href: `/categories/${c.slug}`,
+      href: categoryPath(c.slug),
       icon: <CategoryIcon slug={c.slug} className="h-4 w-4 opacity-80" />,
     })),
   ];

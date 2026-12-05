@@ -24,7 +24,7 @@ describe("redesign", () => {
       />,
     );
     const explore = screen.getByRole("link", { name: "Explore" });
-    expect(explore.getAttribute("href")).toBe("/tools/chatgpt");
+    expect(explore.getAttribute("href")).toBe("/ai-writing-tools/writing-assistants/chatgpt");
     const tryLink = screen.getByRole("link", { name: /^TryAI: open ChatGPT/ });
     expect(tryLink.textContent).toBe("TryAI");
     expect(tryLink.getAttribute("rel")).toContain("noopener");

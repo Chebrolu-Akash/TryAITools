@@ -1,6 +1,7 @@
 // SERVER ONLY. Gathers what the writer and the quality gates need from D1 and the web (read-only).
 import type { D1DatabaseLike } from "@/lib/db/types";
 import { significantWords, titleKey } from "@/lib/news/dedupe";
+import { categoryPath, RESERVED_SEGMENTS, subcategorySlug, toolPath } from "@/lib/urls";
 import type { Source } from "./research";
 import { SOURCES_HEADING, type Pick } from "./write";
 import { duplicateReason, loadCorpus, type Candidate } from "./topics";
@@ -47,7 +48,10 @@ export async function checksInputs(db: D1DatabaseLike, c: Candidate) {
   };
 }
 
-const PATH = /^\/(tools|categories|news|blog)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const SEG = "[a-z0-9]+(?:-[a-z0-9]+)*";
+const PATH = new RegExp(`^/(news|blog)/(${SEG})$`);
+/** /<category>, /<category>/<subcategory>, /<category>/<subcategory>/<tool> (src/lib/urls.ts). */
+const CATALOG = new RegExp(`^/(${SEG})(?:/(${SEG})(?:/(${SEG}))?)?$`);
 const PUBLIC_TOOL = "t.status = 'published' AND t.needs_review = 0 AND c.status = 'published'";
 
 /** The internal paths linked in `md` that are public pages now (same visibility rules as the sitemap). */
@@ -62,15 +66,18 @@ export async function publicPathsOf(db: D1DatabaseLike, md: string): Promise<Set
       ok.add(p);
       continue;
     }
+    const c = CATALOG.exec(p);
+    if (c && !RESERVED_SEGMENTS.has(c[1]!)) {
+      if (await catalogPathIsPublic(db, p, c[1]!, c[2], c[3])) ok.add(p);
+      continue;
+    }
     const m = PATH.exec(p);
     if (!m) continue;
     const [, kind, slug] = m;
     const sql = {
-      tools: `SELECT 1 FROM tools t JOIN categories c ON c.id = t.category_id WHERE t.slug = ? AND ${PUBLIC_TOOL}`,
-      categories: "SELECT 1 FROM categories WHERE slug = ? AND status = 'published'",
       news: "SELECT 1 FROM news_articles WHERE slug = ? AND status = 'published'",
       blog: "SELECT 1 FROM blog_posts WHERE slug = ? AND status = 'published'",
-    }[kind as "tools" | "categories" | "news" | "blog"];
+    }[kind as "news" | "blog"];
     try {
       if (await db.prepare(sql).bind(slug).first()) ok.add(p);
     } catch (e) {
@@ -78,6 +85,39 @@ export async function publicPathsOf(db: D1DatabaseLike, md: string): Promise<Set
     }
   }
   return ok;
+}
+
+/** A catalogue link counts only at the page's canonical URL (never an old /tools/ or /categories/ redirect). */
+async function catalogPathIsPublic(
+  db: D1DatabaseLike,
+  path: string,
+  category: string,
+  sub: string | undefined,
+  tool: string | undefined,
+): Promise<boolean> {
+  if (!sub)
+    return !!(await db
+      .prepare("SELECT 1 FROM categories WHERE slug = ? AND status = 'published'")
+      .bind(category)
+      .first());
+  if (tool) {
+    const r = await db
+      .prepare(
+        `SELECT c.slug, COALESCE(t.subcategory, '') AS sub FROM tools t JOIN categories c ON c.id = t.category_id
+          WHERE t.slug = ? AND ${PUBLIC_TOOL}`,
+      )
+      .bind(tool)
+      .first<{ slug: string; sub: string }>();
+    return !!r && toolPath({ slug: tool, categorySlug: r.slug, subcategory: r.sub }) === path;
+  }
+  const { results } = await db
+    .prepare(
+      `SELECT DISTINCT COALESCE(t.subcategory, '') AS sub FROM tools t JOIN categories c ON c.id = t.category_id
+        WHERE c.slug = ? AND ${PUBLIC_TOOL}`,
+    )
+    .bind(category)
+    .all<{ sub: string }>();
+  return results.some((r) => subcategorySlug(r.sub) === sub) && categoryPath(category) !== path;
 }
 
 type Reacher = { reachable(url: string): Promise<boolean> };

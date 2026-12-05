@@ -61,8 +61,20 @@ export type CronModule = {
 };
 
 export const BUILD_INFO_PATH = "/_static/build.json";
-/** Old tool slug -> current slug, for redirects that already existed when the pages were built. */
-export const REDIRECTS_PATH = "/_static/redirects.json";
+/**
+ * Canonical URLs as built (docs/url-architecture.md): tool slug (current or retired) -> tool path, and category slug ->
+ * its path and its subcategory pages by name. The gate answers old /tools/ and /categories/ URLs, and a tool requested
+ * under the wrong category or subcategory, with one 301 from this file while the catalogue equals the build.
+ */
+export const PATHS_PATH = "/_static/paths.json";
+export type BuildPaths = {
+  tools: Record<string, string>;
+  categories: Record<string, { path: string; subs: Record<string, string> }>;
+};
+const moved = (location: string) =>
+  withHeaders(new Response(null, { status: 301, headers: { location } }), {
+    "cache-control": "public, max-age=3600",
+  });
 export const refsPath = (kind: "tool" | "category", slug: string) =>
   `/_static/refs/${kind === "tool" ? "t" : "c"}/${slug}.json`;
 /** A verified state may be reused this long when D1 is briefly unreachable (pages only). */
@@ -375,6 +387,32 @@ export function createGate(
           : notFound(env, request);
       }
       if (!read || page.kind === "pass") return notFound(env, request);
+      // Old /tools/<slug> and /categories/<slug>[?sub=<name>]: one 301 straight to the canonical URL (no slash hop).
+      if (page.kind === "legacy-tool" || page.kind === "legacy-category") {
+        let f: Freshness;
+        try {
+          f = await freshness(env, info);
+        } catch (e) {
+          console.error("gate: D1 check failed", e instanceof Error ? e.message : e);
+          if (!state || now() - state.at > FAIL_OPEN_WINDOW_MS) return unavailable();
+          f = state.freshness;
+        }
+        // after a catalogue change the app answers from D1 (moves, renames, new or hidden pages)
+        if (!f.unchanged) return app.fetch(request, env, ctx);
+        const paths = await buildFile<BuildPaths>(env, PATHS_PATH).catch(() => null);
+        if (!paths) return app.fetch(request, env, ctx);
+        if (page.kind === "legacy-tool") {
+          const to = paths.tools[page.slug];
+          return to ? moved(to + url.search) : notFound(env, request);
+        }
+        const cat = paths.categories[page.slug];
+        if (!cat) return notFound(env, request);
+        const q = new URLSearchParams(url.search);
+        const sub = q.get("sub");
+        q.delete("sub");
+        const rest = q.toString();
+        return moved((sub && cat.subs[sub] ? cat.subs[sub] : cat.path) + (rest ? `?${rest}` : ""));
+      }
       // One URL per page: /tools/x/ (and /about/, /tools/, ...) redirect permanently to the canonical form, query kept.
       if (url.pathname !== page.path)
         return withHeaders(
@@ -428,24 +466,17 @@ export function createGate(
         if (res) return res;
         // Content unchanged since the build: every published entry was pre-built, so a missing file is a 404.
         if (page.kind === "content") return notFound(env, request);
-        // Not pre-built while the catalogue equals the build: every public page was pre-built, so this is an old tool
-        // slug (301 from the build's redirect list) or a URL that does not exist (404). Neither needs the React app.
-        const redirects = f.unchanged
-          ? await buildFile<Record<string, string>>(env, REDIRECTS_PATH).catch(
-              () => null, // a build without the list (older build): let the app decide, as before
+        // Not pre-built while the catalogue equals the build: every public page was pre-built, so this is a tool asked
+        // for under another category/subcategory or by a retired slug (301 to its URL), or a URL that does not exist
+        // (404). Neither needs the React app.
+        const paths = f.unchanged
+          ? await buildFile<BuildPaths>(env, PATHS_PATH).catch(
+              () => null, // a build without the list: let the app decide
             )
           : null;
-        if (redirects) {
-          const to = page.kind === "tool" ? redirects[page.slug] : undefined;
-          return to
-            ? withHeaders(
-                new Response(null, {
-                  status: 301,
-                  headers: { location: `/tools/${to}${url.search}` },
-                }),
-                { "cache-control": "public, max-age=3600" },
-              )
-            : notFound(env, request);
+        if (paths) {
+          const to = page.kind === "tool" ? paths.tools[page.slug] : undefined;
+          return to && to !== page.path ? moved(to + url.search) : notFound(env, request);
         }
       }
       return app.fetch(request, env, ctx);

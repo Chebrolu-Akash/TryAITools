@@ -8,6 +8,7 @@
 //   - AI News titles of the last 30 days (a post must not be a rewrite of one news item);
 //   - tool pages ("<Tool> review") and category pages ("best <category> tools").
 import type { D1DatabaseLike } from "@/lib/db/types";
+import { categoryPath, toolPath } from "@/lib/urls";
 import { significantWords, similarity, titleKey } from "@/lib/news/dedupe";
 import type { Settings } from "./settings";
 
@@ -204,13 +205,13 @@ export function duplicateReason(title: string, keyword: string, c: Corpus): stri
   for (const t of c.tools) {
     const nw = new Set([...words(t.name)].filter((w) => !EXTRA.has(w)));
     if (nw.size && core.size && [...core].every((w) => nw.has(w)))
-      return `belongs to the tool page /tools/${t.slug}`;
+      return `belongs to the tool page of ${t.name}`;
   }
   // "Best <category> tools" belongs to the category page.
   for (const cat of c.categories) {
     const cw = new Set([...words(cat.name)].filter((w) => !EXTRA.has(w)));
     if (cw.size && core.size && similarity(core, cw) >= 0.8)
-      return `belongs to the category page /categories/${cat.slug}`;
+      return `belongs to the category page ${categoryPath(cat.slug)}`;
   }
   return null;
 }
@@ -249,6 +250,7 @@ type ToolRow = {
   review_sources: string | null;
   category_slug: string;
   category_name: string;
+  subcategory: string;
   created_at: string;
   reviewed_at: string | null;
 };
@@ -313,6 +315,7 @@ export async function gatherCandidates(
   const tools = await all<ToolRow>(
     db,
     `SELECT t.name, t.slug, t.tagline, t.url, t.review_sources, c.slug AS category_slug, c.name AS category_name,
+            COALESCE(t.subcategory, '') AS subcategory,
             t.created_at, t.reviewed_at
        FROM tools t JOIN categories c ON c.id = t.category_id
       WHERE ${PUBLIC_TOOL} AND t.review_status = 'reviewed' AND t.review_sources IS NOT NULL
@@ -321,8 +324,11 @@ export async function gatherCandidates(
   const byCat = new Map<string, ToolRow[]>();
   for (const t of tools) byCat.set(t.category_slug, [...(byCat.get(t.category_slug) ?? []), t]);
   const toolLinks = (list: ToolRow[]) => [
-    ...list.map((t) => ({ path: `/tools/${t.slug}`, label: t.name })),
-    { path: `/categories/${list[0]!.category_slug}`, label: list[0]!.category_name },
+    ...list.map((t) => ({
+      path: toolPath({ slug: t.slug, categorySlug: t.category_slug, subcategory: t.subcategory }),
+      label: t.name,
+    })),
+    { path: categoryPath(list[0]!.category_slug), label: list[0]!.category_name },
   ];
   const recent = days(now, 30);
   for (const t of tools.filter((x) => (x.reviewed_at ?? x.created_at) >= recent).slice(0, 6)) {

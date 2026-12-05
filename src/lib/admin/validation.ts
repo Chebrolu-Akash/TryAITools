@@ -2,6 +2,7 @@ import * as z from "zod";
 import { isAllowedLearnImage, isYouTubeId, youtubeId } from "@/lib/content/learn-media";
 import { LEARN_CATEGORIES } from "@/lib/content/model";
 import { CATEGORY_SLUGS, SEARCH_INTENTS } from "@/lib/blog-auto/settings";
+import { RESERVED_SEGMENTS, subcategoryCollisions } from "@/lib/urls";
 
 // Server-side validation for every admin write. The browser's checks are a convenience only.
 // All text is stored as PLAIN TEXT and rendered by React (which escapes it); Markdown goes through
@@ -187,6 +188,11 @@ const categoryFields = {
     .refine(
       (v) => new Set(v.map((s) => s.toLowerCase())).size === v.length,
       "Subcategories must be unique",
+    )
+    // each subcategory has its own URL (/<category>/<subcategory-slug>): two names must not share one
+    .refine(
+      (v) => subcategoryCollisions(v).length === 0,
+      "Two subcategories would share one URL (e.g. 'AI Writing Assistants' and 'Writing Assistants')",
     ),
   sort_order: z.number().int().min(0).max(100000),
   status: z.enum(["draft", "published", "archived"]),
@@ -212,7 +218,16 @@ const categoryFields = {
     .nullable()
     .optional(),
 };
-export const categoryCreateSchema = z.object({ slug: slugSchema, ...categoryFields }).strict();
+export const categoryCreateSchema = z
+  .object({
+    // the category page is /<slug>: never a path another route owns (/news, /admin, /tools, ...)
+    slug: slugSchema.refine(
+      (v) => !RESERVED_SEGMENTS.has(v),
+      "This slug is reserved by another section of the site",
+    ),
+    ...categoryFields,
+  })
+  .strict();
 export const categoryUpdateSchema = z
   .object({ updated_at: z.string().min(10).max(40), ...categoryFields })
   .strict();

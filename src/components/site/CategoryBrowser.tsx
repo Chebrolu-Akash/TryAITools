@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CategoryIcon, categoryIconFor } from "@/components/site/CategoryIcon";
 import type { BrowseCategory } from "@/lib/catalog/views";
 import { dropAI, logoOf, shortName } from "@/lib/tool-utils";
+import { categoryPath, subcategoryPath } from "@/lib/urls";
 
 type PreviewTool = { name: string; url: string };
 
@@ -91,7 +92,7 @@ export function CategoryBrowser({
                   </div>
                 </div>
                 <a
-                  href={`/categories/${category.slug}`}
+                  href={categoryPath(category.slug)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-background px-5 py-2.5 text-sm font-bold text-primary shadow-soft transition hover:bg-primary hover:text-primary-foreground"
                 >
                   View more <ArrowRight className="h-4 w-4" />
@@ -99,38 +100,43 @@ export function CategoryBrowser({
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {category.subcategories.slice(0, 6).map(({ name: subcategory, count, preview }) => {
-                  const extra = count - 3;
-                  return (
-                    <a
-                      key={subcategory}
-                      href={`/categories/${category.slug}?${new URLSearchParams({ sub: subcategory })}`}
-                      className="group sub-card"
-                    >
-                      <h3 className="pr-20 text-base font-bold leading-snug group-hover:text-primary">
-                        {dropAI(subcategory)}
-                      </h3>
-                      <span className="absolute right-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary">
-                        {count} tools
-                      </span>
-                      <div className="mt-auto flex items-center justify-between pt-8">
-                        <div className="flex items-center -space-x-2.5">
-                          {preview.map((tool) => (
-                            <ToolLogo key={tool.slug} tool={tool} />
-                          ))}
-                          {extra > 0 && <span className="sub-card-more">+{extra}</span>}
-                        </div>
-                        <span className="sub-card-arrow">
-                          <ArrowRight className="h-4 w-4" />
+                {" "}
+                {/* only subcategories with tools have a page */}
+                {category.subcategories
+                  .filter((s) => s.count > 0)
+                  .slice(0, 6)
+                  .map(({ name: subcategory, count, preview }) => {
+                    const extra = count - 3;
+                    return (
+                      <a
+                        key={subcategory}
+                        href={subcategoryPath(category.slug, subcategory)}
+                        className="group sub-card"
+                      >
+                        <h3 className="pr-20 text-base font-bold leading-snug group-hover:text-primary">
+                          {dropAI(subcategory)}
+                        </h3>
+                        <span className="absolute right-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary">
+                          {count} tools
                         </span>
-                      </div>
-                    </a>
-                  );
-                })}
+                        <div className="mt-auto flex items-center justify-between pt-8">
+                          <div className="flex items-center -space-x-2.5">
+                            {preview.map((tool) => (
+                              <ToolLogo key={tool.slug} tool={tool} />
+                            ))}
+                            {extra > 0 && <span className="sub-card-more">+{extra}</span>}
+                          </div>
+                          <span className="sub-card-arrow">
+                            <ArrowRight className="h-4 w-4" />
+                          </span>
+                        </div>
+                      </a>
+                    );
+                  })}
               </div>
               {category.subcategories.length > 6 && (
                 <a
-                  href={`/categories/${category.slug}`}
+                  href={categoryPath(category.slug)}
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
                 >
                   View all {category.subcategories.length} subcategories{" "}

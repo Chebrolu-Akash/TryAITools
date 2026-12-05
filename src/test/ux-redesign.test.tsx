@@ -8,6 +8,7 @@ import { AgentsDirectory, PICK_SPIN_MS } from "@/components/site/AgentsViews";
 import type { PublicTool } from "@/lib/catalog/model";
 import type { AgentCard } from "@/lib/content/model";
 
+import { toolPath } from "@/lib/urls";
 vi.mock("@/components/site/Layout", () => ({
   Page: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
@@ -23,15 +24,17 @@ const tool = (i: number): PublicTool => ({
   subcategory: "AI Writing Assistants",
 });
 
+const pick = (i: number) => ({ ...tool(i), path: toolPath(tool(i)) });
+
 describe("category Top picks strip", () => {
   it("moves with enough picks: each tool once for keyboards and screen readers, linking to its TryAITools page", () => {
     const c = render(
-      <CategoryPicksStrip picks={Array.from({ length: 8 }, (_, i) => tool(i))} label="Writing" />,
+      <CategoryPicksStrip picks={Array.from({ length: 8 }, (_, i) => pick(i))} label="Writing" />,
     ).container;
     expect(c.querySelector(".picks-strip__track")).not.toBeNull();
     const visible = [...c.querySelectorAll("ul:not([aria-hidden]) a")];
     expect(visible).toHaveLength(8);
-    expect(visible[0]!.getAttribute("href")).toBe("/tools/tool-0");
+    expect(visible[0]!.getAttribute("href")).toBe("/ai-writing-tools/writing-assistants/tool-0");
     expect(visible[0]!.textContent).toContain("Tool 0");
     expect(visible[0]!.textContent).toContain("Writing Assistants");
     // the loop's second copy is hidden and not focusable
@@ -44,13 +47,15 @@ describe("category Top picks strip", () => {
   it("is a static row when there are few picks, and absent with none", () => {
     const few = render(
       <CategoryPicksStrip
-        picks={Array.from({ length: PICKS_MARQUEE_MIN - 1 }, (_, i) => tool(i))}
+        picks={Array.from({ length: PICKS_MARQUEE_MIN - 1 }, (_, i) => pick(i))}
         label="Writing"
       />,
     ).container;
     expect(few.querySelector(".picks-strip__track")).toBeNull();
     expect(few.querySelector('[aria-hidden="true"]')).toBeNull();
-    expect(few.querySelectorAll("a[href^='/tools/']")).toHaveLength(PICKS_MARQUEE_MIN - 1);
+    expect(few.querySelectorAll("a[href^='/ai-writing-tools/writing-assistants/']")).toHaveLength(
+      PICKS_MARQUEE_MIN - 1,
+    );
     cleanup();
     expect(render(<CategoryPicksStrip picks={[]} label="Writing" />).container.innerHTML).toBe("");
   });

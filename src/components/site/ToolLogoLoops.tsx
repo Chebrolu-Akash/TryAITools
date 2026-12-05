@@ -6,7 +6,7 @@ function Chip({ tool }: { tool: FeaturedTool }) {
   const [failed, setFailed] = useState(false);
   return (
     <a
-      href={`/tools/${tool.slug}`}
+      href={tool.path}
       draggable={false}
       title={`${tool.label}: overview, prompt and alternatives`}
       className="group inline-flex items-center gap-2.5 rounded-md text-base font-bold text-white/95 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

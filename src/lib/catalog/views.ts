@@ -8,6 +8,13 @@ import type { PublicOffer } from "@/lib/offers/model";
 import { matchesTag, tagFromSlug } from "@/lib/tags";
 import type { ToolContent } from "@/lib/tool-content";
 import {
+  categoryPath,
+  MIN_INDEXABLE_SUBCATEGORY_TOOLS,
+  subcategoryPath,
+  subcategorySlug,
+  toolPath,
+} from "@/lib/urls";
+import {
   toPublic,
   type Catalog,
   type CatalogTool,
@@ -88,7 +95,37 @@ export type ToolPageData = {
   /** Published, live referral codes / offers / campaign banners (D1 only); absent when there are none. */
   offers?: PublicOffer[];
 };
-export type SitemapData = { categorySlugs: string[]; toolSlugs: string[] };
+/** Canonical pages for the sitemap: indexable categories, subcategories and tools (paths from src/lib/urls.ts). */
+export type SitemapData = {
+  categorySlugs: string[];
+  subcategoryPaths: string[];
+  toolPaths: string[];
+};
+
+/**
+ * The subcategories of a category page that have a page: the category's own list first (its order), then any other
+ * subcategory its listed tools carry (a shared listing's subcategory), each with its tool count. Empty ones have no page.
+ */
+export function subcategoriesOf(
+  category: PublicCategory,
+  tools: Pick<PublicTool, "subcategory">[],
+): { name: string; slug: string; count: number }[] {
+  const n = new Map<string, number>();
+  for (const t of tools) n.set(t.subcategory, (n.get(t.subcategory) ?? 0) + 1);
+  const names = [...new Set([...category.subcategories, ...n.keys()])];
+  return names
+    .filter((name) => n.has(name))
+    .map((name) => ({ name, slug: subcategorySlug(name), count: n.get(name)! }));
+}
+/** The subcategory of a category page whose URL segment is `slug`, or null when it has no page. */
+export function subcategoryBySlug(
+  page: Pick<CategoryPageData, "category" | "tools">,
+  slug: string,
+) {
+  return subcategoriesOf(page.category, page.tools).find((s) => s.slug === slug) ?? null;
+}
+export const subcategoryIndexable = (page: Pick<CategoryPageData, "indexable">, count: number) =>
+  page.indexable && count >= MIN_INDEXABLE_SUBCATEGORY_TOOLS;
 
 const link = ({ name, slug }: CategoryLink): CategoryLink => ({ name, slug });
 
@@ -199,7 +236,29 @@ export function toolPageOf(
   };
 }
 
-export const sitemapOf = (c: Catalog): SitemapData => ({
-  categorySlugs: c.categories.map((x) => x.slug),
-  toolSlugs: c.indexableSlugs(),
-});
+export function sitemapOf(c: Catalog): SitemapData {
+  const subcategoryPaths = c.categories.flatMap((cat) =>
+    subcategoriesOf(cat, c.toolsIn(cat.name))
+      .filter((s) => s.count >= MIN_INDEXABLE_SUBCATEGORY_TOOLS)
+      .map((s) => subcategoryPath(cat.slug, s.name)),
+  );
+  const indexable = new Set(c.indexableSlugs());
+  return {
+    categorySlugs: c.categories.map((x) => x.slug),
+    subcategoryPaths,
+    toolPaths: c.tools.filter((t) => indexable.has(t.slug)).map(toolPath),
+  };
+}
+/** Canonical path of a tool (current slug only: tools.json has no retired slugs). */
+export const toolPlaceOf = (c: Catalog, slug: string) => {
+  const t = c.bySlug.get(slug);
+  return t ? toolPath(t) : null;
+};
+/** New path of an old /categories/<slug>[?sub=<name>] URL. */
+export function categoryPlaceOf(c: Catalog, slug: string, sub?: string) {
+  const cat = c.categoryBySlug(slug);
+  if (!cat) return null;
+  return sub && c.toolsIn(cat.name).some((t) => t.subcategory === sub)
+    ? subcategoryPath(cat.slug, sub)
+    : categoryPath(cat.slug);
+}

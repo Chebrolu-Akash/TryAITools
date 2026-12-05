@@ -14,14 +14,28 @@
 //   other fixed pages        none (their content is not in D1)
 // A URL that reappears between builds (e.g. republished) takes the time it became public.
 //
-// No runtime imports (types only): the pre-render (plain Node) imports this file directly.
+// Category, subcategory and tool URLs come from src/lib/urls.ts (docs/url-architecture.md). Entries record what they
+// are (`category`, `sub`, `tool`), so the between-build updates never guess from a URL's shape.
+//
+// Runtime imports by relative .ts path only: the pre-render (plain Node) imports this file directly.
 import type { D1DatabaseLike } from "@/lib/db/types";
+import {
+  categoryPath,
+  MIN_INDEXABLE_SUBCATEGORY_TOOLS,
+  subcategoryPath,
+  subcategorySlug,
+  toolPath,
+} from "../lib/urls.ts";
 
 export type SitemapEntry = {
   path: string;
   lastmod?: string | undefined;
   changefreq: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
+  /** Catalogue pages only: the category slug (category and subcategory pages), the subcategory name, the tool slug. */
+  category?: string | undefined;
+  sub?: string | undefined;
+  tool?: string | undefined;
 };
 /** What the build writes to /_static/sitemap.json. */
 export type SitemapBase = { snapshotAt: string; entries: SitemapEntry[] };
@@ -48,17 +62,33 @@ export const FIXED_PAGES: SitemapEntry[] = [
 /** Fixed pages that list the catalogue, so their lastmod follows it. */
 const LISTINGS = new Set(["/", "/tools", "/categories"]);
 const categoryEntry = (slug: string, lastmod?: string): SitemapEntry => ({
-  path: `/categories/${slug}`,
+  path: categoryPath(slug),
   lastmod,
   changefreq: "weekly",
   priority: 0.8,
+  category: slug,
 });
-const toolEntry = (slug: string, lastmod?: string): SitemapEntry => ({
-  path: `/tools/${slug}`,
+const subcategoryEntry = (category: string, sub: string, lastmod?: string): SitemapEntry => ({
+  path: subcategoryPath(category, sub),
+  lastmod,
+  changefreq: "weekly",
+  priority: 0.7,
+  category,
+  sub,
+});
+const toolEntry = (
+  slug: string,
+  category: string,
+  sub: string,
+  lastmod?: string,
+): SitemapEntry => ({
+  path: toolPath({ slug, categorySlug: category, subcategory: sub }),
   lastmod,
   changefreq: "monthly",
   priority: 0.6,
+  tool: slug,
 });
+const isCategoryPage = (e: SitemapEntry) => e.category !== undefined;
 
 /** A tool page is public (200) when this holds; it is in the sitemap when it also has indexing = 'index'. */
 export const PUBLIC = "t.status = 'published' AND t.needs_review = 0 AND c.status = 'published'";
@@ -286,7 +316,8 @@ export async function sitemapFromDb(
             other AS (SELECT entity_id AS slug, max(at) AS at FROM audit_events
                        WHERE entity_type = 'tool' AND NOT ${CONTENT_EVENT_SQL} AND NOT ${INVISIBLE_EVENT_SQL}
                        GROUP BY entity_id)
-       SELECT t.slug, c.slug AS category, t.indexing, CASE WHEN ${PUBLIC} THEN 1 ELSE 0 END AS pub,
+       SELECT t.slug, c.slug AS category, COALESCE(t.subcategory, '') AS sub, t.indexing,
+              CASE WHEN ${PUBLIC} THEN 1 ELSE 0 END AS pub,
               t.created_at AS created, max(t.created_at, COALESCE(e.at, '')) AS edited, COALESCE(o.at, '') AS other
          FROM tools t JOIN categories c ON c.id = t.category_id
          LEFT JOIN edits e ON e.slug = t.slug LEFT JOIN other o ON o.slug = t.slug
@@ -301,6 +332,19 @@ export async function sitemapFromDb(
   ]);
   const categoryMod = new Map<string, string | undefined>();
   for (const c of categories) categoryMod.set(str(c["slug"]), str(c["edited"]) || undefined);
+  // subcategory pages: public tools per (category, subcategory), shared listings included (as on the page itself)
+  const subs = new Map<
+    string,
+    { category: string; sub: string; n: number; lastmod?: string | undefined }
+  >();
+  const subKey = (category: string, sub: string) => `${category}\u0000${sub}`;
+  const countSub = (category: string, sub: string) => {
+    const k = subKey(category, sub);
+    const e = subs.get(k) ?? { category, sub, n: 0 };
+    e.n++;
+    subs.set(k, e);
+  };
+  for (const m of await members(db)) countSub(str(m["category"]), str(m["sub"]));
   const toolEntries: SitemapEntry[] = [];
   for (const t of tools) {
     const category = str(t["category"]);
@@ -315,7 +359,12 @@ export async function sitemapFromDb(
         category,
         later(categoryMod.get(category), later(pub ? edited : undefined, str(t["other"]))),
       );
-    if (pub && t["indexing"] === "index") toolEntries.push(toolEntry(str(t["slug"]), edited));
+    if (pub) countSub(category, str(t["sub"]));
+    const sk = subKey(category, str(t["sub"]));
+    const sub = subs.get(sk);
+    if (sub) sub.lastmod = later(sub.lastmod, later(pub ? edited : undefined, str(t["other"])));
+    if (pub && t["indexing"] === "index")
+      toolEntries.push(toolEntry(str(t["slug"]), category, str(t["sub"]), edited));
   }
   // Every public category moves the listings' lastmod (they list its tools), but a category an editor set to noindex
   // gets no sitemap entry of its own.
@@ -330,8 +379,33 @@ export async function sitemapFromDb(
     ...[...categoryMod]
       .filter(([slug]) => !noindex.has(slug))
       .map(([slug, m]) => categoryEntry(slug, m)),
+    ...[...subs.values()]
+      .filter(
+        (s) =>
+          categoryMod.has(s.category) &&
+          !noindex.has(s.category) &&
+          s.n >= MIN_INDEXABLE_SUBCATEGORY_TOOLS,
+      )
+      .map((s) => subcategoryEntry(s.category, s.sub, s.lastmod ?? categoryMod.get(s.category))),
     ...toolEntries,
   ]);
+}
+
+/** Shared listings (tool_categories) of public tools: category slug + subcategory. None before migration 0010. */
+async function members(db: D1DatabaseLike): Promise<Row[]> {
+  try {
+    return await rows(
+      db,
+      `SELECT c.slug AS category, COALESCE(m.subcategory, '') AS sub
+         FROM tool_categories m JOIN tools t ON t.id = m.tool_id
+         JOIN categories c ON c.id = m.category_id JOIN categories hc ON hc.id = t.category_id
+        WHERE t.status = 'published' AND t.needs_review = 0 AND hc.status = 'published' AND c.status = 'published'`,
+    );
+  } catch (e) {
+    if (/no such table:? tool_categories/i.test(e instanceof Error ? e.message : String(e)))
+      return [];
+    throw e;
+  }
 }
 
 /**
@@ -340,7 +414,8 @@ export async function sitemapFromDb(
  *   caught even though their rows no longer exist, and a renamed tool's old URL disappears).
  * - Tools and categories that became public since the build are added (a renamed tool appears under its new slug).
  * `categoriesOfDeleted` gives the category pages a deleted tool was listed on (the build's reverse index), so their
- * lastmod can follow the deletion. Reads only rows changed since the snapshot, the listed tools, and the categories.
+ * lastmod can follow the deletion. Reads rows changed since the snapshot, the listed tools, the categories, and one
+ * grouped count of public tools per subcategory (a subcategory page is listed only while it has enough tools).
  */
 export async function sitemapSince(
   db: D1DatabaseLike,
@@ -348,9 +423,7 @@ export async function sitemapSince(
   categoriesOfDeleted: (slug: string) => Promise<string[]> = async () => [],
 ): Promise<SitemapEntry[]> {
   const since = base.snapshotAt;
-  const listedTools = base.entries
-    .filter((e) => e.path.startsWith("/tools/"))
-    .map((e) => e.path.slice("/tools/".length));
+  const listedTools = base.entries.filter((e) => e.tool).map((e) => e.tool!);
   const [events, categories, newTools, viaCategory] = await Promise.all([
     rows(
       db,
@@ -360,13 +433,15 @@ export async function sitemapSince(
     rows(db, "SELECT slug, status, indexing, updated_at FROM categories"),
     rows(
       db,
-      `SELECT t.slug, t.updated_at AS at FROM tools t JOIN categories c ON c.id = t.category_id
+      `SELECT t.slug, c.slug AS category, COALESCE(t.subcategory, '') AS sub, t.updated_at AS at
+         FROM tools t JOIN categories c ON c.id = t.category_id
         WHERE t.status = 'published' AND t.updated_at > ? AND ${LISTED}`,
       since,
     ),
     rows(
       db,
-      `SELECT t.slug, c.updated_at AS at FROM tools t JOIN categories c ON c.id = t.category_id
+      `SELECT t.slug, c.slug AS category, COALESCE(t.subcategory, '') AS sub, c.updated_at AS at
+         FROM tools t JOIN categories c ON c.id = t.category_id
         WHERE t.category_id IN (SELECT id FROM categories WHERE updated_at > ? AND status = 'published') AND ${LISTED}`,
       since,
     ),
@@ -377,41 +452,81 @@ export async function sitemapSince(
   const state = new Map<string, Row>();
   for (const r of await rows(
     db,
-    `SELECT t.slug, c.slug AS category, CASE WHEN ${LISTED} THEN 1 ELSE 0 END AS listed,
-            CASE WHEN ${PUBLIC} THEN 1 ELSE 0 END AS pub
+    `SELECT t.slug, c.slug AS category, COALESCE(t.subcategory, '') AS sub,
+            CASE WHEN ${LISTED} THEN 1 ELSE 0 END AS listed, CASE WHEN ${PUBLIC} THEN 1 ELSE 0 END AS pub
        FROM tools t JOIN categories c ON c.id = t.category_id
       WHERE t.slug IN (SELECT value FROM json_each(?))`,
     JSON.stringify([...new Set([...listedTools, ...eventTools])]),
   ))
     state.set(str(r["slug"]), r);
+  /** The tool's URL now (it follows its category and subcategory). */
+  const pathNow = (r: Row) =>
+    toolPath({
+      slug: str(r["slug"]),
+      categorySlug: str(r["category"]),
+      subcategory: str(r["sub"]),
+    });
 
   const published = new Map<string, string>();
   for (const c of categories)
     // listed categories: public AND not set to noindex (a noindex one is dropped, and comes back when indexed again)
     if (c["status"] === "published" && c["indexing"] !== "noindex")
       published.set(str(c["slug"]), str(c["updated_at"]));
+  // Subcategory pages are recounted now: one that fell below the minimum is noindex and must leave the sitemap at once,
+  // one that reached it is listed (one grouped read of public tools, only when the catalogue changed since the build).
+  const subN = new Map<string, { category: string; sub: string; n: number }>();
+  const countSub = (category: string, sub: string, n: number) => {
+    const k = `${category}/${subcategorySlug(sub)}`;
+    const e = subN.get(k) ?? { category, sub, n: 0 };
+    e.n += n;
+    subN.set(k, e);
+  };
+  for (const c of await rows(
+    db,
+    `SELECT c.slug AS category, COALESCE(t.subcategory, '') AS sub, count(*) AS n
+       FROM tools t JOIN categories c ON c.id = t.category_id WHERE ${PUBLIC} GROUP BY 1, 2`,
+  ))
+    countSub(str(c["category"]), str(c["sub"]), Number(c["n"]));
+  for (const m of await members(db)) countSub(str(m["category"]), str(m["sub"]), 1);
+  const indexableSub = (category: string, sub: string) =>
+    (subN.get(`${category}/${subcategorySlug(sub)}`)?.n ?? 0) >= MIN_INDEXABLE_SUBCATEGORY_TOOLS;
+
   const before = new Map(base.entries.map((e) => [e.path, e]));
   const out = new Map<string, SitemapEntry>();
   for (const e of base.entries) {
-    if (e.path.startsWith("/tools/")) {
-      if (Number(state.get(e.path.slice(7))?.["listed"]) === 1) out.set(e.path, { ...e });
-    } else if (e.path.startsWith("/categories/")) {
-      if (published.has(e.path.slice(12))) out.set(e.path, { ...e });
+    if (e.tool) {
+      // still listed, at the same URL (a tool moved to another category or subcategory is re-added below at its new URL)
+      const s = state.get(e.tool);
+      if (Number(s?.["listed"]) === 1 && pathNow(s!) === e.path) out.set(e.path, { ...e });
+    } else if (isCategoryPage(e)) {
+      if (published.has(e.category!) && (e.sub === undefined || indexableSub(e.category!, e.sub)))
+        out.set(e.path, { ...e });
     } else out.set(e.path, { ...e });
   }
   for (const [slug, at] of published) {
-    const p = `/categories/${slug}`;
+    const p = categoryPath(slug);
     if (!out.has(p)) out.set(p, categoryEntry(slug, at));
   }
-  for (const r of [...newTools, ...viaCategory]) {
-    const p = `/tools/${str(r["slug"])}`;
+  for (const { category, sub } of subN.values()) {
+    const p = subcategoryPath(category, sub);
+    if (published.has(category) && indexableSub(category, sub) && !out.has(p))
+      out.set(p, subcategoryEntry(category, sub, published.get(category))); // the change itself bumps it below
+  }
+  const moved = [...state.values()].filter(
+    (s) => Number(s["listed"]) === 1 && !before.has(pathNow(s)),
+  );
+  for (const r of [...newTools, ...viaCategory, ...moved]) {
+    const p = pathNow(r);
+    const at = str(r["at"]) || undefined;
     const cur = out.get(p);
-    if (!cur) out.set(p, toolEntry(str(r["slug"]), str(r["at"])));
-    else if (!before.has(p)) cur.lastmod = later(cur.lastmod, str(r["at"]));
+    if (!cur) out.set(p, toolEntry(str(r["slug"]), str(r["category"]), str(r["sub"]), at));
+    else if (!before.has(p)) cur.lastmod = later(cur.lastmod, at);
   }
 
-  const bump = (path: string, at: string) => {
-    const e = out.get(path);
+  const toolUrl = new Map<string, string>();
+  for (const e of out.values()) if (e.tool) toolUrl.set(e.tool, e.path);
+  const bump = (path: string | undefined, at: string) => {
+    const e = path ? out.get(path) : undefined;
     if (e) e.lastmod = later(e.lastmod, at);
   };
   for (const ev of events) {
@@ -421,19 +536,23 @@ export async function sitemapSince(
       continue;
     let touchesListings = false;
     if (ev["entity_type"] === "category") {
-      const p = `/categories/${slug}`;
+      const p = categoryPath(slug);
       if (["category.create", "category.update"].includes(str(ev["action"]))) bump(p, at);
       touchesListings = out.has(p) || before.has(p);
     } else {
       const s = state.get(slug);
       const content = isContentEvent(str(ev["action"]), slug, str(ev["summary"]));
-      if (content) bump(`/tools/${slug}`, at);
+      if (content) bump(toolUrl.get(slug), at);
       const pub = Number(s?.["pub"]) === 1;
-      // Which category pages list (or listed) it: its category now, or for a deleted tool the build's reverse index.
+      // Which category pages list (or listed) it: its category and subcategory now, or for a deleted tool the build's
+      // reverse index.
       const pages = s
-        ? [`/categories/${str(s["category"])}`]
+        ? [categoryPath(str(s["category"])), subcategoryPath(str(s["category"]), str(s["sub"]))]
         : ev["action"] === "tool.delete"
-          ? (await categoriesOfDeleted(slug)).filter((p) => p.startsWith("/categories/"))
+          ? (await categoriesOfDeleted(slug)).filter((p) => {
+              const e = before.get(p) ?? out.get(p);
+              return !!e && isCategoryPage(e);
+            })
           : [];
       if (pub || !content) for (const p of pages) bump(p, at);
       touchesListings = pub || (!content && pages.length > 0);
@@ -443,8 +562,9 @@ export async function sitemapSince(
   return ordered([
     ...FIXED_PAGES.map((p) => out.get(p.path)!).filter(Boolean),
     ...[...out.values()].filter((e) => isContentPath(e.path)), // as built; the gate replaces them if content changed
-    ...[...out.values()].filter((e) => e.path.startsWith("/categories/")),
-    ...[...out.values()].filter((e) => e.path.startsWith("/tools/")),
+    ...[...out.values()].filter((e) => isCategoryPage(e) && e.sub === undefined),
+    ...[...out.values()].filter((e) => isCategoryPage(e) && e.sub !== undefined),
+    ...[...out.values()].filter((e) => e.tool),
   ]);
 }
 

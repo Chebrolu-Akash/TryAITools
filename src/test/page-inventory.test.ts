@@ -129,34 +129,52 @@ describe("page inventory", () => {
   it("knows each URL's behaviour, indexing and issues", async () => {
     const rows = await loadInventory(db);
     const at = (p: string) => rows.find((r) => r.path === p)!;
-    expect(at("/tools/writer-one")).toMatchObject({ http: 200, indexing: "index", in_sitemap: 1 });
-    expect(at("/tools/writer-two")).toMatchObject({
+    expect(at("/ai-writing-tools/other/writer-one")).toMatchObject({
+      http: 200,
+      indexing: "index",
+      in_sitemap: 1,
+    });
+    expect(at("/ai-writing-tools/other/writer-two")).toMatchObject({
       http: 200,
       indexing: "noindex",
       in_sitemap: 0,
     });
-    expect(at("/tools/flagged-tool")).toMatchObject({ http: 404, public: 0, status: "published" });
-    expect(at("/tools/orphan-tool")).toMatchObject({ http: 404, public: 0 }); // category archived
-    expect(at("/tools/writer-one-pro")).toMatchObject({ http: 301, status: "archived" }); // merged copy: one row
+    expect(at("/ai-writing-tools/other/flagged-tool")).toMatchObject({
+      http: 404,
+      public: 0,
+      status: "published",
+    });
+    expect(at("/old-cat/other/orphan-tool")).toMatchObject({ http: 404, public: 0 }); // category archived
+    expect(at("/ai-writing-tools/other/writer-one-pro")).toMatchObject({
+      http: 301,
+      status: "archived",
+    }); // merged copy: one row
     expect(at("/tools/writer-1")).toMatchObject({ type: "redirect", http: 301, url_issue: null });
     expect(at("/tools/old-draft-name")).toMatchObject({
       type: "redirect",
       url_issue: "broken_redirect",
     });
-    expect(at("/tools/no-url-tool").url_issue).toBe("missing");
-    expect(at("/tools/dead-link-tool").url_issue).toBe("dead");
-    expect(at("/tools/drafted-tool").has_draft).toBe(1);
+    expect(at("/ai-seo-tools/other/no-url-tool").url_issue).toBe("missing");
+    expect(at("/ai-writing-tools/other/dead-link-tool").url_issue).toBe("dead");
+    expect(at("/ai-writing-tools/other/drafted-tool").has_draft).toBe(1);
     expect(at("/privacy")).toMatchObject({
       type: "static",
       has_draft: 1,
       admin_view: "pages",
       admin_slug: "privacy",
     });
-    expect(at("/categories/ai-seo-tools")).toMatchObject({ indexing: "noindex", in_sitemap: 0 });
-    expect(at("/categories/ai-writing-tools?sub=SEO & Blogging")).toMatchObject({
+    expect(at("/ai-seo-tools")).toMatchObject({ indexing: "noindex", in_sitemap: 0 });
+    // a declared subcategory with no tools has no page yet; one with tools has its own URL, indexable from 3 tools
+    expect(at("/ai-writing-tools/seo-and-blogging")).toMatchObject({
       type: "subcategory",
-      indexing: "canonical",
+      http: 404,
       in_sitemap: 0,
+    });
+    expect(at("/ai-writing-tools/other")).toMatchObject({
+      type: "subcategory",
+      http: 200,
+      indexing: "index",
+      in_sitemap: 1,
     });
     expect(at("/blog/republished")).toMatchObject({ indexing: "canonical", in_sitemap: 0 });
     expect(at("/learn/books/ai-book")).toMatchObject({ indexing: "noindex", in_sitemap: 0 });
@@ -170,11 +188,11 @@ describe("page inventory", () => {
   it("links each page to the Admin section that manages it", async () => {
     const rows = await loadInventory(db);
     const at = (p: string) => rows.find((r) => r.path === p)!;
-    expect(at("/tools/writer-one")).toMatchObject({
+    expect(at("/ai-writing-tools/other/writer-one")).toMatchObject({
       admin_view: "tools",
       admin_slug: "writer-one",
     });
-    expect(at("/categories/ai-writing-tools")).toMatchObject({
+    expect(at("/ai-writing-tools")).toMatchObject({
       admin_view: "categories",
       admin_q: "ai-writing-tools",
     });
@@ -207,33 +225,40 @@ describe("page inventory", () => {
     const rows = await loadInventory(db);
     const paths = (q: Record<string, unknown>) =>
       filterInventory(rows, q as any).map((r) => r.path);
-    expect(paths({ q: "WRITER ONE" })).toContain("/tools/writer-one"); // title, case-insensitive
+    expect(paths({ q: "WRITER ONE" })).toContain("/ai-writing-tools/other/writer-one"); // title, case-insensitive
     expect(paths({ q: "smart-glasses" })).toEqual(["/gadgets/smart-glasses"]); // slug
     expect(paths({ q: "/learn/books" })).toEqual(
       expect.arrayContaining(["/learn/books", "/learn/books/ai-book"]),
     ); // URL
-    expect(paths({ type: "tool" }).every((p) => p.startsWith("/tools/"))).toBe(true);
+    expect(paths({ type: "tool" }).every((p) => /^(\/[a-z0-9-]+){3}$/.test(p))).toBe(true);
     expect(paths({ type: "agent" })).toEqual(["/agents"]);
     expect(paths({ type: "learning" }).every((p) => p.startsWith("/learn"))).toBe(true);
     expect(paths({ type: "news" })).toEqual(
       expect.arrayContaining(["/news/model-x-released", "/news/category/research"]),
     );
     expect(paths({ status: "draft" })).toEqual(
-      expect.arrayContaining(["/tools/draft-tool", "/learn/courses/draft-course"]),
+      expect.arrayContaining(["/ai-writing-tools/other/draft-tool", "/learn/courses/draft-course"]),
     );
-    expect(paths({ indexing: "noindex" })).toContain("/tools/writer-two");
+    expect(paths({ indexing: "noindex" })).toContain("/ai-writing-tools/other/writer-two");
     expect(paths({ sitemap: "in" }).sort()).toEqual(
       (await sitemapFromDb(db)).map((e) => e.path).sort(),
     );
+    // declared subcategories without tools have no page (404) until a tool is placed there
     expect(paths({ issue: "unreachable" }).sort()).toEqual([
-      "/tools/flagged-tool",
-      "/tools/orphan-tool",
+      "/ai-seo-tools/keyword-research",
+      "/ai-writing-tools/copywriting",
+      "/ai-writing-tools/other/flagged-tool",
+      "/ai-writing-tools/seo-and-blogging",
+      "/old-cat/other/orphan-tool",
     ]);
     expect(paths({ issue: "broken_redirect" })).toEqual(["/tools/old-draft-name"]);
-    expect(paths({ issue: "has_draft" }).sort()).toEqual(["/privacy", "/tools/drafted-tool"]);
+    expect(paths({ issue: "has_draft" }).sort()).toEqual([
+      "/ai-writing-tools/other/drafted-tool",
+      "/privacy",
+    ]);
     expect(paths({ issue: "url_problem" }).sort()).toEqual([
-      "/tools/dead-link-tool",
-      "/tools/no-url-tool",
+      "/ai-seo-tools/other/no-url-tool",
+      "/ai-writing-tools/other/dead-link-tool",
     ]);
 
     const p1 = await listInventory(db, {});

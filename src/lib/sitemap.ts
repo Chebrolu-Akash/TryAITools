@@ -1,5 +1,6 @@
 import type { SitemapData } from "@/lib/catalog/views";
 import { absoluteUrl } from "@/lib/site";
+import { categoryPath } from "@/lib/urls";
 import { FIXED_PAGES } from "@/static/sitemap";
 
 export type SitemapEntry = {
@@ -9,18 +10,23 @@ export type SitemapEntry = {
 };
 
 // Fixed pages come from the list the static build uses, so the live and pre-built sitemaps cannot drift apart.
-// Category and tool pages come from the live catalogue.
+// Category, subcategory and tool pages come from the live catalogue, at their canonical paths (src/lib/urls.ts).
 /** `content`: the content-section entries (src/static/sitemap.ts contentEntries), listed after the fixed pages. */
 export const sitemapEntries = (data: SitemapData, content: SitemapEntry[] = []): SitemapEntry[] => [
   ...FIXED_PAGES.map(({ path, changefreq, priority }) => ({ path, changefreq, priority })),
   ...content.map(({ path, changefreq, priority }) => ({ path, changefreq, priority })),
   ...data.categorySlugs.map((slug): SitemapEntry => ({
-    path: `/categories/${slug}`,
+    path: categoryPath(slug),
     changefreq: "weekly",
     priority: 0.8,
   })),
-  ...data.toolSlugs.map((slug): SitemapEntry => ({
-    path: `/tools/${slug}`,
+  ...data.subcategoryPaths.map((path): SitemapEntry => ({
+    path,
+    changefreq: "weekly",
+    priority: 0.7,
+  })),
+  ...data.toolPaths.map((path): SitemapEntry => ({
+    path,
     changefreq: "monthly",
     priority: 0.6,
   })),

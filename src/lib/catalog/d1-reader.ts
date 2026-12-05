@@ -18,6 +18,12 @@ import { readPricingPlans, type ToolPricing } from "@/lib/pricing-plans";
 import { tagFromSlug, tagsOf } from "@/lib/tags";
 import { offersForToolPage } from "@/lib/offers/reader";
 import {
+  categoryPath,
+  MIN_INDEXABLE_SUBCATEGORY_TOOLS,
+  subcategoryPath,
+  toolPath,
+} from "@/lib/urls";
+import {
   buildCatalog,
   type PublicCategory,
   type PublicTool,
@@ -43,14 +49,14 @@ import {
 export const PUBLIC_TOOLS =
   "t.status = 'published' AND t.needs_review = 0 AND t.category_id IN (SELECT id FROM categories WHERE status = 'published')";
 const TOOL_COLUMNS =
-  "t.slug, t.name, COALESCE(t.url, '') AS url, t.category_id, COALESCE(t.subcategory, '') AS subcategory, t.indexing, t.pricing_model, t.tags";
+  "t.slug, t.name, COALESCE(t.url, '') AS url, t.category_id, COALESCE(t.subcategory, '') AS subcategory, t.indexing, t.pricing_model, t.tags, t.category_id AS home_category_id, COALESCE(t.subcategory, '') AS home_subcategory";
 const ORDER = "ORDER BY t.sort_order, t.id";
 /**
  * Shared category memberships (tool_categories, migration 0010): a public tool also listed on another category page, as a
  * "virtual row" with that category and the membership's subcategory. Its URL and page stay those of the one tool.
  */
 const MEMBER_COLUMNS =
-  "t.slug, t.name, COALESCE(t.url, '') AS url, m.category_id AS category_id, COALESCE(m.subcategory, '') AS subcategory, t.indexing, t.pricing_model, t.tags";
+  "t.slug, t.name, COALESCE(t.url, '') AS url, m.category_id AS category_id, COALESCE(m.subcategory, '') AS subcategory, t.indexing, t.pricing_model, t.tags, t.category_id AS home_category_id, COALESCE(t.subcategory, '') AS home_subcategory";
 const MEMBER_FROM = `tool_categories m JOIN tools t ON t.id = m.tool_id WHERE ${"t.status = 'published' AND t.needs_review = 0 AND t.category_id IN (SELECT id FROM categories WHERE status = 'published')"} AND m.category_id IN (SELECT id FROM categories WHERE status = 'published')`;
 /** A database from before migration 0010 has no tool_categories table: memberships are simply none there. */
 const noMembershipTable = (e: unknown) =>
@@ -127,6 +133,12 @@ export function createD1Reader(db: D1DatabaseLike) {
   const toPublicTool = (r: Row, byId: Map<string, PublicCategoryRow>): PublicTool | null => {
     const cat = byId.get(String(r["category_id"]));
     if (!cat) return null; // category unpublished between two reads: treat as not public
+    // a listing in a secondary category links to the tool's one page, at its primary placement
+    const homeId = r["home_category_id"] == null ? cat.id : String(r["home_category_id"]);
+    const homeSub = String(r["home_subcategory"] ?? r["subcategory"] ?? "");
+    const homeCat = byId.get(homeId);
+    if (!homeCat) return null; // primary category not public: the tool is not public either
+    const moved = homeId !== cat.id || homeSub !== String(r["subcategory"] ?? "");
     return {
       slug: String(r["slug"]),
       name: String(r["name"]),
@@ -136,6 +148,7 @@ export function createD1Reader(db: D1DatabaseLike) {
       subcategory: String(r["subcategory"] ?? ""),
       ...(pricingOf(r["pricing_model"]) ? { pricing: pricingOf(r["pricing_model"])! } : {}),
       ...(tagsOf(r["tags"]).length ? { tags: tagsOf(r["tags"]) } : {}),
+      ...(moved ? { home: { categorySlug: homeCat.slug, subcategory: homeSub } } : {}),
     };
   };
   const toolsFrom = (rows: Row[], cats: PublicCategoryRow[]) => {
@@ -398,9 +411,54 @@ export function createD1Reader(db: D1DatabaseLike) {
       if (/no such column/i.test(e instanceof Error ? e.message : String(e))) return none;
       throw e;
     }
+  } /**
+   * The canonical path of a public tool, by its current slug or a retired one (tool_redirects), or null. Two indexed
+   * lookups at most: used for the old /tools/<slug> URLs and for a tool requested at the wrong place.
+   */
+  async function toolPlace(slug: string): Promise<string | null> {
+    const cats = await categories();
+    const byId = new Map(cats.map((c) => [c.id, c]));
+    const pathOf = (r: Row | null) => {
+      const cat = r && byId.get(String(r["category_id"]));
+      return cat
+        ? toolPath({
+            slug: String(r["slug"]),
+            categorySlug: cat.slug,
+            subcategory: String(r["subcategory"] ?? ""),
+          })
+        : null;
+    };
+    const cols = "t.slug, t.category_id, COALESCE(t.subcategory, '') AS subcategory";
+    return (
+      pathOf(
+        await first(`SELECT ${cols} FROM tools t WHERE t.slug = ? AND ${PUBLIC_TOOLS}`, slug),
+      ) ??
+      pathOf(
+        await first(
+          `SELECT ${cols} FROM tool_redirects r JOIN tools t ON t.id = r.tool_id WHERE r.old_slug = ? AND ${PUBLIC_TOOLS}`,
+          slug,
+        ),
+      )
+    );
   }
 
-  /** The tool page, a redirect target for a retired slug, or null (404). */
+  /** Subcategory names of a public category that have a page (at least one public tool listed under them). */
+  async function subcategoriesWithTools(categoryId: string): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    for (const r of await counts()) if (r.c === categoryId) out.set(r.s, r.n);
+    return out;
+  }
+
+  /** The new path of an old /categories/<slug>[?sub=<name>] URL, or null when the category is not public. */
+  async function categoryPlace(slug: string, sub?: string): Promise<string | null> {
+    const cat = (await categories()).find((c) => c.slug === slug);
+    if (!cat) return null;
+    if (sub && (await subcategoriesWithTools(cat.id)).has(sub))
+      return subcategoryPath(cat.slug, sub);
+    return categoryPath(cat.slug);
+  }
+
+  /** The tool page, the canonical path for a retired slug, or null (404). */
   async function toolPage(slug: string): Promise<ToolPageData | { redirect: string } | null> {
     const cats = await categories();
     const row = await first(
@@ -411,11 +469,8 @@ export function createD1Reader(db: D1DatabaseLike) {
       slug,
     );
     if (!row || !cats.some((c) => c.id === String(row["category_id"]))) {
-      const r = await first(
-        `SELECT t.slug FROM tool_redirects r JOIN tools t ON t.id = r.tool_id WHERE r.old_slug = ? AND ${PUBLIC_TOOLS}`,
-        slug,
-      );
-      return r ? { redirect: String(r["slug"]) } : null;
+      const to = await toolPlace(slug);
+      return to ? { redirect: to } : null;
     }
     const sub = String(row["subcategory"] ?? "");
     // Alternatives draw from the same subcategory (in ANY category: two subcategory names are shared) and then the same
@@ -480,15 +535,47 @@ export function createD1Reader(db: D1DatabaseLike) {
 
   const sitemap = (): Promise<SitemapData> =>
     cached("sitemap", async () => {
-      const [cats, rows] = await Promise.all([
+      const [cats, rows, cnt] = await Promise.all([
         categories(),
-        all(`SELECT t.slug FROM tools t WHERE ${PUBLIC_TOOLS} AND t.indexing = 'index' ${ORDER}`),
+        all(
+          `SELECT t.slug, t.category_id, COALESCE(t.subcategory, '') AS subcategory FROM tools t
+            WHERE ${PUBLIC_TOOLS} AND t.indexing = 'index' ${ORDER}`,
+        ),
+        counts(),
       ]);
+      const byId = new Map(cats.map((c) => [c.id, c]));
+      const listed = cats.filter((c) => c.indexable);
       return {
-        categorySlugs: cats.filter((c) => c.indexable).map((c) => c.slug),
-        toolSlugs: rows.map((r) => String(r["slug"])),
+        categorySlugs: listed.map((c) => c.slug),
+        subcategoryPaths: listed.flatMap((c) =>
+          cnt
+            .filter((r) => r.c === c.id && r.n >= MIN_INDEXABLE_SUBCATEGORY_TOOLS)
+            .map((r) => subcategoryPath(c.slug, r.s)),
+        ),
+        toolPaths: rows.flatMap((r) => {
+          const cat = byId.get(String(r["category_id"]));
+          return cat
+            ? [
+                toolPath({
+                  slug: String(r["slug"]),
+                  categorySlug: cat.slug,
+                  subcategory: String(r["subcategory"] ?? ""),
+                }),
+              ]
+            : [];
+        }),
       };
     });
 
-  return { source: "d1" as const, summary, browse, toolsPage, categoryPage, toolPage, sitemap };
+  return {
+    source: "d1" as const,
+    summary,
+    browse,
+    toolsPage,
+    categoryPage,
+    toolPage,
+    toolPlace,
+    categoryPlace,
+    sitemap,
+  };
 }

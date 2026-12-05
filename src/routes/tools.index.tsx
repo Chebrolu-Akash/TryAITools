@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { categoryPath, toolPath } from "@/lib/urls";
 import { ChevronRight, LayoutGrid, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CategoryPicksStrip } from "@/components/site/CategoryPicksStrip";
@@ -222,7 +223,7 @@ function ToolsPage() {
                     id: t.slug,
                     label: t.name,
                     sub: t.subcategory || t.category,
-                    href: `/tools/${t.slug}`,
+                    href: toolPath(t),
                   })),
                 ...categories
                   .filter((c) => hits(s, c.name))
@@ -231,7 +232,7 @@ function ToolsPage() {
                     id: `category:${c.slug}`,
                     label: c.name,
                     sub: `Category · ${c.toolCount} tools`,
-                    href: `/categories/${c.slug}`,
+                    href: categoryPath(c.slug),
                   })),
               ]}
               label="Search all AI tools"
@@ -246,7 +247,12 @@ function ToolsPage() {
           />
           {!filtering && featured.length > 0 && (
             <CategoryPicksStrip
-              picks={featured.map((f) => ({ slug: f.slug, name: f.label, logo: f.logo }))}
+              picks={featured.map((f) => ({
+                slug: f.slug,
+                name: f.label,
+                logo: f.logo,
+                path: f.path,
+              }))}
               label="all categories"
             />
           )}

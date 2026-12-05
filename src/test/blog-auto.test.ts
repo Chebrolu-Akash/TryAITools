@@ -199,8 +199,8 @@ describe("duplicate topics", () => {
     ).toMatch(/too similar/);
   });
   it("leaves tool-page and category-page topics to those pages", async () => {
-    expect(await reason("Jasper review and pricing")).toMatch(/tool page \/tools\/jasper/);
-    expect(await reason("Best writing AI tools")).toMatch(/category page \/categories\/writing/);
+    expect(await reason("Jasper review and pricing")).toMatch(/tool page of Jasper/);
+    expect(await reason("Best writing AI tools")).toMatch(/category page \/writing$/);
     expect(await reason("How to choose AI writing assistants for a small team")).toBeNull();
   });
 });
@@ -324,10 +324,10 @@ describe("the 13 quality gates", () => {
       sources,
       reachable: Object.fromEntries(sources.map((s) => [s.url, true])),
       publicPaths: new Set([
-        "/tools/jasper",
-        "/tools/copy-ai",
-        "/tools/writer",
-        "/categories/writing",
+        "/writing/other/jasper",
+        "/writing/other/copy-ai",
+        "/writing/other/writer",
+        "/writing",
       ]),
       slugTaken: false,
       duplicate: null,
@@ -436,7 +436,9 @@ describe("the 13 quality gates", () => {
       "links",
       "a link to a page that is not public",
       () =>
-        input({ publicPaths: new Set(["/tools/jasper", "/tools/copy-ai", "/categories/writing"]) }),
+        input({
+          publicPaths: new Set(["/writing/other/jasper", "/writing/other/copy-ai", "/writing"]),
+        }),
     ],
     [
       "seo",

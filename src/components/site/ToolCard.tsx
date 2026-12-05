@@ -4,6 +4,7 @@ import type { PublicTool } from "@/lib/catalog/model";
 import { PRICING_LABELS } from "@/lib/pricing";
 import { tagsOf } from "@/lib/tags";
 import { domainOf, dropAI, logoOf, shortName } from "@/lib/tool-utils";
+import { categoryPath, toolPath } from "@/lib/urls";
 
 // Plain links (full page loads): public pages are pre-built static HTML, so following a link must request that file, not
 // run the client router (which would call the Worker). The card's styles live in src/styles.css (.tool-card*).
@@ -16,7 +17,7 @@ export function ToolCard({
 }) {
   const [err, setErr] = useState(false);
   const logo = logoOf(tool.url);
-  const href = `/tools/${tool.slug}`;
+  const href = toolPath(tool);
   return (
     <div className="group tool-card">
       <div className="flex items-start gap-3">
@@ -48,7 +49,7 @@ export function ToolCard({
       <div className="mt-4 flex flex-wrap gap-1.5">
         {showCategory && (
           <a
-            href={`/categories/${tool.categorySlug}`}
+            href={categoryPath(tool.categorySlug)}
             className="tool-card-chip inline-flex items-center gap-1 bg-accent font-medium text-accent-foreground"
           >
             <CategoryIcon slug={tool.categorySlug} className="h-3 w-3" />
