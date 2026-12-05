@@ -106,9 +106,11 @@ function Badges({ a }: { a: AgentCard }) {
 // Official site icon via the favicon service the Tools cards already use (allowed by the CSP). A docs host whose own
 // icon is a generic placeholder maps to its vendor's site.
 const LOGO_DOMAIN: Record<string, string> = { "openai.github.io": "openai.com" };
+// Self-hosted copies of a site's own icon where the favicon service still serves an outdated one (public/ root files).
+const LOGO_FILE: Record<string, string> = { "clickai.in": "/agent-logo-clickai.png" };
 const logoFor = (url: string | null) => {
   const host = url ? domainOf(url) : "";
-  return host ? logoOf(`https://${LOGO_DOMAIN[host] ?? host}`) : "";
+  return host ? (LOGO_FILE[host] ?? logoOf(`https://${LOGO_DOMAIN[host] ?? host}`)) : "";
 };
 
 /** The product's logo, or its initial when there is no logo (no URL, failed load, or the service's 16px placeholder). */

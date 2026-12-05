@@ -1,11 +1,15 @@
 // Small display helpers with no data imports, so browser code can use them without bundling tools.json.
 
+// Affiliate link hosts shown as the product's own site (they have no icon of their own).
+const SITE_OF: Record<string, string> = { "try.elevenlabs.io": "elevenlabs.io" };
+
 /** The tool's own site: an Awin tracking link (awin1.com/cread.php?...&ued=<site>) is shown as its `ued` destination. */
 export const domainOf = (url: string) => {
   try {
     const u = new URL(url);
     const ued = /(^|\.)awin1\.com$/.test(u.hostname) ? u.searchParams.get("ued") : null;
-    return new URL(ued || url).hostname.replace(/^www\./, "");
+    const host = new URL(ued || url).hostname.replace(/^www\./, "");
+    return SITE_OF[host] ?? host;
   } catch {
     return "";
   }

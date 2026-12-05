@@ -70,6 +70,11 @@ describe("agent card logos", () => {
     expect(img.getAttribute("src")).toContain("domain=openai.com");
   });
 
+  it("uses a self-hosted icon where the favicon service is outdated", () => {
+    const img = tile(card(agent({ url: "https://clickai.in/" }))).querySelector("img")!;
+    expect(img.getAttribute("src")).toBe("/agent-logo-clickai.png");
+  });
+
   it("falls back to the initial with no URL, on a load error, and for the 16px placeholder", () => {
     expect(tile(card(agent({ url: null }))).textContent).toBe("D");
 

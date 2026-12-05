@@ -13,4 +13,7 @@ describe("domainOf", () => {
     expect(domainOf("https://rytr.me/?via=tryaitools-io&ued=https://x.com")).toBe("rytr.me");
     expect(domainOf("not a url")).toBe("");
   });
+  it("shows an icon-less affiliate host as the product's site", () => {
+    expect(logoOf("https://try.elevenlabs.io/zhk5bv5pelco")).toContain("domain=elevenlabs.io");
+  });
 });
