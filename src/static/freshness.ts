@@ -38,6 +38,8 @@ export type BuildInfo = {
   newsVersion?: string;
   /** meta.blog_version of the snapshot; absent in builds made before the blog had its own key. */
   blogVersion?: string;
+  /** Tool slug ("*" = all) -> when a published offer on it starts or expires after the build (absent = none). */
+  offerChangeAt?: Record<string, string>;
 };
 export type Freshness = {
   version: string;
@@ -58,6 +60,11 @@ export type Freshness = {
   changedCategories: Set<string>;
   /** Paths of static pages that link to a hidden tool or category. */
   affected: Set<string>;
+  /**
+   * An offer targeting EVERY tool was published, unpublished, disabled or deleted since the build: every tool page is
+   * rendered fresh until the next build. (Offers for some tools put just those slugs into changedTools.)
+   */
+  allToolsChanged?: boolean;
 };
 export const CONTENT_PATHS = ["learn", "gadgets", "agents", "guest-articles", "blog"] as const;
 export type ContentPath = (typeof CONTENT_PATHS)[number];
@@ -131,7 +138,7 @@ export function decide(page: Exclude<PageKind, { kind: "pass" }>, f: Freshness):
   if (f.unchanged) return "static";
   if (page.kind === "tool") {
     if (f.hiddenTools.has(page.slug)) return "not-found";
-    if (f.changedTools.has(page.slug)) return "dynamic";
+    if (f.changedTools.has(page.slug) || f.allToolsChanged) return "dynamic";
   }
   if (page.kind === "category") {
     if (f.hiddenCategories.has(page.slug)) return "not-found";
@@ -168,7 +175,8 @@ export async function changesSince(db: D1DatabaseLike, snapshotAt: string) {
     ),
     all("SELECT slug, status FROM categories WHERE updated_at > ?", snapshotAt),
     all(
-      "SELECT action, entity_id FROM audit_events WHERE at > ? AND action IN ('tool.delete', 'category.delete')",
+      // offer.page: an offer shown on these tool pages changed (src/lib/offers/admin.ts); entity_id = slug or "*"
+      "SELECT action, entity_id FROM audit_events WHERE at > ? AND action IN ('tool.delete', 'category.delete', 'offer.page')",
       snapshotAt,
     ),
     // Slugs renamed since the build: the old static page must not be served; the app answers with the 301.
@@ -186,9 +194,14 @@ export async function changesSince(db: D1DatabaseLike, snapshotAt: string) {
   const changedCategories = new Set<string>();
   for (const r of categories)
     (r["status"] !== "published" ? hiddenCategories : changedCategories).add(String(r["slug"]));
+  let allToolsChanged = false;
+  const offerPages: string[] = [];
   for (const r of deletions) {
     const slug = String(r["entity_id"]);
-    if (r["action"] === "tool.delete") {
+    if (r["action"] === "offer.page") {
+      if (slug === "*") allToolsChanged = true;
+      else offerPages.push(slug);
+    } else if (r["action"] === "tool.delete") {
       hiddenTools.add(slug);
       changedTools.delete(slug);
     } else {
@@ -201,5 +214,12 @@ export async function changesSince(db: D1DatabaseLike, snapshotAt: string) {
     hiddenTools.delete(slug);
     changedTools.add(slug);
   }
-  return { hiddenTools, changedTools, hiddenCategories, changedCategories };
+  for (const slug of offerPages) if (!hiddenTools.has(slug)) changedTools.add(slug);
+  return {
+    hiddenTools,
+    changedTools,
+    hiddenCategories,
+    changedCategories,
+    ...(allToolsChanged ? { allToolsChanged } : {}),
+  };
 }

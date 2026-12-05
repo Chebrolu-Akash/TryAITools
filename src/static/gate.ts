@@ -46,6 +46,7 @@ import {
 import { legacyCoursePath } from "@/lib/content/legacy";
 import { serveMedia, type MediaReader } from "@/lib/media-serve";
 import { handleStats, STATS_PATH } from "@/lib/stats";
+import { offerChangeDue } from "@/lib/offers/model";
 
 type Fetcher = { fetch(input: Request | string): Promise<Response> };
 type Env = { DB?: D1DatabaseLike; ASSETS?: Fetcher } & Record<string, unknown>;
@@ -400,6 +401,14 @@ export function createGate(
         }
         return app.fetch(request, env, ctx);
       }
+      // A published offer on this tool page starts after the build: render it fresh from then on (no D1 read here; the
+      // time comes from build.json, see offerChangeTimes in src/lib/offers/model.ts). Expiry never triggers this.
+      if (
+        decision === "static" &&
+        page.kind === "tool" &&
+        offerChangeDue(info.offerChangeAt, page.slug, new Date(now()).toISOString())
+      )
+        return app.fetch(request, env, ctx);
       if (decision === "static") {
         // Once anything has changed, a pre-built tool or category page is served only after its row confirms it is still
         // public (one indexed lookup). Renames, deletions or edits that change detection did not see go to the app

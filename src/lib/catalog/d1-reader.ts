@@ -16,6 +16,7 @@ import type { D1DatabaseLike } from "@/lib/db/types";
 import { pricingOf } from "@/lib/pricing";
 import { readPricingPlans, type ToolPricing } from "@/lib/pricing-plans";
 import { tagFromSlug, tagsOf } from "@/lib/tags";
+import { offersForToolPage } from "@/lib/offers/reader";
 import {
   buildCatalog,
   type PublicCategory,
@@ -403,7 +404,7 @@ export function createD1Reader(db: D1DatabaseLike) {
   async function toolPage(slug: string): Promise<ToolPageData | { redirect: string } | null> {
     const cats = await categories();
     const row = await first(
-      `SELECT ${TOOL_COLUMNS}, t.tagline, t.overview, t.best_for, t.features, t.pros, t.limits, t.steps, t.tips,
+      `SELECT ${TOOL_COLUMNS}, t.id AS tool_id, t.tagline, t.overview, t.best_for, t.features, t.pros, t.limits, t.steps, t.tips,
               t.seo_title, t.seo_description, t.content_source, t.pricing_plans, t.pricing_source,
               t.pricing_checked_at
          FROM tools t WHERE t.slug = ? AND ${PUBLIC_TOOLS}`,
@@ -463,7 +464,18 @@ export function createD1Reader(db: D1DatabaseLike) {
           checkedAt: checked && /^\d{4}-\d{2}-\d{2}$/.test(checked) ? checked : null,
         }
       : null;
-    return toolPageOf(local, tool, copy, pricing);
+    const page = toolPageOf(local, tool, copy, pricing);
+    const offers = await offersForToolPage(
+      db,
+      {
+        id: String(row["tool_id"]),
+        categoryId: String(row["category_id"]),
+        url: String(row["url"] ?? ""),
+      },
+      new Date().toISOString(),
+    );
+    // only when there is something to show: a page without offers keeps exactly its previous HTML and data
+    return offers.length ? { ...page, offers } : page;
   }
 
   const sitemap = (): Promise<SitemapData> =>

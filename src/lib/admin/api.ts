@@ -74,6 +74,8 @@ export type AdminApiDeps = {
   blogGemini?: () => Promise<Gemini | null>;
   /** fetch used by blog automation research and link checks (tests); defaults to the global fetch. */
   blogFetch?: typeof fetch;
+  /** fetch used by a manual offer discovery run (tests); defaults to the global fetch. */
+  offersFetch?: typeof fetch;
 };
 
 const SECTION_SCHEMAS = {
@@ -281,6 +283,93 @@ export async function handleAdminApi(request: Request, deps: AdminApiDeps): Prom
             200,
             await bulk.undoChunk(ctx(), id, await readJson(request, bulk.bulkUndoSchema)),
           );
+      }
+      throw new HttpError(404, "not_found", "Not found.");
+    }
+
+    // Admin > Offers (src/lib/offers): referral codes, offers, campaign banners and optional discovery.
+    if (a === "offers") {
+      const [o, dsc] = await Promise.all([
+        import("@/lib/offers/admin"),
+        import("@/lib/offers/discovery"),
+      ]);
+      const idAt = (i: number) => {
+        const v = segs[i];
+        if (!v || !UUID.test(v)) throw new HttpError(400, "invalid_id", "Invalid id.");
+        return v;
+      };
+      const b = segs[1];
+      if (segs.length === 1) {
+        if (method === "GET") return respond(200, await o.listOffers(db, q, ctx().now));
+        allow("POST");
+        return respond(
+          201,
+          await o.createOffer(ctx(), await readJson(request, o.offerCreateSchema)),
+        );
+      }
+      if (b === "targets" && segs.length === 2)
+        return (allow("GET"), respond(200, await o.targetOptions(db, q)));
+      if (b === "discovery" && segs.length === 2) {
+        if (method === "GET") return respond(200, await dsc.getDiscovery(db));
+        allow("PUT");
+        return respond(
+          200,
+          await dsc.setDiscovery(ctx(), await readJson(request, dsc.discoverySettingSchema)),
+        );
+      }
+      if (b === "discovery" && segs[2] === "run" && segs.length === 3) {
+        allow("POST");
+        if (!db) throw new HttpError(503, "database_unavailable", "The database is not available.");
+        return respond(
+          200,
+          await dsc.runDiscovery({
+            db,
+            trigger: "manual",
+            now: ctx().now,
+            ...(deps.offersFetch ? { fetch: deps.offersFetch } : {}),
+          }),
+        );
+      }
+      if (b === "sources" && segs.length === 2) {
+        allow("POST");
+        return respond(
+          201,
+          await dsc.addSource(ctx(), await readJson(request, dsc.sourceCreateSchema)),
+        );
+      }
+      if (b === "sources" && segs.length === 3) {
+        const sid = idAt(2);
+        if (method === "DELETE")
+          return respond(
+            200,
+            await dsc.deleteSource(ctx(), sid, await readJson(request, dsc.sourceDeleteSchema)),
+          );
+        allow("PUT");
+        return respond(
+          200,
+          await dsc.updateSource(ctx(), sid, await readJson(request, dsc.sourceUpdateSchema)),
+        );
+      }
+      const oid = idAt(1);
+      if (segs.length === 2) {
+        if (method === "GET") return respond(200, await o.getOffer(db, oid, ctx().now));
+        if (method === "DELETE")
+          return respond(
+            200,
+            await o.deleteOffer(ctx(), oid, await readJson(request, o.offerDeleteSchema)),
+          );
+        allow("PUT");
+        return respond(
+          200,
+          await o.updateOffer(ctx(), oid, await readJson(request, o.offerUpdateSchema)),
+        );
+      }
+      if (segs.length === 3 && c === "action") {
+        allow("POST");
+        return respond(
+          200,
+          await o.offerAction(ctx(), oid, await readJson(request, o.offerActionSchema)),
+        );
       }
       throw new HttpError(404, "not_found", "Not found.");
     }

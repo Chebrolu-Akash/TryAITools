@@ -6,6 +6,7 @@ import { CopyPrompt } from "@/components/site/CopyPrompt";
 import { Page } from "@/components/site/Layout";
 import { HeroOrb, ToolHeroBackdrop } from "@/components/site/ToolHero";
 import { PricingDisclaimer, ToolPricingSection } from "@/components/site/ToolPricingSection";
+import { ToolOffers } from "@/components/site/ToolOffers";
 import { fetchToolPage } from "@/lib/catalog/api";
 import type { PublicTool } from "@/lib/catalog/model";
 import { pageHead } from "@/lib/seo";
@@ -190,6 +191,7 @@ function ToolPage() {
     related: more,
     relatedCategories: cats,
     pricing,
+    offers,
   } = Route.useLoaderData();
   const name = cleanName(tool);
   // long names get a smaller title, and the orb waits for wider screens, so words never break mid-way
@@ -342,6 +344,8 @@ function ToolPage() {
             <dd className="mt-1 text-foreground/75">{c.bestFor}</dd>
           </dl>
         </Section>
+
+        {offers && offers.length > 0 && <ToolOffers offers={offers} name={name} />}
 
         {hasDetails && (
           <div className="grid gap-6 md:grid-cols-2">

@@ -48,7 +48,29 @@ export async function runNews(env: Env, trigger: Trigger): Promise<RunReport | n
   return report;
 }
 
+/**
+ * Offer discovery (src/lib/offers/discovery.ts) rides on this cron: it does nothing unless the owner switched it on in
+ * Admin > Offers, checks each configured source at most once a day, and only ever creates Pending Review drafts.
+ * OFFERS_DISCOVERY_ENABLED = "0" pauses it without touching the news schedule.
+ */
+export async function runOfferDiscovery(env: Env): Promise<void> {
+  const db = env["DB"];
+  if (env["OFFERS_DISCOVERY_ENABLED"] === "0" || !isDb(db)) return;
+  const { runDiscovery } = await import("@/lib/offers/discovery");
+  const r = await runDiscovery({ db, trigger: "cron" });
+  if (r.status !== "disabled")
+    console.log(
+      `offers: discovery ${r.status} checked=${r.checked} found=${r.found} new=${r.created} repeated=${r.repeated}` +
+        (r.skipped.length ? ` skipped=${r.skipped.length}` : ""),
+    );
+}
+
 export async function scheduled(_controller: unknown, env: Env, ctx: Ctx): Promise<void> {
+  ctx.waitUntil(
+    runOfferDiscovery(env).catch((e) =>
+      console.error("offers: discovery failed", e instanceof Error ? e.message : e),
+    ),
+  );
   if (env["NEWS_CRON_ENABLED"] === "0") return;
   ctx.waitUntil(
     runNews(env, "cron").catch((e) =>

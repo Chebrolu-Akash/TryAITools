@@ -299,6 +299,52 @@ describe("gate against D1 and the Admin API", () => {
     expect((await get("/categories/no-such-category")).how).toBe("404");
   });
 
+  it("offers: a start time from build.json renders that tool page fresh by the gate's own clock; publishing re-renders only its pages", async () => {
+    const info = JSON.parse(assets.get(BUILD_INFO_PATH)!);
+    const at = (ms: number) => new Date(ms).toISOString();
+    assets.set(
+      BUILD_INFO_PATH,
+      JSON.stringify({
+        ...info,
+        // times relative to the injected clock (not the machine's): proves the gate reads now(), not new Date()
+        offerChangeAt: { claude: at(clock - 1), figma: at(clock + 60_000) },
+      }),
+    );
+    gate = createGate(app, { now: () => clock });
+    expect((await get("/tools/claude")).how).toBe("dynamic"); // due: rendered with the offers live now
+    expect((await get("/tools/figma")).how).toBe("static"); // not yet
+    expect((await get("/tools/chatgpt")).how).toBe("static");
+    expect((await get("/")).how).toBe("static");
+    clock += 60_000; // the start time arrives on the gate's clock
+    expect((await get("/tools/figma")).how).toBe("dynamic");
+    expect((await get("/tools/chatgpt")).how).toBe("static");
+    clock -= 60_000;
+
+    assets.set(BUILD_INFO_PATH, JSON.stringify(info));
+    gate = createGate(app, { now: () => clock });
+    const toolId = db.raw.prepare("SELECT id FROM tools WHERE slug = 'semrush'").get().id;
+    const created = await admin("POST", "offers", {
+      kind: "offer",
+      data: {
+        title: "Semrush trial",
+        types: ["bonus"],
+        bonusAmount: "14 days",
+        bonusUnit: "of Pro",
+        targets: [{ scope: "tool", id: toolId }],
+      },
+    });
+    expect(created.status).toBe(201);
+    expect((await get("/tools/semrush")).how).toBe("static"); // a saved draft changes nothing public
+    const pub = await admin("POST", `offers/${created.json.id}/action`, {
+      action: "publish",
+      updated_at: created.json.updated_at,
+    });
+    expect(pub.status).toBe(200);
+    expect((await get("/tools/semrush")).how).toBe("dynamic");
+    expect((await get("/tools/claude")).how).toBe("static");
+    expect((await get("/categories/ai-seo-tools")).how).toBe("static");
+  });
+
   it("unpublish: the tool's page is 404 at once; pages that list it render fresh; others stay static; republish restores", async () => {
     expect(await act("chatgpt", "unpublish")).toBe(200);
     expect((await get("/tools/chatgpt")).how).toBe("404");

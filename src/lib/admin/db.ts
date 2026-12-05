@@ -176,7 +176,9 @@ export type AuditGuard = {
     | "media"
     | "news_articles"
     | "news_sources"
-    | "site_pages";
+    | "site_pages"
+    | "offers"
+    | "offer_sources";
   key: "id" | "slug" | "path";
   value: string;
   stamp: "created_at" | "updated_at";

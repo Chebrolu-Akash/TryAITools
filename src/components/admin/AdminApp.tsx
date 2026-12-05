@@ -12,6 +12,7 @@ import {
   Megaphone,
   Menu,
   Newspaper,
+  TicketPercent,
   Wrench,
   X,
 } from "lucide-react";
@@ -30,6 +31,7 @@ import {
   type ListParams,
 } from "./list-state";
 import { NewsView } from "./NewsView";
+import { OfferEditor, OffersList } from "./OffersView";
 import { PagesList } from "./PagesInventory";
 import { PageEditor } from "./PagesView";
 import { SectionEditor, SectionList } from "./SectionsView";
@@ -49,7 +51,8 @@ export type AdminSearch = {
     | "gadgets"
     | "agents"
     | "guest-articles"
-    | "news";
+    | "news"
+    | "offers";
   slug?: string | undefined;
   new?: "1" | undefined;
   /** List page, a plain number in the URL (?page=3). */
@@ -81,6 +84,7 @@ const NAV: {
   { view: "guest-articles", label: "Guest articles", icon: Megaphone },
   { view: "blog", label: "Blog", icon: FileText },
   { view: "news", label: "AI News", icon: Newspaper },
+  { view: "offers", label: "Referral & Offers", icon: TicketPercent },
 ];
 
 export function AdminApp({ search, nav: rawNav }: { search: AdminSearch; nav: Nav }) {
@@ -264,6 +268,12 @@ export function AdminApp({ search, nav: rawNav }: { search: AdminSearch; nav: Na
                     <PagesList nav={nav} />
                   ))}
                 {view === "news" && <NewsView />}
+                {view === "offers" &&
+                  (search.slug || search.new ? (
+                    <OfferEditor key={search.slug ?? "new"} id={search.slug} nav={nav} />
+                  ) : (
+                    <OffersList nav={nav} />
+                  ))}
                 {view === "blog" &&
                   (search.slug || search.new ? (
                     <PostEditor key={search.slug ?? "new"} slug={search.slug} nav={nav} />

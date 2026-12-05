@@ -15,6 +15,7 @@ const VIEWS = [
   "agents",
   "guest-articles",
   "news",
+  "offers",
 ] as const;
 const slugLike = (v: unknown) =>
   typeof v === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80 ? v : undefined;
@@ -43,6 +44,12 @@ export const Route = createFileRoute("/admin")({
     type: token(s["type"]),
     sitemap: token(s["sitemap"]),
     issue: token(s["issue"]),
+    // Offers dashboard filters: a vendor domain and a tool slug
+    vendor:
+      typeof s["vendor"] === "string" && /^[a-z0-9.-]{1,120}$/.test(s["vendor"])
+        ? s["vendor"]
+        : undefined,
+    tool: slugLike(s["tool"]),
     // a plain number in the URL (?page=3)
     page: /^[1-9][0-9]{0,4}$/.test(String(s["page"] ?? "")) ? Number(s["page"]) : undefined,
   }),

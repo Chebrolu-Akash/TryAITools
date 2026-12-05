@@ -4,6 +4,7 @@
 import { featuredFrom, type FeaturedTool } from "@/lib/featured";
 import { isPricingFilter, matchesPricing, type PricingFilter } from "@/lib/pricing";
 import type { ToolPricing } from "@/lib/pricing-plans";
+import type { PublicOffer } from "@/lib/offers/model";
 import { matchesTag, tagFromSlug } from "@/lib/tags";
 import type { ToolContent } from "@/lib/tool-content";
 import {
@@ -84,6 +85,8 @@ export type ToolPageData = {
   relatedCategories: CategoryLink[];
   /** Detailed pricing plans entered in the admin (D1 only); null when there are none. */
   pricing: ToolPricing | null;
+  /** Published, live referral codes / offers / campaign banners (D1 only); absent when there are none. */
+  offers?: PublicOffer[];
 };
 export type SitemapData = { categorySlugs: string[]; toolSlugs: string[] };
 

@@ -66,10 +66,10 @@ function allowedFor(
 }
 
 /** True when `url` may be fetched under this robots.txt (see the policy above). */
-export function robotsAllows(txt: string, url: string): boolean {
+export function robotsAllows(txt: string, url: string, agents: string[] = AGENT_TOKENS): boolean {
   const groups = parseRobots(txt);
   const u = new URL(url);
   const path = u.pathname + u.search;
   // Our own agent follows the "*" group when not named; the AI opt-out agents count only when named explicitly.
-  return AGENT_TOKENS.every((agent, i) => allowedFor(groups, agent, path, i === 0));
+  return agents.every((agent, i) => allowedFor(groups, agent, path, i === 0));
 }

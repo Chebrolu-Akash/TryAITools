@@ -21,6 +21,12 @@ import { randomUUID } from "node:crypto";
 // Plain TypeScript modules shared with the gate (Node strips their type annotations; they have no runtime imports).
 import { SEARCH_INDEX_PATH, searchIndexFromDb } from "../../src/static/search.ts";
 import { SITEMAP_DATA_PATH, sitemapFiles, sitemapFromDb } from "../../src/static/sitemap.ts";
+import {
+  LIVE_OFFERS_SQL,
+  noOffersTable,
+  offerChangeTimes,
+  parseLiveOffer,
+} from "../../src/lib/offers/model.ts";
 
 const SITE = "https://tryaitools.io";
 const STATIC_PAGES = [
@@ -354,6 +360,40 @@ writeFileSync(
 writeFileSync(join(staging, SEARCH_INDEX_PATH), JSON.stringify(searchIndex));
 writeFileSync(join(staging, "_static/redirects.json"), JSON.stringify(redirects));
 const files = [...paths.map(fileFor), "404.html", ...[...sitemapOut.keys()].map((p) => p.slice(1))];
+// Offers (migration 0020): when a published offer starts after this build, the gate renders the tool pages it targets
+// fresh from that moment (offerChangeTimes). The pages were rendered with only the offers live then; an offer that expires
+// later hides itself in the browser and is dropped by the next build (no live render for an expiry).
+let offerChangeAt = {};
+try {
+  const live = raw
+    .prepare(LIVE_OFFERS_SQL)
+    .all(new Date(t0).toISOString())
+    .map(parseLiveOffer)
+    .filter(Boolean);
+  if (live.length) {
+    const members = new Map();
+    try {
+      for (const m of raw.prepare("SELECT tool_id, category_id FROM tool_categories").all())
+        members.set(m.tool_id, [...(members.get(m.tool_id) ?? []), m.category_id]);
+    } catch {
+      // no tool_categories table (before migration 0010): no shared memberships
+    }
+    const tools = raw
+      .prepare(
+        `SELECT t.id, t.slug, COALESCE(t.url, '') AS url, t.category_id FROM tools t WHERE ${PUBLIC}`,
+      )
+      .all()
+      .map((t) => ({
+        id: t.id,
+        slug: t.slug,
+        url: t.url,
+        categoryIds: [t.category_id, ...(members.get(t.id) ?? [])],
+      }));
+    offerChangeAt = offerChangeTimes(live, tools, new Date(t0).toISOString());
+  }
+} catch (e) {
+  if (!noOffersTable(e)) fail(`offers: ${e instanceof Error ? e.message : e}`);
+}
 const build = {
   buildId: randomUUID(),
   snapshotVersion,
@@ -363,6 +403,7 @@ const build = {
   blogVersion,
   generatedAt: new Date().toISOString(),
   pages: files.length,
+  ...(Object.keys(offerChangeAt).length ? { offerChangeAt } : {}),
 };
 mkdirSync(join(staging, "_static"), { recursive: true });
 writeFileSync(join(staging, "_static/build.json"), JSON.stringify(build));

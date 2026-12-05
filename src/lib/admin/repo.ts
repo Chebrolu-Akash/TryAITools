@@ -134,7 +134,9 @@ export async function getStats(db: AdminDb | null) {
     }
     const recent = await d
       .prepare(
-        "SELECT at, actor_email, action, entity_type, entity_id, summary FROM audit_events ORDER BY id DESC LIMIT 10",
+        // offer.page rows are the static gate's per-page markers (src/lib/offers/admin.ts), not owner activity: a
+        // category or site-wide offer writes one per tool page and would push every real action off this list.
+        "SELECT at, actor_email, action, entity_type, entity_id, summary FROM audit_events WHERE action <> 'offer.page' ORDER BY id DESC LIMIT 10",
       )
       .all<Row>();
     return { tools: t, categories: c, blog, recent: recent.results };

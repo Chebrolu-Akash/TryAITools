@@ -20,6 +20,9 @@ export const LIST_KEYS = [
   "page",
   // Blog: Posts / Automation tab.
   "tab",
+  // Offers: vendor domain and tool slug filters.
+  "vendor",
+  "tool",
 ] as const;
 export type ListKey = (typeof LIST_KEYS)[number];
 export type ListParams = Partial<Record<ListKey, string | undefined>>;
