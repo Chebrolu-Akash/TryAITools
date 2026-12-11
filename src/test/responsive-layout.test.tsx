@@ -538,8 +538,9 @@ describe("site header and footer", () => {
     const c = render(<Header />).container;
     const row = c.querySelector("nav[aria-label='Main']")!.parentElement;
     expect(classes(row).has("xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]")).toBe(true);
-    expect([...classes(row)].some((x) => x.startsWith("lg:grid-cols"))).toBe(false);
-    expect(hasAll(row!.lastElementChild!.previousElementSibling, "hidden xl:block")).toBe(true);
+    expect(hasAll(row, "lg:grid-cols-[1fr_auto_auto] lg:gap-2")).toBe(true); // logo, links, search
+    const search = row!.lastElementChild!.querySelector("button[aria-label^='Search']");
+    expect(search).not.toBeNull();
   });
 
   it("footer links are 44px tap targets below lg", () => {

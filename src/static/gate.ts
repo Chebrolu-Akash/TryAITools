@@ -28,9 +28,12 @@ import {
   type Freshness,
 } from "./freshness";
 import {
+  contentHits,
   SEARCH_INDEX_PATH,
   searchListSince,
   searchPage,
+  siteSearch,
+  type SearchHit,
   type SearchIndex,
   type SearchList,
 } from "./search";
@@ -144,6 +147,7 @@ export function createGate(
   let reads = 0;
   const assetJson = new Map<string, Promise<unknown>>(); // build files never change within a deployment
   const searchLists = perVersion<SearchList>();
+  const contentLists = perVersion<SearchHit[]>();
   const sitemaps = perVersion<Map<string, string>>();
 
   async function buildInfo(env: Env): Promise<BuildInfo | null> {
@@ -293,6 +297,19 @@ export function createGate(
             searchListSince(env.DB!, index, info.snapshotAt, f.hiddenTools),
           );
       const q = Object.fromEntries(url.searchParams);
+      if (q["scope"] === "site") {
+        // agents, learning resources, gadgets, news and articles: as built, or read once per change
+        const content =
+          f.contentUnchanged && f.newsUnchanged && f.blogUnchanged && index.content
+            ? index.content
+            : await contentLists(
+                `${f.contentVersion}|${f.newsVersion}|${f.blogVersion}`,
+                f.seq,
+                () => contentHits(env.DB!),
+              );
+        const page = searchPage(list, normalizeToolsQuery({ q: q["q"] ?? "" }), PAGE_SIZE);
+        return json(siteSearch(list, content, page));
+      }
       return json(
         searchPage(list, normalizeToolsQuery({ ...q, page: Number(q["page"] ?? 1) }), PAGE_SIZE),
       );

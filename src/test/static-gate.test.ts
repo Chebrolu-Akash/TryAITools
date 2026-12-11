@@ -887,6 +887,29 @@ describe("gate against D1 and the Admin API", () => {
     await sameAsD1();
   });
 
+  it("site-wide search finds an agent published after the build, and not once it is unpublished", async () => {
+    const found = async () =>
+      JSON.parse((await get("/api/search?scope=site&q=zedqx")).text).hits.map((h: any) => h.href);
+    const version = (v: string) =>
+      db.raw.exec(
+        `INSERT INTO meta (key, value) VALUES ('content_version', '${v}') ON CONFLICT(key) DO UPDATE SET value = '${v}'`,
+      );
+    expect(await found()).toEqual([]);
+    db.raw
+      .exec(`INSERT INTO agents (id, slug, title, agent_type, category, official_url, status, published_at)
+      VALUES ('z', 'zed', 'Zedqx', 'dedicated', 'coding', 'https://z.example', 'published', '2026-01-01')`);
+    version("z1");
+    expect(await found()).toEqual(["/agents/zed"]);
+    // from memory while nothing changes: each search is the one version check
+    const prepare = vi.spyOn(db, "prepare");
+    for (let i = 0; i < 3; i++) await found();
+    expect(prepare).toHaveBeenCalledTimes(3);
+    prepare.mockRestore();
+    db.raw.exec("UPDATE agents SET status = 'draft' WHERE id = 'z'");
+    version("z2");
+    expect(await found()).toEqual([]);
+  });
+
   it("search and sitemap fail closed when D1 is unavailable or over its daily quota, even right after a check", async () => {
     expect((await sitemap()).urls.size).toBeGreaterThan(0); // verified a moment ago
     expect((await get("/api/search?q=chat")).status).toBe(200);

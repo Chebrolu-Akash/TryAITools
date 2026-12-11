@@ -150,10 +150,9 @@ describe("branding and layout", () => {
     expect(layout).toContain("rounded-full object-contain");
   });
 
-  it("the header centres its links between the logo and a matching spacer from xl (at lg they would overlap the logo)", () => {
+  it("the header centres its links between the logo and an equally wide search column from xl (at lg they would overlap the logo)", () => {
     const layout = readFileSync("src/components/site/Layout.tsx", "utf8");
     expect(layout).toContain("xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]");
-    expect(layout).toContain('<div aria-hidden className="hidden xl:block" />');
   });
 
   it("one wider page container (100rem) with smaller gutters, used by the header too", () => {

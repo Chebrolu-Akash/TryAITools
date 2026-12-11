@@ -19,6 +19,7 @@ import {
   PenLine,
   X,
 } from "lucide-react";
+import { SiteSearch } from "@/components/site/SiteSearch";
 import { useSiteSummary } from "@/lib/catalog/use-site";
 import { shortName } from "@/lib/tool-utils";
 import { categoryPath } from "@/lib/urls";
@@ -309,7 +310,7 @@ export function Header() {
       >
         {/* Logo left. From xl the links sit in the true centre (the third column mirrors the logo); at lg there is no
             room for that beside the logo, so the links sit at the right instead of overlapping it. */}
-        <div className="grid h-14 grid-cols-[1fr_auto] items-center gap-3 pl-4 pr-2 sm:h-16 sm:pl-5 lg:pr-5 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className="grid h-14 grid-cols-[1fr_auto] items-center gap-3 pl-4 pr-2 sm:h-16 sm:pl-5 lg:grid-cols-[1fr_auto_auto] lg:gap-2 lg:pr-4 xl:gap-3 xl:pr-5 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="justify-self-start">
             <Logo />
           </div>
@@ -321,7 +322,7 @@ export function Header() {
                 aria-current={isActive(n.to) ? "page" : undefined}
                 {...(isActive(n.to) ? pillDrag : {})}
                 // the active item can be dragged sideways; touch-action keeps vertical page scrolling working on it
-                className={`nav-link relative isolate inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:gap-1.5 xl:px-3 font-semibold transition-colors hover:text-primary ${isActive(n.to) ? "cursor-grab touch-pan-y select-none text-primary active:cursor-grabbing" : "text-foreground/75"}`}
+                className={`nav-link relative isolate inline-flex items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-sm xl:gap-1.5 xl:px-3 font-semibold transition-colors hover:text-primary ${isActive(n.to) ? "cursor-grab touch-pan-y select-none text-primary active:cursor-grabbing" : "text-foreground/75"}`}
               >
                 {isActive(n.to) && (
                   <span
@@ -329,21 +330,23 @@ export function Header() {
                     className="nav-pill-main absolute inset-0 -z-10 rounded-full bg-primary/20 ring-1 ring-primary/30"
                   />
                 )}
-                {/* tighter padding at lg (1024px) leaves room for the icons beside the logo */}
+                {/* tighter padding at lg (1024px) leaves room for the icons beside the logo and the search button */}
                 <n.Icon aria-hidden className="h-4 w-4 shrink-0 opacity-80" />
                 {n.label}
               </a>
             ))}
           </nav>
-          <div aria-hidden className="hidden xl:block" />
-          <button
-            className="mr-2 justify-self-end lg:hidden"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
+          <div className="flex items-center gap-2 justify-self-end">
+            <SiteSearch />
+            <button
+              className="mr-2 lg:hidden"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
         </div>
         {open && (
           <nav
