@@ -15,5 +15,8 @@ describe("domainOf", () => {
   });
   it("shows an icon-less affiliate host as the product's site", () => {
     expect(logoOf("https://try.elevenlabs.io/zhk5bv5pelco")).toContain("domain=elevenlabs.io");
+    expect(domainOf("https://free-trial.adcreative.ai/m7uaqw3ezbzz")).toBe("adcreative.ai");
+    expect(domainOf("https://app.neuronwriter.com/ar/b66598af")).toBe("neuronwriter.com");
+    expect(domainOf("https://i.mtr.cool/tryaitools")).toBe("metricool.com");
   });
 });

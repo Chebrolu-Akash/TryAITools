@@ -94,6 +94,14 @@ export type ToolPageData = {
   pricing: ToolPricing | null;
   /** Published, live referral codes / offers / campaign banners (D1 only); absent when there are none. */
   offers?: PublicOffer[];
+  /** The tool's uploaded image (D1 only), shown on the page and used as its social image; absent when there is none. */
+  image?: ToolImage;
+};
+export type ToolImage = {
+  path: string;
+  alt: string;
+  width: number | null;
+  height: number | null;
 };
 /** Canonical pages for the sitemap: indexable categories, subcategories and tools (paths from src/lib/urls.ts). */
 export type SitemapData = {

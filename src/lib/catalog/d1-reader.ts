@@ -17,6 +17,7 @@ import { pricingOf } from "@/lib/pricing";
 import { readPricingPlans, type ToolPricing } from "@/lib/pricing-plans";
 import { tagFromSlug, tagsOf } from "@/lib/tags";
 import { offersForToolPage } from "@/lib/offers/reader";
+import { MEDIA_PATH } from "@/lib/media";
 import {
   categoryPath,
   MIN_INDEXABLE_SUBCATEGORY_TOOLS,
@@ -464,7 +465,7 @@ export function createD1Reader(db: D1DatabaseLike) {
     const row = await first(
       `SELECT ${TOOL_COLUMNS}, t.id AS tool_id, t.tagline, t.overview, t.best_for, t.features, t.pros, t.limits, t.steps, t.tips,
               t.seo_title, t.seo_description, t.content_source, t.pricing_plans, t.pricing_source,
-              t.pricing_checked_at
+              t.pricing_checked_at, t.og_image_url
          FROM tools t WHERE t.slug = ? AND ${PUBLIC_TOOLS}`,
       slug,
     );
@@ -520,6 +521,19 @@ export function createD1Reader(db: D1DatabaseLike) {
         }
       : null;
     const page = toolPageOf(local, tool, copy, pricing);
+    // only an uploaded image: the site CSP allows no other image host
+    const imagePath = str(row["og_image_url"]);
+    const imageId = imagePath && MEDIA_PATH.exec(imagePath)?.[1];
+    const media = imageId
+      ? await first("SELECT alt, width, height FROM media WHERE id = ?", imageId)
+      : null;
+    if (imagePath && media)
+      page.image = {
+        path: imagePath,
+        alt: str(media["alt"]) ?? tool.name,
+        width: Number(media["width"]) || null,
+        height: Number(media["height"]) || null,
+      };
     const offers = await offersForToolPage(
       db,
       {

@@ -74,7 +74,8 @@ export const Route = createFileRoute("/$category/$sub/$tool")({
       : c.curated
         ? withSite(`${name}: Features, Pricing & Alternatives`)
         : `${name}: ${sub} Tool, Prompt & Alternatives | ${SITE_NAME}`;
-    const base = pageHead({ title, description, path, noindex: !loaderData.indexable });
+    const image = loaderData.image;
+    const base = pageHead({ title, description, path, noindex: !loaderData.indexable, image });
     const graph: unknown[] = [
       {
         "@type": "BreadcrumbList",
@@ -107,6 +108,7 @@ export const Route = createFileRoute("/$category/$sub/$tool")({
         applicationCategory: APP_CATEGORY[tool.categorySlug] ?? "BusinessApplication",
         url: absoluteUrl(path),
         ...(tool.url ? { sameAs: tool.url } : {}),
+        ...(image ? { image: absoluteUrl(image.path) } : {}),
         // only what is recorded: a free plan exists (free or freemium). Prices are never inferred.
         ...(tool.pricing === "free" || tool.pricing === "freemium"
           ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }
@@ -213,6 +215,7 @@ function ToolPage() {
     relatedCategories: cats,
     pricing,
     offers,
+    image,
   } = Route.useLoaderData();
   const name = cleanName(tool);
   // long names get a smaller title, and the orb waits for wider screens, so words never break mid-way
@@ -370,6 +373,22 @@ function ToolPage() {
             <dt className="font-bold text-foreground">Best for</dt>
             <dd className="mt-1 text-foreground/75">{c.bestFor}</dd>
           </dl>
+          {image && (
+            <figure className="mt-6">
+              <img
+                src={image.path}
+                alt={image.alt}
+                width={image.width ?? undefined}
+                height={image.height ?? undefined}
+                loading="lazy"
+                decoding="async"
+                className="mx-auto h-auto max-h-[32rem] w-auto max-w-full rounded-2xl border border-border"
+              />
+              <figcaption className="mt-2 text-center text-xs text-muted-foreground">
+                Image: {name}
+              </figcaption>
+            </figure>
+          )}
         </Section>
 
         {offers && offers.length > 0 && <ToolOffers offers={offers} name={name} />}

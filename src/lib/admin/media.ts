@@ -127,6 +127,7 @@ const EMBEDS = [
   ["guest_articles", "body_md"],
   ["tutorials", "body_md"],
   ["blog_posts", "body_md"],
+  ["tools", "og_image_url"],
 ] as const;
 
 export async function deleteMedia(ctx: Ctx, bucket: MediaBucket | null | undefined, id: string) {

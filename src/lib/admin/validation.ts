@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { MEDIA_PATH } from "@/lib/media";
 import { isAllowedLearnImage, isYouTubeId, youtubeId } from "@/lib/content/learn-media";
 import { LEARN_CATEGORIES } from "@/lib/content/model";
 import { CATEGORY_SLUGS, SEARCH_INTENTS } from "@/lib/blog-auto/settings";
@@ -155,7 +156,11 @@ export const toolFields = {
   seo_title: optText(70),
   seo_description: optText(170),
   canonical_url: optUrl,
-  og_image_url: optUrl,
+  /** An uploaded image (/media/<id>.<ext>) is shown on the tool page; any other URL is stored but not shown. */
+  og_image_url: optText(2048).refine(
+    (v) => v === null || MEDIA_PATH.test(v) || isSafeHttpUrl(v),
+    "Must be an uploaded image (/media/…) or a valid http(s) URL",
+  ),
   indexing: z.enum(["index", "noindex"]),
 };
 

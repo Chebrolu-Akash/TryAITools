@@ -657,10 +657,14 @@ export function ToolEditor({ slug, nav }: { slug?: string | undefined; nav: Nav 
               />
             </Field>
           </div>
-          <Field label="Social image URL" error={errors.og_image_url}>
+          <Field
+            label="Product image URL"
+            error={errors.og_image_url}
+            hint="Upload it under Media and paste its /media/… URL. Shown on the tool page and when the page is shared."
+          >
             <input
               className={inputCls}
-              type="url"
+              type="text"
               value={form.og_image_url}
               onChange={(e) => set("og_image_url", e.target.value)}
             />
